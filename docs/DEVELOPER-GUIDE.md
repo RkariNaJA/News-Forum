@@ -148,7 +148,7 @@ _new_ bots this way (tdlib/telegram-bot-api #1105–#1115); bots already in use 
 ## 3. Reader view (the pop-up)
 
 Clicking a card anywhere except the headline link or its buttons calls `openReader()` in
-[`web/app.js`](../web/app.js). Pressing Enter on a focused card does the same.
+[`web/reader.js`](../web/reader.js). Pressing Enter on a focused card does the same.
 
 1. The pop-up opens **instantly** with what the list already has: section, source, headline, date,
    thumbnail and blurb, plus "Loading the full story…". If the story is unread, it is marked read.
@@ -206,7 +206,7 @@ Clicking a card anywhere except the headline link or its buttons calls `openRead
    one per paragraph, and a sentence sharing 60 % (`SAME_POINT`) of its words with one already picked is
    skipped (CoinDesk restates its lead as a bullet). The result comes back in reading order.
 
-The API returns them as `highlights`. The page ([`web/app.js`](../web/app.js)) finds each sentence in its
+The API returns them as `highlights`. The page ([`web/reader.js`](../web/reader.js)) finds each sentence in its
 paragraph with `indexOf` and wraps it in a `<mark class="key">` next to plain text nodes, never
 `innerHTML`. The **Highlights** switch is stored in `localStorage` as `highlights`.
 
@@ -331,14 +331,17 @@ connection; writes go through a `threading.Lock` because uvicorn handles request
 
 ## 7. Front end
 
-Plain HTML/CSS/JS, no build step, as seven classic scripts that share globals, loaded in this order:
+Plain HTML/CSS/JS, no build step, as eight classic scripts that share globals, loaded in this order:
 [`web/etf.js`](../web/etf.js) (the BTC ETF page),
 [`web/fedwatch.js`](../web/fedwatch.js) (the FedWatch page),
 [`web/feargreed.js`](../web/feargreed.js) (the Fear & Greed panel),
 [`web/goldth.js`](../web/goldth.js) (the Gold TH Price page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
+[`web/reader.js`](../web/reader.js) (the reader pop-up),
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
-`index.html` loads them, and `style.css`, with a version query (`?v=23`). **Raise that number whenever you
+A script may use another's functions inside its own functions, but only at the top level if that script
+loads earlier: `app.js` runs `init()` as it loads, which calls `initReader()`, so `reader.js` comes first.
+`index.html` loads them, and `style.css`, with a version query (`?v=24`). **Raise that number whenever you
 change a JS or CSS file**, so a browser holding an older copy fetches the new one.
 
 [`web/app.js`](../web/app.js):
@@ -536,7 +539,7 @@ News Forum/
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, style.css, etf.js, fedwatch.js, feargreed.js, goldth.js, prices.js, app.js, keys.js
+├── web/                     ← index.html, style.css, etf.js, fedwatch.js, feargreed.js, goldth.js, prices.js, reader.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

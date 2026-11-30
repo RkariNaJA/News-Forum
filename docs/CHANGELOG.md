@@ -157,3 +157,6 @@
   at the user's request. The widget is a cross-origin frame, so `calendarHeads()` lays them over the empty
   right of its top bar, lined up by CSS from the widget's measured column edges; hidden below 700px, where
   the widget labels each value itself. Checked in the browser at 740 to 1400px. Page files `?v=23`.
+- **2026-11-30**: The reader pop-up moved from `app.js` (495 lines, near the 500-line limit) to a new
+  `web/reader.js` (134 lines), unchanged apart from its button wiring now living in `initReader()`.
+  `app.js` is 367 lines. `reader.js` loads before `app.js`, whose `init()` calls it. Page files `?v=24`.
