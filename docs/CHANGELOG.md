@@ -160,3 +160,9 @@
 - **2026-11-30**: The reader pop-up moved from `app.js` (495 lines, near the 500-line limit) to a new
   `web/reader.js` (134 lines), unchanged apart from its button wiring now living in `initReader()`.
   `app.js` is 367 lines. `reader.js` loads before `app.js`, whose `init()` calls it. Page files `?v=24`.
+- **2026-11-30**: Dependencies upgraded to clear the test warnings, at the user's request: Starlette 1.10.0,
+  uvicorn 0.55.0 (no longer uses the deprecated `websockets.legacy` API), httpx 0.29.0, trafilatura 2.4.0,
+  pytest 9.2.0, tzdata 2026.6, and new pins for `httpx2` 2.16.2 (Starlette's test client now wants it) and
+  `anyio` 4.16.0 (older ones warn under pytest 9.2). FastAPI stays at 0.141.1, the last release before it
+  required `opentelemetry-api>=1.44`, which conflicts with other packages that pin 1.42.1. Tried first in a
+  throwaway venv; 247 tests pass with `--live` and no warnings.
