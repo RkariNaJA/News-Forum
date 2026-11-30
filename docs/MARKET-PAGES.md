@@ -153,7 +153,11 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   Thailand, Australia, Canada, Brazil, Mexico, South Africa, Turkey, Saudi Arabia, Russia, Argentina). The
   viewer can narrow both with the widget's own flag and bars buttons. It opens at the current time (a line
   under the last event out), shows times in the PC's time zone, and counts down to the next release. Its three number columns
-  (actual, forecast, previous) have no headings, so the page's note names them.
+  (actual, forecast, previous) have no headings, and the widget is a cross-origin frame, so `calendarHeads()`
+  lays "Actual / Forecast / Previous" labels (`.calendar-heads`) over the empty right side of its 38px top bar.
+  style.css lines them up with the columns as measured from the widget (they end 1/3 + 4px, 1/6 + 4px and 8px
+  from its right edge at every width) and hides them when the box is narrower than 700px, where the widget
+  switches to a stacked layout that labels each value itself ("Actual", "Forecast", "Prior").
 - Like the price widgets it is rebuilt only when the theme changes (`calendarShown`).
 
 ## 8. Caveats

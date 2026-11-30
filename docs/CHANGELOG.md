@@ -153,3 +153,7 @@
   `news/*.py` changed since the server started; the page checks it each minute and also treats a 404 as
   an old server (the Gold TH Price 404 came from an app still running yesterday's code). The developer
   guide's front-end section also had stale facts fixed (seven scripts, `?v=22`). 14 new tests (214 total).
+- **2026-11-30**: The Economic Calendar's three number columns get **Actual / Forecast / Previous** headings,
+  at the user's request. The widget is a cross-origin frame, so `calendarHeads()` lays them over the empty
+  right of its top bar, lined up by CSS from the widget's measured column edges; hidden below 700px, where
+  the widget labels each value itself. Checked in the browser at 740 to 1400px. Page files `?v=23`.

@@ -233,8 +233,22 @@ kbd {
 
 /* ---- price rows → day chart pop-up ---- */
 #prices-widget { position: relative; }
-.calendar-box { height: min(760px, 80vh); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.calendar-box {
+  height: min(760px, 80vh); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  position: relative; container-type: inline-size;
+}
 .calendar-widget, .calendar-widget .tradingview-widget-container__widget { height: 100%; }
+/* Column headings over the widget's top bar (38px high). Measured from the widget: the Actual,
+   Forecast and Previous values end 1/3 + 4px, 1/6 + 4px and 8px from its right edge, at every width. */
+.calendar-heads { position: absolute; inset: 0 0 auto 0; height: 38px; pointer-events: none; }
+.calendar-heads span {
+  position: absolute; top: 0; line-height: 38px; font-size: 12px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+}
+.calendar-heads span:nth-child(1) { right: calc(100% / 3 + 4px); }
+.calendar-heads span:nth-child(2) { right: calc(100% / 6 + 4px); }
+.calendar-heads span:nth-child(3) { right: 8px; }
+@container (max-width: 699.98px) { .calendar-heads { display: none; } }
 .price-chart { height: min(520px, 70vh); margin-top: 6px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 .quote-rows { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; }
 .quote-row { display: block; width: 100%; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; }

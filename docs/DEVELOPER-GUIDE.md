@@ -338,7 +338,7 @@ Plain HTML/CSS/JS, no build step, as seven classic scripts that share globals, l
 [`web/goldth.js`](../web/goldth.js) (the Gold TH Price page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
-`index.html` loads them, and `style.css`, with a version query (`?v=22`). **Raise that number whenever you
+`index.html` loads them, and `style.css`, with a version query (`?v=23`). **Raise that number whenever you
 change a JS or CSS file**, so a browser holding an older copy fetches the new one.
 
 [`web/app.js`](../web/app.js):

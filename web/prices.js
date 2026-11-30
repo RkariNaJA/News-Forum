@@ -95,7 +95,17 @@ function mountCalendar() {
     importanceFilter: "-1,0,1", countryFilter: CALENDAR_COUNTRIES,
   });
   box.append(el("div", "tradingview-widget-container__widget"), script);
-  $("#calendar-widget").replaceChildren(box);
+  $("#calendar-widget").replaceChildren(box, calendarHeads());
+}
+
+// The widget's three number columns have no headings, and its frame is from tradingview.com, so this
+// page can't add any inside it. These labels sit over the empty right side of its top bar, lined up
+// with the columns by style.css (wide layout only: below 700px the widget labels each value itself).
+function calendarHeads() {
+  const heads = el("div", "calendar-heads");
+  heads.setAttribute("aria-hidden", "true");
+  for (const name of ["Actual", "Forecast", "Previous"]) heads.append(el("span", null, name));
+  return heads;
 }
 
 // ---- click a row → day chart pop-up ----
