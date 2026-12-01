@@ -66,6 +66,16 @@ code { font-size: 0.9em; }
 .dateline { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .masthead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .masthead-actions .btn { white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 8px; }
+/* Phone: date, then the status line, then Markets / Refresh / theme on one row (they wrapped unevenly). */
+@media (max-width: 560px) {
+  .masthead-top { flex-direction: column; align-items: stretch; gap: 8px; }
+  .masthead-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+  .status { grid-column: 1 / -1; justify-content: center; }
+  #markets-toggle, #refresh { width: 100%; padding: 8px 12px; }
+  #theme { padding: 8px 12px; }
+  .market-pop { left: 0; right: auto; width: max(100%, 200px); }
+}
 /* ---- Markets drop-down (top right): BTC ETF, FedWatch, Crypto Prices, Stock Prices ---- */
 .markets-menu { position: relative; }
 #markets-toggle .chev { display: inline-block; font-size: 11px; margin-left: 2px; transition: transform .2s; }

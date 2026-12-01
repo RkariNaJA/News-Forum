@@ -172,3 +172,10 @@
   devices at `https://<pc>.<tailnet>.ts.net`; the server still listens only on `127.0.0.1`. New test: a
   Tailscale name is answered and its writes are allowed. 215 tests (offline). See the developer guide's
   _Open it on your phone_.
+- **2026-12-01**: Phone fixes, at the user's request. The _Restart News Forum_ banner no longer shows by
+  mistake: `/api/version` compared each `.py` file's modification time, so `git switch` to a branch and back
+  (same code, new times) looked like a code change; it now compares a hash of each file's contents. New test
+  for that. On screens up to 560px the masthead shows the date, then the status line, then Markets, Refresh
+  and the theme button on one row (they had wrapped onto two uneven rows); the Markets menu opens from the
+  left edge so it stays on screen. `index.html` wraps `#updated` and `#health` in a `.status` span. Checked in
+  the browser at 430px and 1200px. Page files `?v=25`. 216 tests (offline).

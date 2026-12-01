@@ -263,7 +263,7 @@ def test_version_is_current_while_the_code_is_unchanged(tmp_path):
 
 def test_version_is_stale_once_a_python_file_is_edited_after_start(tmp_path):
     client, code = version_client(tmp_path)
-    (code / "a.py").write_text("x = 2\n", encoding="utf-8")   # mtime is now, after the server started
+    (code / "a.py").write_text("x = 2\n", encoding="utf-8")
     assert client.get("/api/version").json()["stale"] is True
 
 
@@ -271,6 +271,13 @@ def test_version_is_stale_once_a_python_file_is_added_after_start(tmp_path):
     client, code = version_client(tmp_path)
     (code / "b.py").write_text("y = 1\n", encoding="utf-8")
     assert client.get("/api/version").json()["stale"] is True
+
+
+def test_version_is_current_when_a_python_file_is_rewritten_unchanged(tmp_path):
+    # `git switch` to a branch and back rewrites files with the same contents and a new modification time.
+    client, code = version_client(tmp_path)
+    (code / "a.py").write_text("x = 1\n", encoding="utf-8")
+    assert client.get("/api/version").json()["stale"] is False
 
 
 def test_version_ignores_files_that_are_not_python(tmp_path):

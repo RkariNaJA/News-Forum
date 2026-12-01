@@ -1,6 +1,7 @@
 """FastAPI app: serves the reader page and a small JSON API."""
 from __future__ import annotations
 
+import hashlib
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -28,8 +29,9 @@ CODE_DIR = Path(__file__).resolve().parent   # the news package: editing its .py
 
 
 def code_stamp(code_dir: Path) -> tuple:
-    """Name and modification time of every .py file in code_dir: changes when one is edited, added or removed."""
-    return tuple(sorted((f.name, f.stat().st_mtime_ns) for f in code_dir.glob("*.py")))
+    """Name and content hash of every .py file in code_dir: changes when one is edited, added or removed.
+    Contents, not modification times, so `git switch` away and back (same code, new times) isn't a change."""
+    return tuple(sorted((f.name, hashlib.sha256(f.read_bytes()).hexdigest()) for f in code_dir.glob("*.py")))
 
 
 class FlagBody(BaseModel):
