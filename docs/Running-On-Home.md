@@ -45,6 +45,10 @@ That's how Python finds the `news` package.
   clone from GitHub doesn't, so copy `.env` over by hand.
 - **Two PCs, one bot:** if both PCs run with the same Telegram settings, the price messages arrive
   twice. Remove the Telegram settings from one PC's `.env` if you don't want that.
+- **Phone access** is set up per PC. To open this PC's copy from your phone, install Tailscale here
+  too and run `tailscale serve --bg 8770` (see
+  [Open it on your phone](DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale)). Its address differs
+  from the laptop's.
 - **Troubleshooting:** there's no window, so check `data\news-forum.log` in the project folder.
 - **Stop it:**
   ```powershell

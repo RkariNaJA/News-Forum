@@ -65,6 +65,24 @@ Task Scheduler job, because scheduled jobs on this machine get sandboxed. Bookma
 The database `data/news.db` is created on first start. Deleting it is safe: the next page load
 refetches everything (you lose read/saved marks).
 
+### Open it on your phone (Tailscale)
+
+Tailscale (free Personal plan) puts your devices on a private network. `tailscale serve` passes requests
+from them to the server, which still listens only on `127.0.0.1`, so nothing is opened to the LAN or the
+internet.
+
+1. Install Tailscale on the PC and the phone, and sign in to both with the same account.
+2. On the PC, run `tailscale serve --bg 8770`. The first time, it prints a link to enable Serve (and
+   HTTPS) for your tailnet: open it, enable, and run the command again. It prints the address,
+   `https://<pc>.<tailnet>.ts.net`, and keeps serving across restarts.
+3. On the phone, with Tailscale switched on, open that address (Safari: _Share → Add to Home Screen_).
+
+The server answers that name because `ALLOWED_HOSTS` includes `*.ts.net` (§4). Serve passes on the
+original `Host`, and the page's `Origin` matches it, so saving and refreshing work too. The PC must be
+on and awake. Turn it off with `tailscale serve --https=443 off`. To test the address from Windows
+PowerShell 5.1, first run `[Net.ServicePointManager]::SecurityProtocol = 'Tls12'`, or the TLS handshake
+fails.
+
 ### Telegram price messages
 
 **Setting it up (optional).** Create a bot with @BotFather and paste its token after
@@ -249,7 +267,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | Setting                                                | Value                                | Effect                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `HOST` / `PORT`                                        | `127.0.0.1` / `8770`                 | Where uvicorn listens. Loopback only, so the LAN cannot reach it                                                                                                                                                                                         |
-| `ALLOWED_HOSTS`                                        | `127.0.0.1`, `localhost`             | Host names the server answers; any other `Host` header gets 400 (blocks DNS rebinding)                                                                                                                                                                   |
+| `ALLOWED_HOSTS`                                        | `127.0.0.1`, `localhost`, `*.ts.net` | Host names the server answers; any other `Host` header gets 400 (blocks DNS rebinding). `*.ts.net` is for `tailscale serve` (§1)                                                                                                                         |
 | `STALE_MINUTES`                                        | `30`                                 | A feed is refetched on page open when its last fetch is older than this                                                                                                                                                                                  |
 | `KEEP_DAYS`                                            | `2`                                  | Calendar days kept, in the PC's time zone: 2 = today and yesterday. Older stories are skipped when fetched, and unsaved ones are deleted on every refresh                                                                                                |
 | `CATEGORIES`                                           | world, business, markets, asia, tech | Allowed `category` values in `feeds.json`; also the tab names. `markets` is shown as _Crypto & Investing_ and `tech` as _AI_                                                                                                                             |
@@ -415,7 +433,8 @@ Georgia and Segoe UI when offline.
   `reader.extract`.
 - **Images in the pop-up** come from the page's own share image (`og:image`). Some, such as The
   Guardian's, have the publisher's logo printed on them.
-- **No authentication.** That's fine on loopback, with the host-name and same-origin checks (§5). Don't change `HOST` to `0.0.0.0` without adding
+- **No authentication.** That's fine on loopback, with the host-name and same-origin checks (§5); `tailscale serve` (§1)
+  lets in only devices signed in to your own Tailscale account. Don't change `HOST` to `0.0.0.0` without adding
   some.
 - Caveats of the market pages (SoSoValue, FedWatch, TradingView's layout) are in
   [`MARKET-PAGES.md`](MARKET-PAGES.md#8-caveats).
@@ -437,7 +456,7 @@ py -3.13 -m pytest -q
   `last_ok` survives an error.
 - [`test_server.py`](../tests/test_server.py): runs the API with a fake fetcher. Covers refresh and
   errors, skipping fresh feeds, flags, input validation, status, serving the page, and the
-  `no-cache` header on the page and its assets (but not on the API), other host names refused, and
+  `no-cache` header on the page and its assets (but not on the API), other host names refused (Tailscale's `*.ts.net` names answered), and
   writes from other sites refused, and read/save replies carrying fresh tab counts. `/api/version`: current at start, stale once a `.py` file
   is edited or added, not for other files.
 - [`test_market_pages_listed.py`](../tests/test_market_pages_listed.py): every page in `PRICE_PAGES` has a

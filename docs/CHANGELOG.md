@@ -166,3 +166,9 @@
   `anyio` 4.16.0 (older ones warn under pytest 9.2). FastAPI stays at 0.141.1, the last release before it
   required `opentelemetry-api>=1.44`, which conflicts with other packages that pin 1.42.1. Tried first in a
   throwaway venv; 247 tests pass with `--live` and no warnings.
+- **2026-12-01**: Open it on your phone through Tailscale, at the user's request. Vercel was looked at
+  first, but serverless hosting doesn't fit a local SQLite file and a background Telegram thread.
+  `ALLOWED_HOSTS` gains `*.ts.net`, so `tailscale serve --bg 8770` can pass on requests from your other
+  devices at `https://<pc>.<tailnet>.ts.net`; the server still listens only on `127.0.0.1`. New test: a
+  Tailscale name is answered and its writes are allowed. 215 tests (offline). See the developer guide's
+  _Open it on your phone_.

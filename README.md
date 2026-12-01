@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-214%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 214 passing">
+  <img src="https://img.shields.io/badge/tests-215%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 215 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -77,7 +77,8 @@ optional settings in `.env` (the BTC ETF key, Telegram price messages), see the
 [`feeds.json`](feeds.json) and restart.
 
 > **Needs internet** for the feeds and market data. **No login:** it listens only on `127.0.0.1`, so
-> other devices can't reach it.
+> other devices can't reach it, unless you add your own phone or PC through Tailscale (see
+> [Open it on your phone](docs/DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale)).
 
 ## Documentation
 
