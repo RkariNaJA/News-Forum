@@ -164,6 +164,15 @@ def test_requests_for_other_host_names_are_refused(setup):
     assert client.get("/api/status", headers={"host": "localhost:8770"}).status_code == 200
 
 
+def test_tailscale_names_are_allowed(setup):
+    # `tailscale serve` passes on the original Host, e.g. my-pc.tail1234.ts.net, and the page's Origin matches it.
+    client, _ = setup
+    host = "my-pc.tail1234.ts.net"
+    assert client.get("/api/status", headers={"host": host}).status_code == 200
+    assert client.post("/api/refresh", headers={"host": host, "origin": f"https://{host}"}).status_code == 200
+    assert client.get("/api/status", headers={"host": "ts.net.evil.example"}).status_code == 400
+
+
 def test_writes_from_other_sites_are_refused(setup):
     client, calls = setup
     client.post("/api/refresh")
