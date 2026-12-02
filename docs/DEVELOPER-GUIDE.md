@@ -2,7 +2,7 @@
 
 > The landing page is [`../README.md`](../README.md). This guide is for whoever runs, edits or
 > debugs the app: setup, internals, every setting, the API, the schema and the caveats. The market
-> pages (BTC ETF, FedWatch, Crypto / Stock Prices, Fear & Greed, Gold TH Price, Currency to THB, Economic Calendar) are in
+> pages (Summary, BTC ETF, FedWatch, Crypto / Stock Prices, Fear & Greed, Gold TH Price, Currency to THB, Economic Calendar) are in
 > [`MARKET-PAGES.md`](MARKET-PAGES.md), and the history of changes in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
@@ -349,11 +349,12 @@ connection; writes go through a `threading.Lock` because uvicorn handles request
 
 ## 7. Front end
 
-Plain HTML/CSS/JS, no build step, as eight classic scripts that share globals, loaded in this order:
+Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, loaded in this order:
 [`web/etf.js`](../web/etf.js) (the BTC ETF page),
 [`web/fedwatch.js`](../web/fedwatch.js) (the FedWatch page),
 [`web/feargreed.js`](../web/feargreed.js) (the Fear & Greed panel),
 [`web/goldth.js`](../web/goldth.js) (the Gold TH Price page),
+[`web/summary.js`](../web/summary.js) (the Summary page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/reader.js`](../web/reader.js) (the reader pop-up),
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
@@ -437,7 +438,7 @@ Georgia and Segoe UI when offline.
   lets in only devices signed in to your own Tailscale account. Don't change `HOST` to `0.0.0.0` without adding
   some.
 - Caveats of the market pages (SoSoValue, FedWatch, TradingView's layout) are in
-  [`MARKET-PAGES.md`](MARKET-PAGES.md#8-caveats).
+  [`MARKET-PAGES.md`](MARKET-PAGES.md#9-caveats).
 - The test-count badge in the README is static.
 
 ## 9. Tests
@@ -558,7 +559,7 @@ News Forum/
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, style.css, etf.js, fedwatch.js, feargreed.js, goldth.js, prices.js, reader.js, app.js, keys.js
+├── web/                     ← index.html, style.css, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

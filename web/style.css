@@ -337,7 +337,7 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 
 /* ---- Crypto Fear & Greed Index (Crypto Prices page): red = fear, grey = neutral, green = greed ---- */
 .fng { margin-top: 18px; }
-.fng { --xfear: var(--accent); --fear: color-mix(in srgb, var(--accent) 45%, var(--paper));
+.fng, .sum-page { --xfear: var(--accent); --fear: color-mix(in srgb, var(--accent) 45%, var(--paper));
        --neutral: color-mix(in srgb, var(--muted) 45%, var(--paper));
        --greed: color-mix(in srgb, var(--greed-strong) 45%, var(--paper)); --xgreed: var(--greed-strong); }
 .fng-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -368,3 +368,18 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .fng-tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; display: flex; gap: 8px; align-items: baseline;
            padding: 5px 9px; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-size: 13px; white-space: nowrap; }
 .fng a { color: inherit; }
+
+/* ---- Summary page: one card per market page, today's figures only ---- */
+.sum-page { max-width: 900px; }
+.sum-page .fw-when { margin-bottom: 12px; }
+.sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.sum-cards .fw-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.sum-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sum-open { padding: 4px 10px; font-size: 13px; }
+.sum-big { display: flex; flex-direction: column; gap: 2px; }
+.sum-big-line { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sum-big strong { font-family: var(--serif); font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sum-list { margin: 0; }
+.sum-list strong { font-variant-numeric: tabular-nums; }
+.sum-note { margin: auto 0 0; font-size: 13px; }
+@media (max-width: 560px) { .sum-cards { grid-template-columns: 1fr; } .sum-big strong { font-size: 30px; } }

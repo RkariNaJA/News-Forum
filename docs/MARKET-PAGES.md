@@ -1,12 +1,12 @@
 # News Forum — Market Pages
 
-> The seven pages behind the **Markets ▾** menu at the top right: BTC ETF, FedWatch, Crypto Prices (with
+> The eight pages behind the **Markets ▾** menu at the top right: Summary, BTC ETF, FedWatch, Crypto Prices (with
 > the Fear & Greed panel), Stock Prices, Gold TH Price, Currency to THB and Economic Calendar. Everything else (setup, the news side, settings, the API,
 > tests) is in the [developer guide](DEVELOPER-GUIDE.md); past changes are in the
 > [changelog](CHANGELOG.md).
 
-All seven are entries in `PRICE_PAGES` (`web/prices.js`) and use `view` values the API doesn't have, so
-they hide the story list and toolbar. A page with its own `section` and `mount` (BTC ETF, FedWatch, Gold TH Price, Economic Calendar) draws
+All eight are entries in `PRICE_PAGES` (`web/prices.js`) and use `view` values the API doesn't have, so
+they hide the story list and toolbar. A page with its own `section` and `mount` (Summary, BTC ETF, FedWatch, Gold TH Price, Economic Calendar) draws
 itself; the others embed TradingView's widget in `#prices`.
 
 ---
@@ -14,7 +14,7 @@ itself; the others embed TradingView's widget in `#prices`.
 ## 1. The Markets menu
 
 - **Markets** (`#markets-toggle`, top right, left of Refresh) opens a drop-down (`#market-tabs`,
-  `.market-pop`, absolutely placed under the button, right-aligned) with the seven market pages: BTC ETF,
+  `.market-pop`, absolutely placed under the button, right-aligned) with the eight market pages: Summary, BTC ETF,
   FedWatch, Crypto Prices, Stock Prices, Gold TH Price, Currency to THB, Economic Calendar. `setMarketsOpen` in `app.js` shows or hides it and sets
   `aria-expanded`; picking an item calls `selectTab` and closes it, as do Esc (focus goes back to the
   button) and any click outside `.markets-menu`. `selectTab` sets `aria-pressed` on the item of the open
@@ -160,7 +160,31 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   switches to a stacked layout that labels each value itself ("Actual", "Forecast", "Prior").
 - Like the price widgets it is rebuilt only when the theme changes (`calendarShown`).
 
-## 8. Caveats
+## 8. Summary
+
+- **Summary** (`view = "summary"`, `#summary-btn`, first in the Markets menu) is a `PRICE_PAGES` entry with
+  its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
+  day's figures from four pages on one screen, one card each, and reads the same endpoints they do, so it
+  needs no server code: **Thai gold** (`/api/goldth`: bar sell price, today's change, buy back, ornament sell
+  and how many announcements so far), **Crypto Fear & Greed** (`/api/feargreed`: today's reading and label,
+  yesterday's and the change), **Fed funds rate** (`/api/fedwatch`: today's target range, the effective
+  rate, the most likely outcome at the next meeting and when it is, in the PC's time) and **US spot Bitcoin
+  ETFs** (`/api/etf`: the daily net inflow, net assets and value traded).
+- **Only today.** "Today" is the Bangkok date. If the gold site has no announcement for today yet, the card
+  says so and names the last one instead of showing old prices as today's. BTC ETF flows settle a day late
+  (T+1), so that card shows the newest US trading day and says which. The Fear & Greed reading is
+  alternative.me's for the UTC day (it updates at 07:00 Bangkok time).
+- Each card fills in as soon as its own answer arrives and shows its own error, so one slow or failing
+  source doesn't hold up the others. The cards are fetched again every 5 minutes while the page is open
+  (checked once a minute, like Gold TH Price), and at once on the next check after a card failed. **Open →**
+  on a card goes to its full page (Fear & Greed goes to Crypto Prices). It reuses the four pages'
+  formatters (`fmtBaht`, `fngZone`, `fmtRange`, `fmtUsd` and so on), so it loads after their scripts.
+- The section's class is `sum-page`, not `summary`: `.summary` is the story-card summary style, which
+  clips to three lines.
+- Crypto Prices, Stock Prices, Currency to THB and the Economic Calendar are not on it, by choice: they are
+  TradingView frames, so the page can't read their numbers, and the server has no source for them.
+
+## 9. Caveats
 
 - **BTC ETF figures come from SoSoValue, not CoinGlass.** CoinGlass fills its page from a private API.
   SoSoValue's docs don't state the units of `sponsor_fee` and `prem_dsc`; they are ratios (0.0025 =

@@ -179,6 +179,12 @@ Markets drop-down             Server (news/*.py)                  Source on the 
 │                       │     │ reused for 5 min,        │        │ (Gold Traders           │
 │                       │     │ reads the site's HTML    │        │  Association prices)    │
 └───────────────────────┘     └──────────────────────────┘        └─────────────────────────┘
+
+┌───────────────────────┐     ┌──────────────────────────┐
+│ Summary               │────▶│ no endpoint of its own:  │
+│ (today only)          │     │ /api/goldth, feargreed,  │
+│                       │     │ fedwatch and etf above   │
+└───────────────────────┘     └──────────────────────────┘
 ```
 
 ## 6. Telegram price messages

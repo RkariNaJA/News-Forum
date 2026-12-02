@@ -179,3 +179,8 @@
   and the theme button on one row (they had wrapped onto two uneven rows); the Markets menu opens from the
   left edge so it stays on screen. `index.html` wraps `#updated` and `#health` in a `.status` span. Checked in
   the browser at 430px and 1200px. Page files `?v=25`. 216 tests (offline).
+- **2026-12-02**: New **Summary** page, first in the Markets menu: today's figures from Gold TH Price, the
+  Crypto Fear & Greed Index, FedWatch and BTC ETF in four cards, each with an **Open →** button to its full
+  page. "Today" is the Bangkok date; the ETF card shows the newest settled US trading day. Crypto, Stock and
+  Currency prices and the Economic Calendar are left off at the user's request. New `web/summary.js`, no
+  server change. Page files `?v=26`. Checked in the browser at 390px and 1280px, light and dark. 217 tests (offline).
