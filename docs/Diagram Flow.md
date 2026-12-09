@@ -208,7 +208,7 @@ The background thread that sends prices to your Telegram chat.
                  ▼
 ┌────────────────────────────────┐        ┌──────────────────────────┐
 │ Get the prices                 │───────▶│ Binance: BTC ETH ADA OP  │
-│ (a failed one is shown         │ HTTPS  │ Yahoo Finance: gold      │
+│ (a failed one is shown         │ HTTPS  │ Yahoo Finance: NVDA gold │
 │  with the reason)              │◀───────│                          │
 └────────────────┬───────────────┘        └──────────────────────────┘
                  │

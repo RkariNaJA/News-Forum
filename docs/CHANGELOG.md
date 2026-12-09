@@ -190,3 +190,7 @@
   restart after a failed try still retries. The iPhone asked for `/apple-touch-icon.png` and got 404s: there
   is now a 180px `web/apple-touch-icon.png` (the favicon's "N"), linked from the page and also served at
   `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png`. 224 tests (offline).
+- **2026-12-09**: NVDA added to the Telegram price message, at the user's request, as its own row just
+  above GOLD. It comes from Yahoo's chart API (change since the previous close; during Thai daytime that
+  is the last US session's), with no fallback: if Yahoo fails, NVDA shows `unavailable` and the rest
+  still send. New `STOCKS` list in `news/telegram.py`; gold now uses the same Yahoo fetch.

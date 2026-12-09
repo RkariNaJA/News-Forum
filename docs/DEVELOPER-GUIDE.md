@@ -95,7 +95,7 @@ every bot. Not the digits before the colon in the token: that's the bot's own ID
 deliver to it. Test it with `py -3.13 -m news --send-prices`. Until both are filled in, nothing is sent.
 One bot can serve several of your apps, since this one only sends.
 
-[`news/telegram.py`](../news/telegram.py) sends BTC, ETH, ADA, OP and gold (price, change, % change) to
+[`news/telegram.py`](../news/telegram.py) sends BTC, ETH, ADA, OP, NVDA and gold (price, change, % change) to
 a Telegram chat every day at `SLOTS` = 08:30, 10:30, 12:30, 14:30, 16:30 and 17:30, PC time.
 `PriceNotifier` is a daemon thread started by `__main__` just before uvicorn (never by `create_app`, so
 tests don't start it). It checks the clock every 30 s; a slot seen more than `GRACE_MINUTES` (10) late
@@ -104,10 +104,11 @@ finished with is kept in `data/telegram-sent.txt` (missing or garbled means none
 (a time-out, say) is tried again `RETRY_MINUTES` (2) after that try began, up to `MAX_TRIES` (3) sends,
 while the slot's 10 minutes last; a malformed token isn't retried. A time-out after Telegram had in fact
 taken the message can, rarely, send it twice. The coins
-(`COINS`) come from Binance's `ticker/24hr` (24 h change; prices under $1 get 4 decimals); gold from
-Yahoo's `GC=F` chart (gold futures, change since the previous close), else Binance `PAXGUSDT`, which
+(`COINS`) come from Binance's `ticker/24hr` (24 h change; prices under $1 get 4 decimals); the stocks
+(`STOCKS`, now NVDA, listed between the coins and gold) from Yahoo's chart API (change since the previous
+close; outside US hours, the last session's); gold from Yahoo's `GC=F` chart (gold futures, change since the previous close), else Binance `PAXGUSDT`, which
 the message then names. To add a coin, add `("NAME", "<SYMBOL>USDT")` to `COINS` (names up to 4 letters
-keep the columns lined up) and restart the app. A price that fails, or comes back zero, negative, NaN
+keep the columns lined up) and restart the app; a stock is `("NAME", "<Yahoo symbol>")` in `STOCKS`. A price that fails, or comes back zero, negative, NaN
 or infinite, shows as `unavailable` (gold tries PAXG first). An error in one pass of the timer never
 stops it. Each send is logged as `Telegram prices <slot>: <status>`; the status names any price that
 was unavailable and why, and why gold came from PAXG. `py -3.13 -m news --send-prices`
@@ -566,7 +567,7 @@ News Forum/
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
-│   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, gold)
+│   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
 ├── web/                     ← index.html, style.css, apple-touch-icon.png, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
