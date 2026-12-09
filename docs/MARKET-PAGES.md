@@ -89,7 +89,9 @@ method instead:
    `d`, the old rate holds `d` days and the new one `N - d`. If the month before has no meeting, its
    contract gives the start rate and the meeting month gives the end rate; else, if the month after has
    no meeting, it gives the end rate; else today's EFFR is the start. A decision on the month's last day
-   takes its end rate from the next month.
+   takes its end rate from the next month. The month before is used only until it ends: a contract stops
+   trading with its month and Yahoo then answers 404 (`ZQX26` on 9 Dec 2026), so from the 1st of the
+   meeting month on the rule skips straight to the month after, or today's EFFR.
 5. **Odds** (`outcome_odds`): the move in 25 bp steps is split between the two nearest whole steps
    (-0.78 steps = 78 % a 25 bp cut, 22 % no change), labelled as target ranges from today's.
 

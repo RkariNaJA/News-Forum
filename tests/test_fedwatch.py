@@ -54,6 +54,22 @@ def test_rates_anchored_on_a_quiet_previous_month():
     assert anchor == "previous month" and start == pytest.approx(3.88) and end == pytest.approx(4.13)
 
 
+@pytest.mark.parametrize("today", [date(2026, 12, 1), date(2026, 12, 9)])
+def test_previous_month_contract_is_not_used_once_it_has_expired(today):
+    # In December, November's contract (ZQX26) has stopped trading and Yahoo answers 404 for it,
+    # so the start rate is today's EFFR (January has a meeting, so it can't anchor either).
+    start, end, anchor = meeting_rates(date(2026, 12, 9), {(2026, 10), (2026, 12), (2027, 1)},
+                                       _prices({"ZQZ26": 100 - (3.88 * 9 + 4.13 * 22) / 31}), 3.88, today=today)
+    assert anchor == "today's rate" and start == pytest.approx(3.88) and end == pytest.approx(4.13)
+
+
+def test_previous_month_contract_is_used_until_its_month_ends():
+    start, end, anchor = meeting_rates(date(2026, 12, 9), {(2026, 10), (2026, 12)},
+                                       _prices({"ZQX26": 96.12, "ZQZ26": 100 - (3.88 * 9 + 4.13 * 22) / 31}), 3.88,
+                                       today=date(2026, 11, 30))
+    assert anchor == "previous month"
+
+
 def test_rates_anchored_on_a_quiet_next_month():
     # 27 Jan 2027: December has a meeting, February doesn't.
     jan_avg = (4.10 * 27 + 3.85 * 4) / 31
@@ -112,6 +128,13 @@ def test_snapshot_next_meeting_odds_and_caching():
     clock.t = 11 * 60                          # quotes are older than 10 minutes: only they are fetched again
     fw.snapshot(now=NOW)
     assert calls[4:] == ["ZQZ26", "ZQX26"]
+
+
+def test_snapshot_in_the_meeting_month_does_not_ask_for_the_expired_contract():
+    calls = []
+    s = _watch(calls, Clock()).snapshot(now=datetime(2026, 12, 9, 8, 0, tzinfo=timezone.utc))
+    assert s["errors"] == {} and s["odds"]["anchor"] == "today's rate"
+    assert "ZQX26" not in calls and [q["symbol"] for q in s["odds"]["contracts"]] == ["ZQZ26"]
 
 
 def test_snapshot_skips_past_meetings():

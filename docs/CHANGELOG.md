@@ -190,3 +190,8 @@
   restart after a failed try still retries. The iPhone asked for `/apple-touch-icon.png` and got 404s: there
   is now a 180px `web/apple-touch-icon.png` (the favicon's "N"), linked from the page and also served at
   `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png`. 224 tests (offline).
+- **2026-12-09**: FedWatch fix, reported by the user: the page showed no odds and "Couldn't reach
+  query1.finance.yahoo.com (HTTPStatusError)". The 9 Dec meeting was anchored on November's contract
+  (`ZQX26`), which stopped trading when November ended; Yahoo answers 404 "symbol may be delisted" for it.
+  From the 1st of a meeting month the previous month is no longer used: the next month (if it has no
+  meeting) or today's EFFR gives the start rate. Live result: 98.6 % a 25 bp hike, from `ZQZ26` alone.

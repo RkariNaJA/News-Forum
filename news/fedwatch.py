@@ -100,7 +100,8 @@ def _shift(year: int, month: int, by: int) -> tuple[int, int]:
 
 
 def meeting_rates(day: date, meeting_months: set[tuple[int, int]],
-                  price: Callable[[str], float], spot: float) -> tuple[float, float, str]:
+                  price: Callable[[str], float], spot: float,
+                  today: date | None = None) -> tuple[float, float, str]:
     """Rate before and after the meeting implied by the futures, and which price anchored it."""
     n = calendar.monthrange(day.year, day.month)[1]
     d = day.day                           # days at the old rate; the new one starts the next day
@@ -108,7 +109,10 @@ def meeting_rates(day: date, meeting_months: set[tuple[int, int]],
     prev, nxt = _shift(day.year, day.month, -1), _shift(day.year, day.month, 1)
     if d >= n:                            # decided on the month's last day: the new rate starts next month
         return avg, 100 - price(contract(*nxt)), "next month"
-    if prev not in meeting_months:
+    # A contract stops trading when its month ends (Yahoo then answers 404), so once the meeting month has
+    # begun the previous month can't anchor: fall through to the next month or today's rate.
+    prev_trading = today is None or today < date(day.year, day.month, 1)
+    if prev not in meeting_months and prev_trading:
         start = 100 - price(contract(*prev))
         return start, (avg * n - start * d) / (n - d), "previous month"
     if nxt not in meeting_months:
@@ -215,12 +219,12 @@ class FedWatch:
             out["errors"]["rate"] = str(exc)
             return out
         try:
-            out["odds"] = self._odds(upcoming[0], meetings, out["target"])
+            out["odds"] = self._odds(upcoming[0], meetings, out["target"], now.date())
         except FedWatchError as exc:
             out["errors"]["futures"] = str(exc)
         return out
 
-    def _odds(self, meeting: dict, meetings: list[dict], target: dict) -> dict:
+    def _odds(self, meeting: dict, meetings: list[dict], target: dict, today: date) -> dict:
         day = date.fromisoformat(meeting["date"])
         months = {(date.fromisoformat(m["date"]).year, date.fromisoformat(m["date"]).month) for m in meetings}
         used: dict[str, dict] = {}
@@ -229,7 +233,7 @@ class FedWatch:
             used[symbol] = self._cached(f"quote:{symbol}", lambda: self._get_quote(symbol), QUOTE_TTL)
             return used[symbol]["price"]
 
-        start, end, anchor = meeting_rates(day, months, price, target["effr"])
+        start, end, anchor = meeting_rates(day, months, price, target["effr"], today)
         return {"meeting": meeting["date"], "outcomes": outcome_odds(start, end, target["low"], target["high"]),
                 "rate_before": round(start, 3), "rate_after": round(end, 3), "anchor": anchor,
                 "contracts": sorted(used.values(), key=lambda q: q["symbol"])}
