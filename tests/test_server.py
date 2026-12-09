@@ -157,6 +157,17 @@ def test_page_files_are_revalidated_so_edits_show_on_refresh(setup):
     assert "cache-control" not in client.get("/api/status").headers
 
 
+def test_iphone_home_screen_icon_is_served(setup):
+    # iOS asked for /apple-touch-icon.png from the phone and got 404s: it's linked from the page and
+    # also answered at the root names iOS tries by default
+    client, _ = setup
+    assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in client.get("/").text
+    for path in ("/static/apple-touch-icon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+        assert r.content.startswith(b"\x89PNG")
+
+
 def test_requests_for_other_host_names_are_refused(setup):
     # DNS rebinding: another site's name pointed at 127.0.0.1 must not be able to read the list.
     client, _ = setup

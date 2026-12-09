@@ -197,6 +197,12 @@ def create_app(feeds_path: Path, db_path: Path,
     def index():
         return FileResponse(config.WEB_DIR / "index.html")
 
+    @app.get("/apple-touch-icon.png", include_in_schema=False)
+    @app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+    def home_screen_icon():
+        """iPhone home-screen icon. The page links it under /static/; iOS also asks here by default."""
+        return FileResponse(config.WEB_DIR / "apple-touch-icon.png")
+
     @app.middleware("http")
     async def revalidate_page_files(request, call_next):
         """Make the browser re-check the page, CSS and JS on every load, so edits show on a plain refresh."""

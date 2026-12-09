@@ -339,6 +339,74 @@ def test_notifier_sends_each_slot_once_and_survives_errors(capsys):
     assert "08:30" in out and "RuntimeError" in out and "10:30: Sent" in out
 
 
+def _clock_at(*hms):
+    times = iter([datetime(2026, 11, 24, h, m, s) for h, m, s in hms])
+    return lambda: next(times)
+
+
+def test_failed_send_is_tried_again_after_two_minutes(tmp_path, capsys):
+    # 24 Nov 12:30 was lost to one Telegram time-out: the slot is now tried again while it's still open
+    state, results = tmp_path / "telegram-sent.txt", iter(["Failed: Couldn't reach Telegram: Timed out", "Sent"])
+    calls = []
+    n = telegram.PriceNotifier(send=lambda: calls.append(1) or next(results), state_path=state,
+                               clock=_clock_at((12, 30, 5), (12, 30, 35), (12, 31, 5), (12, 32, 5), (12, 32, 35)))
+    for _ in range(5):
+        n.tick()
+    assert len(calls) == 2   # 12:30:05 failed, 12:30:35 and 12:31:05 wait, 12:32:05 sent, 12:32:35 done
+    assert state.read_text(encoding="utf-8").strip() == "2026-11-24 12:30"
+    out = capsys.readouterr().out
+    assert "Timed out (try 1 of 3; trying again at 12:32)" in out and "12:30: Sent (after 2 tries)" in out
+
+
+def test_failing_slot_gives_up_after_three_tries(capsys):
+    calls = []
+    n = telegram.PriceNotifier(send=lambda: calls.append(1) or "Failed: Telegram refused the message: HTTP 502",
+                               clock=_clock_at((8, 30, 0), (8, 32, 0), (8, 34, 0), (8, 36, 0)))
+    for _ in range(4):
+        n.tick()
+    assert len(calls) == 3
+    assert "08:30: Failed: Telegram refused the message: HTTP 502 (after 3 tries)" in capsys.readouterr().out
+
+
+def test_no_retry_once_the_slot_closes():
+    # a try at 08:38 would retry at 08:40, when the 10-minute window has closed: it's the last one
+    calls = []
+    n = telegram.PriceNotifier(send=lambda: calls.append(1) or "Failed: Couldn't reach Telegram: Timed out",
+                               clock=_clock_at((8, 38, 0), (8, 39, 50)))
+    n.tick(); n.tick()
+    assert len(calls) == 1
+
+
+def test_crash_in_send_is_retried_too():
+    results = iter([RuntimeError("boom"), "Sent"])
+    def send():
+        r = next(results)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    n = telegram.PriceNotifier(send=send, clock=_clock_at((10, 30, 0), (10, 32, 0)))
+    n.tick(); n.tick()
+    assert "2026-11-24 10:30" in n._sent
+
+
+def test_malformed_token_is_not_retried():
+    calls = []
+    n = telegram.PriceNotifier(send=lambda: calls.append(1) or f"Failed: {telegram.BAD_TOKEN}",
+                               clock=_clock_at((8, 30, 0), (8, 32, 0), (8, 34, 0)))
+    for _ in range(3):
+        n.tick()
+    assert len(calls) == 1
+
+
+def test_restart_after_a_failed_try_still_retries(tmp_path):
+    state = tmp_path / "telegram-sent.txt"
+    telegram.PriceNotifier(send=lambda: "Failed: Couldn't reach Telegram: Timed out", clock=_at(14, 31),
+                           state_path=state).tick()
+    calls = []
+    telegram.PriceNotifier(send=lambda: calls.append(1) or "Sent", clock=_at(14, 33), state_path=state).tick()
+    assert calls == [1]
+
+
 def test_notifier_says_not_set_up_only_once(capsys):
     clock = iter([datetime(2026, 11, 24, 8, 30), datetime(2026, 11, 24, 10, 30)])
     n = telegram.PriceNotifier(send=lambda: "Not set up: add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to .env",

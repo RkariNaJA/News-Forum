@@ -33,6 +33,8 @@ SEND_URL = "https://api.telegram.org/bot{token}/sendMessage"
 
 SLOTS = ("08:30", "10:30", "12:30", "14:30", "16:30", "17:30")   # this PC's local time, every day
 GRACE_MINUTES = 10   # a slot seen later than this (PC asleep or off) is skipped, never sent late
+RETRY_MINUTES = 2    # a failed send is tried again this long after that try began, while the slot is open
+MAX_TRIES = 3        # sends per slot at most (the first one and two retries)
 POLL_SECONDS = 30
 NOT_SET_UP = f"Not set up: add {TOKEN_ENV} and {CHAT_ENV} to .env"
 TOKEN_RE = re.compile(r"[0-9]+:[A-Za-z0-9_-]+")   # BotFather's shape: bot id, colon, letters/digits/_/-
@@ -189,14 +191,18 @@ def due_slot(now: datetime, sent: set[str]) -> str | None:
 class PriceNotifier:
     """Background loop: checks the clock every POLL_SECONDS and sends the prices at each slot, once.
 
-    With state_path, the last slot sent is kept in that file, so a restart inside a slot's window
+    A send that fails (Telegram or the network timed out, say) is tried again RETRY_MINUTES later, up to
+    MAX_TRIES sends, as long as the slot is still open (GRACE_MINUTES). A malformed token isn't retried.
+
+    With state_path, the last slot finished with is kept in that file, so a restart inside a slot's window
     doesn't send it again. A missing, unreadable or garbled file just means "nothing sent yet".
     """
 
     def __init__(self, send: Callable[[], str] = send_prices, clock: Callable[[], datetime] = datetime.now,
                  poll_seconds: float = POLL_SECONDS, state_path: Path | None = None):
         self._send, self._clock, self._poll, self._state = send, clock, poll_seconds, state_path
-        self._sent: set[str] = set()
+        self._sent: set[str] = set()   # slots finished with: sent, not set up, or given up on
+        self._retry: dict[str, tuple[int, datetime]] = {}   # slot -> (sends so far, next try not before)
         last = self._load_last()
         if last:
             self._sent.add(last)
@@ -222,20 +228,35 @@ class PriceNotifier:
             pass
 
     def tick(self) -> None:
-        key = due_slot(self._clock(), self._sent)
+        now = self._clock()
+        key = due_slot(now, self._sent)
         if key is None:
+            self._retry.clear()   # no slot open: any retry left over belongs to a closed one
             return
-        self._sent.add(key)   # before sending: a failure is not retried every poll
-        self._save_last(key)
+        tries, not_before = self._retry.get(key, (0, now))
+        if now < not_before:
+            return
+        tries += 1
         try:
             status = self._send()
         except Exception as exc:  # a bug here must not stop later slots
             status = f"Failed ({type(exc).__name__})"
+        closes = datetime.strptime(key, "%Y-%m-%d %H:%M") + timedelta(minutes=GRACE_MINUTES)
+        again = now + timedelta(minutes=RETRY_MINUTES)
+        if (status.startswith("Failed") and status != f"Failed: {BAD_TOKEN}"
+                and tries < MAX_TRIES and again < closes):
+            self._retry[key] = (tries, again)
+            print(f"Telegram prices {key}: {status} (try {tries} of {MAX_TRIES}; trying again at {again:%H:%M})",
+                  flush=True)
+            return
+        self._retry.pop(key, None)
+        self._sent.add(key)
+        self._save_last(key)
         if status == NOT_SET_UP:
             if self._said_not_set_up:
                 return
             self._said_not_set_up = True
-        print(f"Telegram prices {key}: {status}", flush=True)
+        print(f"Telegram prices {key}: {status}" + (f" (after {tries} tries)" if tries > 1 else ""), flush=True)
 
     def _run(self) -> None:
         while True:

@@ -76,6 +76,8 @@ internet.
    HTTPS) for your tailnet: open it, enable, and run the command again. It prints the address,
    `https://<pc>.<tailnet>.ts.net`, and keeps serving across restarts.
 3. On the phone, with Tailscale switched on, open that address (Safari: _Share → Add to Home Screen_).
+   The home-screen icon is `web/apple-touch-icon.png` (180 px, the favicon's "N"), linked from the page
+   and also served at `/apple-touch-icon.png`, where iOS looks by default.
 
 The server answers that name because `ALLOWED_HOSTS` includes `*.ts.net` (§4). Serve passes on the
 original `Host`, and the page's `Origin` matches it, so saving and refreshing work too. The PC must be
@@ -97,8 +99,11 @@ One bot can serve several of your apps, since this one only sends.
 a Telegram chat every day at `SLOTS` = 08:30, 10:30, 12:30, 14:30, 16:30 and 17:30, PC time.
 `PriceNotifier` is a daemon thread started by `__main__` just before uvicorn (never by `create_app`, so
 tests don't start it). It checks the clock every 30 s; a slot seen more than `GRACE_MINUTES` (10) late
-(PC off or asleep) is skipped, and each slot is sent once even if it fails, also across a restart: the
-last slot sent is kept in `data/telegram-sent.txt` (missing or garbled means none sent). The coins
+(PC off or asleep) is skipped, and each slot is sent once, also across a restart: the last slot
+finished with is kept in `data/telegram-sent.txt` (missing or garbled means none sent). A failed send
+(a time-out, say) is tried again `RETRY_MINUTES` (2) after that try began, up to `MAX_TRIES` (3) sends,
+while the slot's 10 minutes last; a malformed token isn't retried. A time-out after Telegram had in fact
+taken the message can, rarely, send it twice. The coins
 (`COINS`) come from Binance's `ticker/24hr` (24 h change; prices under $1 get 4 decimals); gold from
 Yahoo's `GC=F` chart (gold futures, change since the previous close), else Binance `PAXGUSDT`, which
 the message then names. To add a coin, add `("NAME", "<SYMBOL>USDT")` to `COINS` (names up to 4 letters
@@ -276,6 +281,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | `SOSOVALUE_API_KEY` (`.env`)                           | none                                 | SoSoValue API key for the BTC ETF page: the environment variable wins, else the `SOSOVALUE_API_KEY=` line of `.env` in the project folder (git-ignored; `read_dotenv` in etf.py, no extra package). Read on every request, so adding it needs no restart |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (`.env`)     | empty                                | Bot token (from @BotFather) and chat id for the price messages; the environment wins, else `.env`. With either empty nothing is sent. Read at every send, so filling them needs no restart                                                               |
 | `SLOTS` / `GRACE_MINUTES` (telegram.py)                | 08:30 … 17:30 / `10`                 | Send times (PC time, every day), and how late a slot may still be sent                                                                                                                                                                                   |
+| `RETRY_MINUTES` / `MAX_TRIES` (telegram.py)            | `2` / `3`                            | A failed send is tried again this many minutes after that try began, up to this many sends per slot, within `GRACE_MINUTES`                                                                                                                             |
 | `TIMEOUT` (feeds.py)                                   | `20.0` s                             | Per-request HTTP timeout                                                                                                                                                                                                                                 |
 | `SUMMARY_MAX` (feeds.py)                               | `320`                                | Blurb length before truncation                                                                                                                                                                                                                           |
 | `UNDATED_STEP` (feeds.py)                              | `20 min`                             | Spacing for entries with no date                                                                                                                                                                                                                         |
@@ -459,7 +465,8 @@ py -3.13 -m pytest -q
   errors, skipping fresh feeds, flags, input validation, status, serving the page, and the
   `no-cache` header on the page and its assets (but not on the API), other host names refused (Tailscale's `*.ts.net` names answered), and
   writes from other sites refused, and read/save replies carrying fresh tab counts. `/api/version`: current at start, stale once a `.py` file
-  is edited or added, not for other files, nor for a `.py` file rewritten with the same contents.
+  is edited or added, not for other files, nor for a `.py` file rewritten with the same contents. The
+  iPhone home-screen icon linked from the page and served at `/apple-touch-icon.png`.
 - [`test_market_pages_listed.py`](../tests/test_market_pages_listed.py): every page in `PRICE_PAGES` has a
   Markets menu button (and no extra buttons), and its menu label appears in the Markets button's title,
   the README's market-pages table and a screenshot caption, `MARKET-PAGES.md` (top note, a `##` heading,
@@ -492,7 +499,9 @@ py -3.13 -m pytest -q
 - [`test_telegram.py`](../tests/test_telegram.py): settings needing both values, quotes from faked
   Binance and Yahoo answers, the PAXG fallback, a failed price shown as `unavailable`, the exact
   message, bad numbers (zero, NaN, infinite) falling back or shown as `unavailable`, the token never in
-  an error, a malformed token refused unsent, Telegram refusals, the slot window, each slot sent once
+  an error, a malformed token refused unsent, Telegram refusals, the slot window, each slot sent once,
+  a failed send retried after 2 minutes (at most 3 sends, never after the slot closes, not for a
+  malformed token, and still after a restart)
   (also after a restart, with a garbled or unwritable record), the timer surviving errors, 4 decimals.
 - [`test_feargreed.py`](../tests/test_feargreed.py): history ordered oldest first, today's value and
   label, the next-update time, changed or empty data rejected, the hour-long cache, and the last answer
@@ -559,7 +568,7 @@ News Forum/
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, style.css, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
+├── web/                     ← index.html, style.css, apple-touch-icon.png, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

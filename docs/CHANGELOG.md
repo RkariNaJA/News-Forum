@@ -184,3 +184,9 @@
   page. "Today" is the Bangkok date; the ETF card shows the newest settled US trading day. Crypto, Stock and
   Currency prices and the Economic Calendar are left off at the user's request. New `web/summary.js`, no
   server change. Page files `?v=26`. Checked in the browser at 390px and 1280px, light and dark. 217 tests (offline).
+- **2026-12-04**: Two fixes from the log, at the user's request. A Telegram price message that fails (the
+  24 Nov 12:30 one was lost to a single time-out) is now tried again 2 minutes later, up to 3 sends, while
+  the slot's 10-minute window lasts; `data/telegram-sent.txt` is written once a slot is finished, so a
+  restart after a failed try still retries. The iPhone asked for `/apple-touch-icon.png` and got 404s: there
+  is now a 180px `web/apple-touch-icon.png` (the favicon's "N"), linked from the page and also served at
+  `/apple-touch-icon.png` and `/apple-touch-icon-precomposed.png`. 224 tests (offline).
