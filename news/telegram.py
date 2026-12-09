@@ -1,4 +1,4 @@
-"""Telegram price messages: BTC, ETH, ADA, OP and gold sent to the user's bot at fixed times of day.
+"""Telegram price messages: BTC, ETH, ADA, OP, NVDA and gold sent to the user's bot at fixed times of day.
 
 The bot token and chat id come from TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID (environment first, else the
 project's git-ignored .env). With either missing, nothing is sent. The token is never logged.
@@ -26,7 +26,9 @@ TIMEOUT = 15.0
 SEND_TIMEOUT = 40.0   # Telegram may hold a request ~33 s before answering 429; wait long enough to see it
 
 BINANCE_URL = "https://api.binance.com/api/v3/ticker/24hr"
-YAHOO_GOLD_URL = "https://query1.finance.yahoo.com/v8/finance/chart/GC=F"   # gold futures, per troy ounce
+YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+STOCKS = (("NVDA", "NVDA"),)   # Yahoo symbols, sent after the coins and before gold
+YAHOO_GOLD = "GC=F"           # gold futures, per troy ounce
 COINS = (("BTC", "BTCUSDT"), ("ETH", "ETHUSDT"), ("ADA", "ADAUSDT"), ("OP", "OPUSDT"))
 GOLD_FALLBACK = "PAXGUSDT"   # a Binance token backed by gold; used when Yahoo fails
 SEND_URL = "https://api.telegram.org/bot{token}/sendMessage"
@@ -72,12 +74,13 @@ def _binance(name: str, symbol: str, client: httpx.Client) -> dict:
             "pct": _num(j["priceChangePercent"]), "note": None}
 
 
-def _yahoo_gold(client: httpx.Client) -> dict:
-    r = client.get(YAHOO_GOLD_URL, params={"range": "1d", "interval": "1d"})
+def _yahoo(name: str, symbol: str, client: httpx.Client) -> dict:
+    """Last price and the change since the previous close (outside US hours: the last session's)."""
+    r = client.get(YAHOO_URL.format(symbol=symbol), params={"range": "1d", "interval": "1d"})
     r.raise_for_status()
     meta = r.json()["chart"]["result"][0]["meta"]
     price, prev = _num(meta["regularMarketPrice"], positive=True), _num(meta["chartPreviousClose"], positive=True)
-    return {"name": "GOLD", "price": price, "change": price - prev, "pct": (price - prev) / prev * 100,
+    return {"name": name, "price": price, "change": price - prev, "pct": (price - prev) / prev * 100,
             "note": None}
 
 
@@ -95,15 +98,21 @@ _BAD_REPLY = (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError)
 
 
 def get_quotes(client: httpx.Client) -> list[dict]:
-    """The COINS, then GOLD. A price that can't be read becomes {"name", "error"}; PAXG gold carries "why"."""
+    """The COINS, the STOCKS, then GOLD. A price that can't be read becomes {"name", "error"};
+    PAXG gold carries "why"."""
     out = []
     for name, symbol in COINS:
         try:
             out.append(_binance(name, symbol, client))
         except _BAD_REPLY as exc:
             out.append(_failure(name, exc))
+    for name, symbol in STOCKS:
+        try:
+            out.append(_yahoo(name, symbol, client))
+        except _BAD_REPLY as exc:
+            out.append(_failure(name, exc))
     try:
-        out.append(_yahoo_gold(client))
+        out.append(_yahoo("GOLD", YAHOO_GOLD, client))
     except _BAD_REPLY as yahoo_exc:
         try:
             out.append({**_binance("GOLD", GOLD_FALLBACK, client), "note": "PAXG", "why": _reason(yahoo_exc)})
@@ -127,7 +136,7 @@ def format_message(quotes: list[dict], now: datetime) -> str:
     paxg = any(q.get("note") == "PAXG" for q in quotes)
     gold = "24h change (Binance PAXG)" if paxg else "since previous close (Yahoo gold futures)"
     return (f"📊 Prices · {now:%a %d %b %H:%M}\n<pre>{rows}</pre>\n"
-            f"Crypto: 24h change (Binance) · Gold: {gold}")
+            f"Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · Gold: {gold}")
 
 
 # ---- sending --------------------------------------------------------------------------------------

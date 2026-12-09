@@ -195,3 +195,7 @@
   (`ZQX26`), which stopped trading when November ended; Yahoo answers 404 "symbol may be delisted" for it.
   From the 1st of a meeting month the previous month is no longer used: the next month (if it has no
   meeting) or today's EFFR gives the start rate. Live result: 98.6 % a 25 bp hike, from `ZQZ26` alone.
+- **2026-12-09**: NVDA added to the Telegram price message, at the user's request, as its own row just
+  above GOLD. It comes from Yahoo's chart API (change since the previous close; during Thai daytime that
+  is the last US session's), with no fallback: if Yahoo fails, NVDA shows `unavailable` and the rest
+  still send. New `STOCKS` list in `news/telegram.py`; gold now uses the same Yahoo fetch.

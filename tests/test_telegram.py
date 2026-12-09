@@ -47,11 +47,15 @@ BINANCE = {
     "PAXGUSDT": {"lastPrice": "3623.25", "priceChange": "27.11", "priceChangePercent": "0.754"},
 }
 YAHOO_OK = {"chart": {"result": [{"meta": {"regularMarketPrice": 3629.3, "chartPreviousClose": 3651.4}}]}}
+NVDA_OK = {"chart": {"result": [{"meta": {"regularMarketPrice": 129.86, "chartPreviousClose": 130.87}}]}}
 
 
-def _client(yahoo=lambda req: httpx.Response(200, json=YAHOO_OK), binance_down=()):
+def _client(yahoo=lambda req: httpx.Response(200, json=YAHOO_OK), binance_down=(),
+            nvda=lambda req: httpx.Response(200, json=NVDA_OK)):
     def handler(req):
         if req.url.host == "query1.finance.yahoo.com":
+            if req.url.path.endswith("/NVDA"):
+                return nvda(req)
             assert "GC=F" in req.url.path
             return yahoo(req)
         symbol = req.url.params["symbol"]
@@ -64,12 +68,15 @@ def _client(yahoo=lambda req: httpx.Response(200, json=YAHOO_OK), binance_down=(
 def test_quotes_from_binance_and_yahoo():
     with _client() as c:
         quotes = get_quotes(c)
-    assert [q["name"] for q in quotes] == ["BTC", "ETH", "ADA", "OP", "GOLD"]
-    btc, eth, ada, op, gold = quotes
+    assert [q["name"] for q in quotes] == ["BTC", "ETH", "ADA", "OP", "NVDA", "GOLD"]
+    btc, eth, ada, op, nvda, gold = quotes
     assert btc == {"name": "BTC", "price": 60453.40, "change": -853.79, "pct": -1.393, "note": None}
     assert eth["price"] == 3012.10
     assert ada == {"name": "ADA", "price": 0.1489, "change": 0.003, "pct": 2.056, "note": None}
     assert op == {"name": "OP", "price": 0.0717, "change": 0.0001, "pct": 0.14, "note": None}
+    assert nvda["name"] == "NVDA" and nvda["price"] == 129.86 and nvda["note"] is None
+    assert nvda["change"] == pytest.approx(-1.01)
+    assert nvda["pct"] == pytest.approx(-1.01 / 130.87 * 100)
     assert gold["name"] == "GOLD" and gold["price"] == 3629.3 and gold["note"] is None
     assert gold["change"] == pytest.approx(-22.1)
     assert gold["pct"] == pytest.approx(-22.1 / 3651.4 * 100)
@@ -115,9 +122,22 @@ def test_bad_binance_numbers_make_that_price_unavailable(monkeypatch, field, val
 
 def test_one_failed_price_keeps_the_others():
     with _client(binance_down=("ETHUSDT",)) as c:
-        btc, eth, ada, op, gold = get_quotes(c)
+        btc, eth, ada, op, nvda, gold = get_quotes(c)
     assert btc["price"] == 60453.40 and ada["price"] == 0.1489 and gold["price"] == 3629.3
     assert eth["name"] == "ETH" and eth["error"] and "price" not in eth
+
+
+@pytest.mark.parametrize("nvda", [
+    lambda req: httpx.Response(500),
+    lambda req: httpx.Response(200, json={"chart": {"result": None, "error": {"code": "Not Found"}}}),
+    _yahoo_meta(float("nan"), 130.87),
+])
+def test_nvda_unavailable_keeps_gold_from_yahoo(nvda):
+    with _client(nvda=nvda) as c:
+        quotes = get_quotes(c)
+    nvda_q, gold = quotes[-2:]
+    assert nvda_q["name"] == "NVDA" and nvda_q["error"] and "price" not in nvda_q
+    assert gold["price"] == 3629.3 and gold["note"] is None
 
 
 def test_gold_unavailable_when_both_sources_fail():
@@ -132,6 +152,7 @@ QUOTES = [
     {"name": "ETH", "price": 3012.10, "change": -40.22, "pct": -1.318, "note": None},
     {"name": "ADA", "price": 0.1489, "change": 0.003, "pct": 2.056, "note": None},
     {"name": "OP", "price": 0.0717, "change": 0.0001, "pct": 0.14, "note": None},
+    {"name": "NVDA", "price": 129.86, "change": -1.01, "pct": -0.7718, "note": None},
     {"name": "GOLD", "price": 3629.3, "change": -22.1, "pct": -0.6052, "note": None},
 ]
 
@@ -143,8 +164,10 @@ def test_message_format():
         "ETH    $3,012.10    -40.22  (-1.32%)\n"
         "ADA      $0.1489   +0.0030  (+2.06%)\n"
         "OP       $0.0717   +0.0001  (+0.14%)\n"
+        "NVDA     $129.86     -1.01  (-0.77%)\n"
         "GOLD   $3,629.30    -22.10  (-0.61%)</pre>\n"
-        "Crypto: 24h change (Binance) · Gold: since previous close (Yahoo gold futures)")
+        "Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · "
+        "Gold: since previous close (Yahoo gold futures)")
 
 
 @pytest.mark.parametrize("price, change, line", [
@@ -164,7 +187,8 @@ def test_message_marks_rises_unavailable_and_paxg():
     assert lines[1] == "<pre>BTC  $101,234.50 +1,500.00  (+1.50%)"
     assert lines[2] == "ETH    unavailable"
     assert lines[3] == "GOLD   $3,623.25    +27.11  (+0.75%)</pre>"
-    assert lines[4] == "Crypto: 24h change (Binance) · Gold: 24h change (Binance PAXG)"
+    assert lines[4] == ("Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · "
+                        "Gold: 24h change (Binance PAXG)")
 
 
 # ---- sending --------------------------------------------------------------------------------------
@@ -183,7 +207,7 @@ def _tg_client(reply, prices=None):
 
 def _price_reply(req):
     if req.url.host == "query1.finance.yahoo.com":
-        return httpx.Response(200, json=YAHOO_OK)
+        return httpx.Response(200, json=NVDA_OK if req.url.path.endswith("/NVDA") else YAHOO_OK)
     return httpx.Response(200, json=BINANCE[req.url.params["symbol"]])
 
 
@@ -265,6 +289,7 @@ def test_status_says_what_was_missing(tmp_path):
         status = telegram.send_prices(env, client, NOW)
     assert status == ("Sent (ETH unavailable: Couldn't connect (network or firewall); "
                       "OP unavailable: Not found (404); "
+                      "NVDA unavailable: The site is having problems (503); "
                       "gold from PAXG, Yahoo failed: The site is having problems (503))")
 
 
