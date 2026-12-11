@@ -13,7 +13,7 @@ test("items come in the approved order", () =>
   assert.deepEqual(stripItems({}, T).map((i) => i.id), ["gold", "thb", "fng", "etf", "fed"]));
 
 test("each item names the page it opens", () =>
-  assert.deepEqual(stripItems({}, T).map((i) => i.view), ["goldth", "goldth", "prices", "etf", "fedwatch"]));
+  assert.deepEqual(stripItems({}, T).map((i) => i.view), ["goldth", "currency", "prices", "etf", "fedwatch"]));
 
 test("gold today: value, red change, no date", () => {
   const g = by(stripItems({ gold: gold(T) }, T)).gold;

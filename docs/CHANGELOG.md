@@ -229,4 +229,5 @@
 - **2026-12-11**: Wide screens: the page's column grows to 1600px (was 1240px, left-aligned, which left a blank
   band on the right of a full-screen 1920px window) and is centred beyond that; the market pages and Summary
   use the full column, and the glance column widens a little. USD/THB in the strip now uses the newest gold
-  round that has a rate (a just-published round can arrive without one, which showed "–").
+  round that has a rate (a just-published round can arrive without one, which showed "–"). Clicking USD/THB in the strip or *Markets at a glance*
+  now opens Currency to THB (was Gold TH Price, where the rate comes from).
