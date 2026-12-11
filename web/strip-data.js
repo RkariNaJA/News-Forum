@@ -106,6 +106,12 @@ function tickerItems(answer) {
   return out;
 }
 
+// The quotes to show after a poll: a failed poll (no network for a moment) keeps the prices already shown
+function keepQuotes(prev, next) {
+  const has = (a) => a && ((a.crypto && a.crypto.length) || (a.stocks && a.stocks.length));
+  return next && next.error && !has(next) && has(prev) ? prev : next;
+}
+
 if (typeof module === "object") {
-  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, fmtPrice, fmtChangePct, tickerItems };
+  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes };
 }

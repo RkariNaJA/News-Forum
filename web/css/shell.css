@@ -38,8 +38,9 @@
 }
 .strip-track { display: flex; width: max-content; animation: ticker var(--ticker-duration, 120s) linear infinite; }
 .strip-run { display: flex; align-items: center; gap: 18px; padding-right: 18px; }
-.strip-items:hover .strip-track, .strip-items:focus-within .strip-track, .strip-items.touching .strip-track {
-  animation-play-state: paused;
+.strip-items:focus-within .strip-track, .strip-items.touching .strip-track { animation-play-state: paused; }
+@media (hover: hover) {   /* not on touch screens, where a tap leaves :hover stuck and the bar paused */
+  .strip-items:hover .strip-track { animation-play-state: paused; }
 }
 .strip-items.static { mask-image: none; }   /* everything fits: no slide, no second copy */
 .strip-items.static .strip-track { animation: none; }

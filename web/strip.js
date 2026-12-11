@@ -75,9 +75,24 @@ function makeNode(e) {
   return a;
 }
 
-// Two identical runs side by side; sliding the track by half its width loops without a jump
+const REDUCED_MOTION = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+// How far through its loop the slide is (0-1), and putting a (new) slide back at that point
+function tickerProgress(track) {
+  const a = track && track.getAnimations()[0];
+  return a ? a.effect.getComputedTiming().progress || 0 : 0;
+}
+
+function setTickerProgress(track, progress) {
+  const a = track.getAnimations()[0];
+  if (a && progress) a.currentTime = progress * a.effect.getComputedTiming().duration;
+}
+
+// Two identical runs side by side; sliding the track by half its width loops without a jump. A rebuild
+// (a symbol failed or came back) carries on from the same point instead of starting over.
 function buildTicker(entries) {
   const focused = [...tickerNodes].find(([, nodes]) => nodes[0] === document.activeElement)?.[0];
+  const progress = tickerProgress($("#strip-items .strip-track"));
   tickerNodes.clear();
   const run = el("div", "strip-run"), copy = el("div", "strip-run");
   copy.setAttribute("aria-hidden", "true");
@@ -93,6 +108,7 @@ function buildTicker(entries) {
   $("#strip-items").replaceChildren(track);
   if (focused && tickerNodes.has(focused)) tickerNodes.get(focused)[0].focus();
   sizeTicker();
+  setTickerProgress(track, progress);
 }
 
 // Speed from the content's width; when it all fits, it stands still (no repeated copy on screen)
@@ -101,7 +117,12 @@ function sizeTicker() {
   if (!track) return;
   const w = track.firstChild.getBoundingClientRect().width;
   box.classList.toggle("static", w <= box.clientWidth);
-  track.style.setProperty("--ticker-duration", `${Math.max(20, w / TICKER_SPEED).toFixed(1)}s`);
+  const secs = Math.max(20, w / TICKER_SPEED), old = parseFloat(track.style.getPropertyValue("--ticker-duration"));
+  if (!(Math.abs(secs - old) < 0.5)) {   // a new speed keeps the slide where it is
+    const progress = tickerProgress(track);
+    track.style.setProperty("--ticker-duration", `${secs.toFixed(1)}s`);
+    setTickerProgress(track, progress);
+  }
   markStripOverflow();
 }
 
@@ -145,6 +166,7 @@ function renderStrip() {
     buildTicker(entries);
   } else {
     for (const e of entries) for (const node of tickerNodes.get(e.id)) fillNode(node, e);
+    sizeTicker();   // the text grew or shrank (e.g. "…" became a figure): slide or stand still accordingly
   }
   const glance = $("#glance-list");
   if (glance) { renderGlance(glance); renderGlanceFlows(); }
@@ -160,7 +182,8 @@ function loadStrip() {
 
 function loadQuotes() {
   return marketAnswer(QUOTES_URL, QUOTES_RELOAD_MS)
-    .then((d) => { quotesAnswer = d; }, (e) => { quotesAnswer = { error: String(e.message).slice(0, 160) }; })
+    .then((d) => d, (e) => ({ error: String(e.message).slice(0, 160) }))
+    .then((d) => { quotesAnswer = keepQuotes(quotesAnswer, d); })
     .finally(renderStrip);
 }
 
@@ -169,7 +192,14 @@ function mountStrip() {
   const box = $("#strip-items");   // a finger on the bar pauses it, and it carries on 2 s after
   let resume;
   box.addEventListener("touchstart", () => { clearTimeout(resume); box.classList.add("touching"); }, { passive: true });
-  box.addEventListener("touchend", () => { resume = setTimeout(() => box.classList.remove("touching"), 2000); });
+  const release = () => { resume = setTimeout(() => box.classList.remove("touching"), 2000); };
+  box.addEventListener("touchend", release);
+  box.addEventListener("touchcancel", release);
+  // Tabbing through the links scrolls the box; once focus leaves, put it back so the loop has no gap
+  box.addEventListener("focusout", (e) => {
+    if (!REDUCED_MOTION.matches && !box.contains(e.relatedTarget)) box.scrollLeft = 0;
+  });
+  document.fonts?.ready.then(sizeTicker);   // the web fonts change the content's width
   loadQuotes();
   setInterval(() => { if (!document.hidden) loadQuotes(); }, QUOTES_RELOAD_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadQuotes(); });

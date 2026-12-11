@@ -106,3 +106,12 @@ test("tickerItems: a group with no prices has no label; a stale answer still sho
   const items = tickerItems({ crypto: [Q("BTC", 1, 1)], stocks: [], failed: ["AAPL"], error: "Yahoo down" });
   assert.deepEqual(items.map((i) => i.id), ["g:crypto", "crypto:BTC"]);
 });
+
+const { keepQuotes } = require("../../web/strip-data.js");
+test("keepQuotes: a failed poll keeps the prices already on screen", () => {
+  const good = { crypto: [Q("BTC", 1, 1)], stocks: [], failed: [] };
+  assert.equal(keepQuotes(good, { error: "Failed to fetch" }), good);
+  assert.deepEqual(keepQuotes(undefined, { error: "x" }), { error: "x" });           // nothing to keep yet
+  const fresh = { crypto: [Q("ETH", 2, 2)], stocks: [], failed: [] };
+  assert.equal(keepQuotes(good, fresh), fresh);
+});

@@ -100,14 +100,29 @@ def test_endpoint_shape(tmp_path):
     assert r.json()["failed"] == ["INTC"]
 
 
+def page_symbols(js: str, page: str) -> list[tuple[str, str]]:
+    """The [TradingView symbol, name] rows of one PRICE_PAGES entry, whatever the exchange or symbol shape."""
+    body = js[js.index(f"  {page}: {{"):]
+    body = body[:body.index("\n  },")]
+    body = body[body.index("symbols:"):]
+    rows = re.findall(r'\["([A-Z_]+:[^"]+)",\s*"([^"]+)"\]', body)
+    assert len(rows) == body.count('["'), f"{page}: a symbols row this test can't read"
+    return rows
+
+
+def test_page_symbols_reads_every_row_shape():
+    js = """  prices: {
+    symbols: [
+      ["BINANCE:1INCHUSDT", "1inch"], ["NYSE:BRK.B", "Berkshire"],  ["AMEX:SPY",   "S&P 500 ETF"],
+    ],
+  },"""
+    assert page_symbols(js, "prices") == [("BINANCE:1INCHUSDT", "1inch"), ("NYSE:BRK.B", "Berkshire"),
+                                          ("AMEX:SPY", "S&P 500 ETF")]
+
+
 def test_symbols_match_the_price_pages():
     js = (ROOT / "web" / "prices.js").read_text(encoding="utf-8")
 
-    def page_symbols(page):
-        body = js[js.index(f"  {page}: {{"):]
-        body = body[:body.index("\n  },")]
-        return re.findall(r'\["((?:BINANCE|NASDAQ|NYSE|OANDA):[A-Z]+)", "([^"]+)"\]', body)
-
-    assert [tv for tv, _ in page_symbols("prices")] == [tv for tv, _ in CRYPTO]
-    assert [tv for tv, _ in page_symbols("stocks")] == [tv for tv, _, _ in STOCKS]
-    assert dict(page_symbols("prices") + page_symbols("stocks")) == quotes.NAMES   # same display names
+    assert [tv for tv, _ in page_symbols(js, "prices")] == [tv for tv, _ in CRYPTO]
+    assert [tv for tv, _ in page_symbols(js, "stocks")] == [tv for tv, _, _ in STOCKS]
+    assert dict(page_symbols(js, "prices") + page_symbols(js, "stocks")) == quotes.NAMES   # same display names
