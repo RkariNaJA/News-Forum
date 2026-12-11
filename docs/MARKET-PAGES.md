@@ -33,8 +33,8 @@ itself; the others embed TradingView's widget in `#prices`.
   `strip-data.js`, tested by `tests/js/strip-data.test.js`. `marketAnswer(url)` keeps one answer per URL
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
 - **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold and
-  the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins, Yahoo's chart
-  API for the rest (8 at once; gold is `GC=F` futures, so it can differ a little from the page's spot
+  the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
+  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold is `GC=F` futures, so it can differ a little from the page's spot
   price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
   figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
   `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,

@@ -43,7 +43,8 @@ def test_binance_batch_one_request():
     seen = []
     out = fetch(client(happy(seen)))
     calls = [r for r in seen if r.url.host == "api.binance.com"]
-    assert len(calls) == 1 and calls[0].url.path == "/api/v3/ticker/24hr"
+    assert len(calls) == 1 and calls[0].url.path == "/api/v3/ticker/tradingDay"
+    assert calls[0].url.params["timeZone"] == "0"   # change since 00:00 UTC, like the Crypto Prices page
     assert json.loads(calls[0].url.params["symbols"]) == [tv.split(":")[1] for tv, _ in CRYPTO]
     btc = out["crypto"][0]
     assert btc["symbol"] == "BTC" and btc["name"] == "Bitcoin"

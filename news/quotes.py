@@ -2,8 +2,8 @@
 
 The pages show TradingView widgets, whose prices never reach this app, so the bar asks the same kind of
 sources the Telegram message uses: Binance for the coins (one request for all of them, the same
-Binance/USDT pairs the page shows) and Yahoo's chart API for gold and the stocks (change since the
-previous close). The symbol lists mirror PRICE_PAGES in web/prices.js; tests/test_quotes.py checks they match.
+Binance/USDT pairs the page shows; change since 00:00 UTC, as on the Crypto Prices page) and Yahoo's
+chart API for gold and the stocks (change since the previous close). The symbol lists mirror PRICE_PAGES in web/prices.js; tests/test_quotes.py checks they match.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import httpx
 
 from .telegram import _num   # the same "a finite number, a price above 0" check the Telegram prices use
 
-BINANCE_URL = "https://api.binance.com/api/v3/ticker/24hr"
+BINANCE_URL = "https://api.binance.com/api/v3/ticker/tradingDay"   # the UTC day so far, not a rolling 24 h
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 TIMEOUT = 15.0
 TTL = 60              # a glance bar: one refresh a minute is plenty
@@ -72,7 +72,7 @@ def _quote(tv: str, label: str, price: float, change: float, pct: float) -> dict
 def _crypto(client: httpx.Client) -> tuple[list[dict], list[str]]:
     pairs = [tv.split(":", 1)[1] for tv, _ in CRYPTO]
     try:
-        r = client.get(BINANCE_URL, params={"symbols": json.dumps(pairs, separators=(",", ":"))})
+        r = client.get(BINANCE_URL, params={"symbols": json.dumps(pairs, separators=(",", ":")), "timeZone": "0"})
         r.raise_for_status()
         rows = {row["symbol"]: row for row in r.json()}
     except _BAD_REPLY:

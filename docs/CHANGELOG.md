@@ -239,3 +239,5 @@
 - **2026-12-11**: USD/THB in the strip and *Markets at a glance* shows its move against the rate about an hour
   earlier (the newest gold round at least 60 minutes older): ▲ green / ▼ red, with the compared time and rate in
   the tooltip; no arrow until a round an hour old exists that day.
+- **2026-12-11**: The sliding bar's crypto change now counts from the start of the day (UTC), from Binance's
+  `ticker/tradingDay`, so it matches the Crypto Prices page; it was a rolling 24 h. Telegram keeps its 24 h change.
