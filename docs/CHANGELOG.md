@@ -226,3 +226,7 @@
 - **2026-12-11**: The left menu can shrink to a 60px strip of icons, at the user's request: a button in front of
   the logo (`#side-toggle`) or the `[` key, remembered between visits. Every sidebar item now has an icon and a
   tooltip; `[` is listed in Keyboard shortcuts.
+- **2026-12-11**: Wide screens: the page's column grows to 1600px (was 1240px, left-aligned, which left a blank
+  band on the right of a full-screen 1920px window) and is centred beyond that; the market pages and Summary
+  use the full column, and the glance column widens a little. USD/THB in the strip now uses the newest gold
+  round that has a rate (a just-published round can arrive without one, which showed "–").

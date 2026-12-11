@@ -37,7 +37,8 @@ function stripFigures(id, a, today) {
     const g = a.latest, day = bangkokDay(new Date(g.time));
     const date = day === today ? "" : fmtDay(day);
     if (id === "thb") {
-      const thb = a.rounds && a.rounds[0] && a.rounds[0].thb;
+      // the newest round that has a rate: a just-published round can arrive without one
+      const thb = ((a.rounds || []).find((r) => typeof r.thb === "number") || {}).thb;
       return { value: typeof thb === "number" ? thb.toFixed(2) : "–", date,
         tip: "Baht per dollar used in the Gold Traders Association's latest price" };
     }

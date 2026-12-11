@@ -1,7 +1,8 @@
 /* News Forum: the page frame. Sidebar (desktop), data strip, page header, phone tab bar and chip rows. */
 .app { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 100vh; }
 .main { min-width: 0; padding: 0 20px 40px; }
-.main > :not(.strip):not(.page-head) { max-width: 1240px; }
+/* the page's column: as wide as the screen up to 1600px, then centred so wide monitors keep even margins */
+.main > :not(.strip) { max-width: 1600px; margin-left: auto; margin-right: auto; }
 
 /* ---- sidebar shrunk to icons (#side-toggle / the [ key) ---- */
 .app.side-collapsed { grid-template-columns: 60px minmax(0, 1fr); }

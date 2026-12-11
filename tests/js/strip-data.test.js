@@ -115,3 +115,11 @@ test("keepQuotes: a failed poll keeps the prices already on screen", () => {
   const fresh = { crypto: [Q("ETH", 2, 2)], stocks: [], failed: [] };
   assert.equal(keepQuotes(good, fresh), fresh);
 });
+
+test("USD/THB uses the newest round that has a rate (the newest can arrive without one)", () => {
+  const g = gold(T);
+  g.rounds = [{ time: `${T}T11:38:00+07:00`, thb: null }, { time: `${T}T11:19:00+07:00`, thb: 34.03 }];
+  assert.equal(by(stripItems({ gold: g }, T)).thb.value, "34.03");
+  g.rounds = [{ time: `${T}T11:38:00+07:00`, thb: null }];
+  assert.equal(by(stripItems({ gold: g }, T)).thb.value, "–");
+});
