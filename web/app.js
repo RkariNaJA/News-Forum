@@ -312,7 +312,17 @@ function markCurrent(nodes, isCurrent) {
   nodes.forEach((n) => (isCurrent(n) ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")));
 }
 
-function selectTab(view) {
+// Page history: each page opened is a browser history entry (#view), so the back arrow, the browser's Back
+// button and the iPhone's swipe-back all step back through the pages. navIndex counts entries this visit.
+let navIndex = 0;
+const isView = (v) => ["today", "saved", ...Object.keys(PRICE_PAGES), ...Object.keys(CATEGORY_LABEL)].includes(v);
+
+function selectTab(view, { fromHistory = false, replace = false } = {}) {
+  if (!fromHistory) {
+    if (replace) history.replaceState({ view, i: navIndex }, "", `#${view}`);
+    else if (view !== state.view) { navIndex++; history.pushState({ view, i: navIndex }, "", `#${view}`); }
+  }
+  $("#page-back").hidden = navIndex <= 0;
   state.view = view;
   store("view", view);
   const prices = view in PRICE_PAGES;
@@ -424,8 +434,18 @@ function init() {
     scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  const saved = store("view");
-  selectTab(["today", "saved", ...Object.keys(PRICE_PAGES), ...Object.keys(CATEGORY_LABEL)].includes(saved) ? saved : "today");
+  // a #view in the address opens that page (a bookmark or a link); otherwise the last page used
+  const fromHash = location.hash.slice(1), saved = store("view");
+  selectTab(isView(fromHash) ? fromHash : isView(saved) ? saved : "today", { replace: true });
+  addEventListener("popstate", (e) => {
+    const v = (e.state && e.state.view) || location.hash.slice(1);
+    if (!isView(v)) return;
+    navIndex = e.state && Number.isInteger(e.state.i) ? e.state.i : navIndex;
+    selectTab(v, { fromHistory: true });
+    scrollTo(0, 0);
+  });
+  $("#page-back").addEventListener("click", () => history.back());
+  $(".side-logo").addEventListener("click", (e) => { e.preventDefault(); selectTab("today"); scrollTo(0, 0); });
   showUpdated();
   refresh(false); // fetch only sources older than 30 minutes
   checkVersion();

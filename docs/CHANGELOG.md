@@ -231,3 +231,8 @@
   use the full column, and the glance column widens a little. USD/THB in the strip now uses the newest gold
   round that has a rate (a just-published round can arrive without one, which showed "–"). Clicking USD/THB in the strip or *Markets at a glance*
   now opens Currency to THB (was Gold TH Price, where the rate comes from).
+- **2026-12-11**: At the user's request: page titles are bigger (26px, 22px on a phone); a back arrow in front of
+  the title returns to the previous page. Each page is a browser history entry (`#view` in the address, via
+  `history.pushState`), so the browser's Back button and the iPhone's swipe-back work too, and a link such as
+  `#goldth` opens that page. Clicking the NewsForum logo opens Today. Fear & Greed in the strip or *Markets at
+  a glance* opens Crypto Prices scrolled to its panel.
