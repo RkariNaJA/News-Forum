@@ -25,7 +25,7 @@ CHAT_ENV = "TELEGRAM_CHAT_ID"
 TIMEOUT = 15.0
 SEND_TIMEOUT = 40.0   # Telegram may hold a request ~33 s before answering 429; wait long enough to see it
 
-BINANCE_URL = "https://api.binance.com/api/v3/ticker/24hr"
+BINANCE_URL = "https://api.binance.com/api/v3/ticker/tradingDay"   # change since 00:00 UTC, as on the app
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 STOCKS = (("NVDA", "NVDA"),)   # Yahoo symbols, sent after the coins and before gold
 YAHOO_GOLD = "GC=F"           # gold futures, per troy ounce
@@ -67,7 +67,7 @@ def _num(value, positive: bool = False) -> float:
 
 
 def _binance(name: str, symbol: str, client: httpx.Client) -> dict:
-    r = client.get(BINANCE_URL, params={"symbol": symbol})
+    r = client.get(BINANCE_URL, params={"symbol": symbol, "timeZone": "0"})
     r.raise_for_status()
     j = r.json()
     return {"name": name, "price": _num(j["lastPrice"], positive=True), "change": _num(j["priceChange"]),
@@ -134,9 +134,9 @@ def format_message(quotes: list[dict], now: datetime) -> str:
     """Telegram HTML: a header, the prices in a monospace block (so columns line up), and a source note."""
     rows = html.escape("\n".join(_line(q) for q in quotes), quote=False)
     paxg = any(q.get("note") == "PAXG" for q in quotes)
-    gold = "24h change (Binance PAXG)" if paxg else "since previous close (Yahoo gold futures)"
+    gold = "since 00:00 UTC (Binance PAXG)" if paxg else "since previous close (Yahoo gold futures)"
     return (f"📊 Prices · {now:%a %d %b %H:%M}\n<pre>{rows}</pre>\n"
-            f"Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · Gold: {gold}")
+            f"Crypto: since 00:00 UTC (Binance) · NVDA: since previous close (Yahoo) · Gold: {gold}")
 
 
 # ---- sending --------------------------------------------------------------------------------------

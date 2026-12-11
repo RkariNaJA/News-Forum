@@ -77,10 +77,32 @@ def _quote(tv: str, label: str, price: float, change: float, pct: float) -> dict
     return {"symbol": label, "name": TOOLTIP.get(tv) or NAMES[tv], "price": price, "change": change, "pct": pct}
 
 
+def _coin(tv: str, label: str, row: dict) -> dict:
+    return _quote(tv, label, _num(row["lastPrice"], positive=True), _num(row["priceChange"]),
+                  _num(row["priceChangePercent"]))
+
+
+def _crypto_one_by_one(client: httpx.Client, pairs: list[str]) -> tuple[list[dict], list[str]]:
+    """One request per coin, so a delisted or renamed pair costs only itself."""
+    def one(item):
+        (tv, label), pair = item
+        try:
+            r = client.get(BINANCE_URL, params={"symbol": pair, "timeZone": "0"})
+            r.raise_for_status()
+            return _coin(tv, label, r.json())
+        except _BAD_REPLY:
+            return None
+    with ThreadPoolExecutor(max_workers=YAHOO_WORKERS) as pool:
+        got = list(pool.map(one, zip(CRYPTO, pairs)))   # keeps the page's order
+    return [q for q in got if q], [label for (_, label), q in zip(CRYPTO, got) if q is None]
+
+
 def _crypto(client: httpx.Client) -> tuple[list[dict], list[str]]:
     pairs = [tv.split(":", 1)[1] for tv, _ in CRYPTO]
     try:
         r = client.get(BINANCE_URL, params={"symbols": json.dumps(pairs, separators=(",", ":")), "timeZone": "0"})
+        if r.status_code == 400:   # Binance refuses the whole batch when one pair is unknown or delisted
+            return _crypto_one_by_one(client, pairs)
         r.raise_for_status()
         rows = {row["symbol"]: row for row in r.json()}
     except _BAD_REPLY:
@@ -88,9 +110,7 @@ def _crypto(client: httpx.Client) -> tuple[list[dict], list[str]]:
     out, failed = [], []
     for (tv, label), pair in zip(CRYPTO, pairs):
         try:
-            row = rows[pair]
-            out.append(_quote(tv, label, _num(row["lastPrice"], positive=True), _num(row["priceChange"]),
-                              _num(row["priceChangePercent"])))
+            out.append(_coin(tv, label, rows[pair]))
         except _BAD_REPLY:
             failed.append(label)
     return out, failed

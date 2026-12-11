@@ -50,6 +50,12 @@ test("Fear & Greed: label in sentence case, red in fear, date only when stale", 
 test("next Fed meeting as a short date", () =>
   assert.equal(by(stripItems({ fed: { next: { date: "2027-01-27" } } }, T)).fed.value, "27 Jan"));
 
+test("Next Fed is the Bangkok date of the decision (19:00 UTC on the 27th is 2:00 AM on the 28th)", () => {
+  const f = by(stripItems({ fed: { next: { date: "2027-01-27", decision: "2027-01-27T19:00:00+00:00" } } }, T)).fed;
+  assert.equal(f.value, "28 Jan");
+  assert.equal(f.tip, "Next FOMC rate decision, 28 Jan 02:00 Bangkok");
+});
+
 test("a failed source shows a dash with the reason; the others are unaffected", () => {
   const i = by(stripItems({ fed: { error: "timeout" }, gold: gold(T) }, T));
   assert.equal(i.fed.value, "–"); assert.equal(i.fed.tip, "timeout"); assert.equal(i.gold.value, "58,900");

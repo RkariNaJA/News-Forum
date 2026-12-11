@@ -155,3 +155,32 @@ def test_indices_come_after_gold_and_oil():
 
     assert STOCKS[2:4] == (("FOREXCOM:NSXUSD", "NQ=F", "NDX"), ("FOREXCOM:SPXUSD", "ES=F", "SPX"))
     assert page_symbols(js, "stocks")[2:4] == [("FOREXCOM:NSXUSD", "Nasdaq 100"), ("FOREXCOM:SPXUSD", "S&P 500")]
+
+
+def test_one_bad_coin_falls_back_to_one_request_per_coin():
+    seen = []
+    def handler(req):
+        seen.append(req)
+        if req.url.host == "api.binance.com":
+            if "symbols" in req.url.params:   # the batch: Binance refuses all of it for one unknown pair
+                return httpx.Response(400, json={"code": -1121, "msg": "Invalid symbol."})
+            if req.url.params["symbol"] == "OPUSDT":
+                return httpx.Response(400, json={"code": -1121, "msg": "Invalid symbol."})
+            return httpx.Response(200, json=binance_rows([req.url.params["symbol"]])[0])
+        return httpx.Response(200, json=yahoo_reply())
+    out = fetch(client(handler))
+    assert [q["symbol"] for q in out["crypto"]] == [label for _, label in CRYPTO if label != "OP"]
+    assert out["failed"] == ["OP"]
+    singles = [r for r in seen if r.url.host == "api.binance.com" and "symbol" in r.url.params]
+    assert len(singles) == len(CRYPTO) and all(r.url.params["timeZone"] == "0" for r in singles)
+
+
+def test_binance_down_does_not_retry_coin_by_coin():
+    seen = []
+    def handler(req):
+        seen.append(req)
+        if req.url.host == "api.binance.com":
+            return httpx.Response(503, text="down")
+        return httpx.Response(200, json=yahoo_reply())
+    out = fetch(client(handler))
+    assert out["crypto"] == [] and len([r for r in seen if r.url.host == "api.binance.com"]) == 1

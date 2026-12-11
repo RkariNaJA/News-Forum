@@ -134,6 +134,18 @@
   .page-head h1 { font-size: 22px; }
   .page-head .strip-tools { gap: 6px; padding-top: 2px; }
   .page-head .strip-tools .muted { display: none; }   /* "Updated …" is long; the health dot says enough */
+  /* Title, back and tools on one row; the subtitle gets the full width below instead of a narrow column */
+  .page-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: center;
+    grid-template-areas: "title back tools" "sub sub sub";
+  }
+  .page-head-text { display: contents; }
+  .page-head h1 { grid-area: title; }
+  .page-head p { grid-area: sub; }
+  .page-back { grid-area: back; margin-top: 0; }
+  .page-head .strip-tools { grid-area: tools; padding-top: 0; }
+  .page-head .health-label { display: none; }   /* the dot's colour says it; the tooltip and banner say what */
+  .page-head .health { min-width: 32px; min-height: 32px; font-size: 14px; }
   .chips:not([hidden]) {
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 0 10px; margin: 0 -14px; padding-left: 14px;
     mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);

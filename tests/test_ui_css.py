@@ -61,10 +61,10 @@ def test_dark_is_default_and_both_themes_use_the_owners_colours():
     assert t["light"]["--accent-2"] == "#ff783d" and t["dark"]["--accent-2"] == "#88f9cd"
 
 
-def test_every_asset_link_is_version_31():
+def test_every_asset_link_is_version_32():
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     versions = re.findall(r"\?v=(\d+)", html)
-    assert versions and set(versions) == {"31"}, versions
+    assert versions and set(versions) == {"32"}, versions
 
 
 def test_ticker_respects_reduced_motion():
@@ -94,3 +94,18 @@ def test_icon_and_figure_colours_pass_3_to_1(theme, icon, ground):
     # 3:1, and kept as chosen (it passes on the panels). Any other shortfall still fails.
     floor = 2.9 if (theme, icon, ground, t[icon]) == ("light", "--accent", "--bg", "#2589d8") else 3
     assert ratio >= floor, f"{theme}: {icon} {t[icon]} on {ground} {t[ground]} is {ratio:.2f}:1"
+
+
+def test_phone_header_gives_the_subtitle_its_own_line():
+    css = (CSS / "shell.css").read_text(encoding="utf-8")
+    phone = css[css.index("@media (max-width: 899px)"):]
+    assert ".page-head-text { display: contents; }" in phone
+    assert '"sub sub sub"' in phone and "grid-area: sub" in phone
+
+
+def test_phone_header_shows_only_the_health_dot():
+    css = (CSS / "shell.css").read_text(encoding="utf-8")
+    phone = css[css.index("@media (max-width: 899px)"):]
+    assert ".page-head .health-label { display: none; }" in phone
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert 'el("span", "health-label"' in app and 'h.setAttribute("aria-label"' in app   # still read out in full

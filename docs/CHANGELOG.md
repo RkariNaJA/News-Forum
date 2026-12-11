@@ -250,3 +250,13 @@
 - **2026-12-11**: The Nasdaq 100 and S&P 500 on Stock Prices, after gold and oil (`FOREXCOM:NSXUSD` / `FOREXCOM:SPXUSD`;
   the official index symbols show no data in the free widget). The sliding bar's STOCKS group has them as NDX and SPX
   (Yahoo E-mini futures `NQ=F` / `ES=F`). Assets `?v=31`.
+- **2026-12-11**: Fixes and polish:
+  - One unknown or delisted coin no longer empties the price bar's CRYPTO group: when Binance refuses the batch,
+    each coin is asked for on its own and only the bad one drops out.
+  - Next Fed in the strip and Markets at a glance is the decision's Bangkok date (28 Jan, 2:00 AM), matching
+    FedWatch; it was the US date (27 Jan).
+  - The Telegram price message's crypto (and PAXG gold) change is since 00:00 UTC (`ticker/tradingDay`), like
+    the app; it was 24 h.
+  - Phone header: title, back and tools share one row and the subtitle gets the full width below (it wrapped to
+    three lines); the source health shows its dot only, with the text in its tooltip and for screen readers.
+  - README screenshots retaken (oil, DXY, Nasdaq 100, S&P 500). Assets `?v=32`.

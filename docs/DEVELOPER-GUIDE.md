@@ -104,7 +104,8 @@ finished with is kept in `data/telegram-sent.txt` (missing or garbled means none
 (a time-out, say) is tried again `RETRY_MINUTES` (2) after that try began, up to `MAX_TRIES` (3) sends,
 while the slot's 10 minutes last; a malformed token isn't retried. A time-out after Telegram had in fact
 taken the message can, rarely, send it twice. The coins
-(`COINS`) come from Binance's `ticker/24hr` (24 h change; prices under $1 get 4 decimals); the stocks
+(`COINS`) come from Binance's `ticker/tradingDay` with `timeZone=0` (change since 00:00 UTC, as in the app's
+price bar; prices under $1 get 4 decimals); the stocks
 (`STOCKS`, now NVDA, listed between the coins and gold) from Yahoo's chart API (change since the previous
 close; outside US hours, the last session's); gold from Yahoo's `GC=F` chart (gold futures, change since the previous close), else Binance `PAXGUSDT`, which
 the message then names. To add a coin, add `("NAME", "<SYMBOL>USDT")` to `COINS` (names up to 4 letters

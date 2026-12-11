@@ -29,7 +29,8 @@ itself; the others embed TradingView's widget in `#prices`.
   time), and a sideways chip row (`#market-chips`) lists all eight.
 - **Data strip** (`#strip`, every page). `strip.js` fetches `/api/goldth`, `/api/feargreed`, `/api/etf` and
   `/api/fedwatch` every 5 minutes while the app is visible and shows Gold bar TH, USD/THB, Fear & Greed,
-  BTC ETF flow and Next Fed; the text and the date rules (a figure that isn't today's shows its date) are in
+  BTC ETF flow and Next Fed (the decision's Bangkok date: 19:00 UTC on the 27th shows as 28 Jan, as on
+  FedWatch); the text and the date rules (a figure that isn't today's shows its date) are in
   `strip-data.js`, tested by `tests/js/strip-data.test.js`. *Markets at a glance* beside the news shows the
   same five plus **Oil (USOIL)** below Gold bar TH (opens Stock Prices) and **DXY** below USD/THB (opens Currency
   to THB), both from `/api/quotes` (`glanceItems`). DXY is Yahoo `DX-Y.NYB`, the ICE US Dollar Index; it is on no
@@ -37,7 +38,8 @@ itself; the others embed TradingView's widget in `#prices`.
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
 - **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil, the
   Nasdaq 100 and S&P 500 and the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
-  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold `GC=F`, oil `CL=F` and the indices `NQ=F` / `ES=F` are futures, so they can differ a little from the page's
+  change since 00:00 UTC like the Crypto Prices page; if Binance refuses the batch because one pair is unknown
+  or delisted, one request per coin, so only that coin drops out), Yahoo's chart API for the rest (8 at once; gold `GC=F`, oil `CL=F` and the indices `NQ=F` / `ES=F` are futures, so they can differ a little from the page's
   price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
   figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
   `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,

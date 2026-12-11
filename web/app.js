@@ -278,8 +278,10 @@ async function checkHealth() {
   const h = $("#health");
   h.hidden = false;
   h.classList.toggle("bad", bad > 0);
-  h.textContent = bad ? `● ${bad} source${bad > 1 ? "s" : ""} down` : `● ${feedList.length} sources OK`;
-  h.title = bad ? "Some feeds failed on the last refresh. Click for details." : "Every feed worked on the last refresh";
+  const label = bad ? `${bad} source${bad > 1 ? "s" : ""} down` : `${feedList.length} sources OK`;
+  h.replaceChildren("● ", el("span", "health-label", label));   // a phone shows the dot only
+  h.setAttribute("aria-label", label);
+  h.title = `${label}. ` + (bad ? "Some feeds failed on the last refresh. Click for details." : "Every feed worked on the last refresh");
 }
 
 async function showStatus() {

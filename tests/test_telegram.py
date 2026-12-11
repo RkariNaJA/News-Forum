@@ -166,7 +166,7 @@ def test_message_format():
         "OP       $0.0717   +0.0001  (+0.14%)\n"
         "NVDA     $129.86     -1.01  (-0.77%)\n"
         "GOLD   $3,629.30    -22.10  (-0.61%)</pre>\n"
-        "Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · "
+        "Crypto: since 00:00 UTC (Binance) · NVDA: since previous close (Yahoo) · "
         "Gold: since previous close (Yahoo gold futures)")
 
 
@@ -187,8 +187,8 @@ def test_message_marks_rises_unavailable_and_paxg():
     assert lines[1] == "<pre>BTC  $101,234.50 +1,500.00  (+1.50%)"
     assert lines[2] == "ETH    unavailable"
     assert lines[3] == "GOLD   $3,623.25    +27.11  (+0.75%)</pre>"
-    assert lines[4] == ("Crypto: 24h change (Binance) · NVDA: since previous close (Yahoo) · "
-                        "Gold: 24h change (Binance PAXG)")
+    assert lines[4] == ("Crypto: since 00:00 UTC (Binance) · NVDA: since previous close (Yahoo) · "
+                        "Gold: since 00:00 UTC (Binance PAXG)")
 
 
 # ---- sending --------------------------------------------------------------------------------------
@@ -495,3 +495,17 @@ def test_loop_keeps_running_after_an_error_outside_send(monkeypatch):
     with pytest.raises(_StopLoop):
         n._run()
     assert len(calls) == 3 and naps == [30, 30, 30]
+
+
+def test_binance_change_is_since_the_start_of_the_utc_day():
+    seen = []
+    def handler(req):
+        seen.append(req)
+        if req.url.host == "query1.finance.yahoo.com":
+            return httpx.Response(200, json=NVDA_OK if req.url.path.endswith("/NVDA") else YAHOO_OK)
+        return httpx.Response(200, json=BINANCE[req.url.params["symbol"]])
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        get_quotes(c)
+    binance = [r for r in seen if r.url.host == "api.binance.com"]
+    assert binance and all(r.url.path == "/api/v3/ticker/tradingDay" and r.url.params["timeZone"] == "0"
+                           for r in binance)

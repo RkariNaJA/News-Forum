@@ -67,7 +67,16 @@ function stripFigures(id, a, today) {
     return { value: fmtUsd(t.net_inflow, true), cls: signCls(t.net_inflow), date: fmtDay(t.date),
       tip: `All US spot Bitcoin ETFs, net inflow on ${fmtDay(t.date)}` };
   }
-  return { value: fmtDay(a.next.date), tip: "Next FOMC rate decision" };   // fed
+  return fedFigures(a.next);   // fed
+}
+
+// The decision's date where the reader is: 19:00 UTC on the 27th is 2:00 AM on the 28th in Bangkok,
+// as the FedWatch page says. Without a decision time, the meeting's US date.
+function fedFigures(next) {
+  if (!next.decision) return { value: fmtDay(next.date), tip: "Next FOMC rate decision" };
+  const at = new Date(next.decision), day = fmtDay(bangkokDay(at));
+  const time = at.toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
+  return { value: day, tip: `Next FOMC rate decision, ${day} ${time} Bangkok` };
 }
 
 // The five strip items. answers: {gold, fng, etf, fed}, each an endpoint's JSON, {error} or undefined (loading).
