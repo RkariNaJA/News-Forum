@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-299%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 299 passing">
+  <img src="https://img.shields.io/badge/tests-304%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 304 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -68,7 +68,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 |---|---|
 | <img src="Pic/reader.png" alt="Reader pop-up with the key sentence highlighted" width="440"><br><sub><b>Reader pop-up</b> with a highlighted key sentence</sub> | <img src="Pic/btc-etf.png" alt="BTC ETF page: totals, daily net inflow chart and fund table" width="440"><br><sub><b>BTC ETF</b></sub> |
 | <img src="Pic/fedwatch.png" alt="FedWatch page: countdown to the next FOMC decision and rate odds" width="440"><br><sub><b>FedWatch</b></sub> | <img src="Pic/crypto-prices.png" alt="Crypto Prices: live price table for 14 coins" width="440"><br><sub><b>Crypto Prices</b></sub> |
-| <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
+| <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold, crude oil, Nasdaq 100, S&amp;P 500 and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
 | <img src="Pic/gold-th-price.png" alt="Gold TH Price: Thai gold price cards and today's announcements" width="440"><br><sub><b>Gold TH Price</b></sub> | <img src="Pic/currency-to-thb.png" alt="Currency to THB: four rates and a USD to THB chart" width="440"><br><sub><b>Currency to THB</b></sub> |
 | <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: today's Thai gold, Fear and Greed, Fed rate and Bitcoin ETF figures in four cards" width="440"><br><sub><b>Summary</b></sub> |
 
