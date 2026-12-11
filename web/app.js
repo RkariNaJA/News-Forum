@@ -284,6 +284,21 @@ async function checkHealth() {
   h.title = `${label}. ` + (bad ? "Some feeds failed on the last refresh. Click for details." : "Every feed worked on the last refresh");
 }
 
+// Close a pop-up when a click starts and ends outside its box (on the dimmed page). The dialog's own padding
+// counts as inside, and a text selection dragged out of the box doesn't close it.
+function closeOnBackdrop(dialog) {
+  const outside = (e) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let downOutside = false;
+  dialog.addEventListener("pointerdown", (e) => { downOutside = e.target === dialog && outside(e); });
+  dialog.addEventListener("click", (e) => {
+    if (downOutside && e.target === dialog && outside(e)) dialog.close();
+    downOutside = false;
+  });
+}
+
 async function showStatus() {
   await checkHealth();
   const tb = $("#status-table tbody");
@@ -428,6 +443,8 @@ function init() {
   $('#sum-links [data-open="status"]').addEventListener("click", showStatus);   // the phone's way to them
   $('#sum-links [data-open="keys"]').addEventListener("click", () => $("#keys-dialog").showModal());
   $("#health").addEventListener("click", showStatus);
+  closeOnBackdrop($("#status-dialog"));
+  closeOnBackdrop($("#keys-dialog"));
   initReader();
   setInterval(() => { showUpdated(); autoRefreshIfDue(); checkVersion(); }, 60000);   // checked each minute, so it catches up after sleep
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRefreshIfDue(); checkVersion(); } });

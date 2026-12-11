@@ -105,3 +105,10 @@ def test_back_arrow_in_the_page_header():
 def test_logo_goes_to_today():
     logo = re.search(r'<a [^>]*class="side-logo"[^>]*>', html())
     assert logo and 'href="#today"' in logo.group(0) and 'data-view="today"' not in logo.group(0)
+
+
+def test_status_and_keys_close_on_a_click_outside():
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "function closeOnBackdrop(" in app
+    for id_ in ("status-dialog", "keys-dialog"):
+        assert f'closeOnBackdrop($("#{id_}"))' in app, id_

@@ -61,10 +61,10 @@ def test_dark_is_default_and_both_themes_use_the_owners_colours():
     assert t["light"]["--accent-2"] == "#ff783d" and t["dark"]["--accent-2"] == "#88f9cd"
 
 
-def test_every_asset_link_is_version_33():
+def test_every_asset_link_is_version_34():
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     versions = re.findall(r"\?v=(\d+)", html)
-    assert versions and set(versions) == {"33"}, versions
+    assert versions and set(versions) == {"34"}, versions
 
 
 def test_ticker_respects_reduced_motion():

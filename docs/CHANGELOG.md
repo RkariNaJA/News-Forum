@@ -263,3 +263,6 @@
 - **2026-12-11**: When the Fed's calendar can't be read, Next Fed (strip and Markets at a glance) shows "–" with the
   reason in its tooltip ("Next Fed meeting unknown: …"), like the other figures; it said "No figure in the answer".
   Assets `?v=33`.
+- **2026-12-11**: Source status and Keyboard shortcuts close on a click outside the box (on the dimmed page), like
+  the reader and chart pop-ups; a click on the box's edge or a text selection dragged out of it keeps it open.
+  Assets `?v=34`.
