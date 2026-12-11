@@ -241,3 +241,6 @@
   the tooltip; no arrow until a round an hour old exists that day.
 - **2026-12-11**: The sliding bar's crypto change now counts from the start of the day (UTC), from Binance's
   `ticker/tradingDay`, so it matches the Crypto Prices page; it was a rolling 24 h. Telegram keeps its 24 h change.
+- **2026-12-11**: Crude oil (WTI, `TVC:USOIL`) on Stock Prices, right below gold; the sliding bar's STOCKS group
+  has it too (Yahoo `CL=F` futures). *Markets at a glance* shows **Oil (USOIL)** below Gold bar TH and opens Stock
+  Prices; the top bar's five figures are unchanged. Assets `?v=29`.

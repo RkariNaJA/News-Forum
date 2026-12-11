@@ -36,27 +36,28 @@ CRYPTO = (
 )
 # (TradingView symbol, Yahoo symbol, short label), in the Stock Prices page's order
 STOCKS = (
-    ("OANDA:XAUUSD", "GC=F", "Gold"),
+    ("OANDA:XAUUSD", "GC=F", "Gold"), ("TVC:USOIL", "CL=F", "Oil"),
     ("NASDAQ:ANT", "ANT", "ANT"), ("NASDAQ:AAPL", "AAPL", "AAPL"), ("NASDAQ:MSFT", "MSFT", "MSFT"),
     ("NASDAQ:NVDA", "NVDA", "NVDA"), ("NASDAQ:GOOGL", "GOOGL", "GOOGL"), ("NASDAQ:AMZN", "AMZN", "AMZN"),
     ("NASDAQ:META", "META", "META"), ("NASDAQ:TSLA", "TSLA", "TSLA"), ("NASDAQ:AVGO", "AVGO", "AVGO"),
     ("NYSE:TSM", "TSM", "TSM"), ("NASDAQ:AMD", "AMD", "AMD"), ("NYSE:ORCL", "ORCL", "ORCL"),
     ("NASDAQ:NFLX", "NFLX", "NFLX"), ("NASDAQ:ASML", "ASML", "ASML"), ("NASDAQ:INTC", "INTC", "INTC"),
 )
-# The pages' display names (the bar's tooltips); the gold row here is futures, not the page's spot price
+# The pages' display names (the bar's tooltips); the gold and oil rows here are futures, not the page's spot prices
 NAMES = {
     "BINANCE:BTCUSDT": "Bitcoin", "BINANCE:ETHUSDT": "Ethereum", "BINANCE:BNBUSDT": "BNB",
     "BINANCE:SOLUSDT": "Solana", "BINANCE:XRPUSDT": "XRP", "BINANCE:DOGEUSDT": "Dogecoin",
     "BINANCE:ADAUSDT": "Cardano", "BINANCE:TRXUSDT": "TRON", "BINANCE:LTCUSDT": "Litecoin",
     "BINANCE:AVAXUSDT": "Avalanche", "BINANCE:LINKUSDT": "Chainlink", "BINANCE:DOTUSDT": "Polkadot",
     "BINANCE:OPUSDT": "Optimism (OP)", "BINANCE:ARBUSDT": "Arbitrum (ARB)",
-    "OANDA:XAUUSD": "Gold (XAU/USD)", "NASDAQ:ANT": "Anthropic", "NASDAQ:AAPL": "Apple",
+    "OANDA:XAUUSD": "Gold (XAU/USD)", "TVC:USOIL": "Crude oil (WTI)", "NASDAQ:ANT": "Anthropic", "NASDAQ:AAPL": "Apple",
     "NASDAQ:MSFT": "Microsoft", "NASDAQ:NVDA": "Nvidia", "NASDAQ:GOOGL": "Alphabet (Google)",
     "NASDAQ:AMZN": "Amazon", "NASDAQ:META": "Meta", "NASDAQ:TSLA": "Tesla", "NASDAQ:AVGO": "Broadcom",
     "NYSE:TSM": "TSMC", "NASDAQ:AMD": "AMD", "NYSE:ORCL": "Oracle", "NASDAQ:NFLX": "Netflix",
     "NASDAQ:ASML": "ASML", "NASDAQ:INTC": "Intel",
 }
-TOOLTIP = {"OANDA:XAUUSD": "Gold futures (COMEX, per troy ounce)"}
+TOOLTIP = {"OANDA:XAUUSD": "Gold futures (COMEX, per troy ounce)",
+           "TVC:USOIL": "Crude oil futures (NYMEX WTI, per barrel)"}
 
 _BAD_REPLY = (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError)
 

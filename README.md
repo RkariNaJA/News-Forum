@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-295%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 295 passing">
+  <img src="https://img.shields.io/badge/tests-296%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 296 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -55,7 +55,7 @@ needs no account or paid service.
 | **BTC ETF** | US spot Bitcoin ETFs: flows, net assets and prices, with a daily net-inflow chart | SoSoValue (free key) |
 | **FedWatch** | Countdown to the next Fed rate decision and the market's odds for each outcome | Fed, NY Fed, CBOT futures |
 | **Crypto Prices** | 14 coins, plus the Crypto Fear & Greed Index and its history | TradingView, alternative.me |
-| **Stock Prices** | Gold (XAU/USD) and 15 US tech stocks | TradingView |
+| **Stock Prices** | Gold (XAU/USD), crude oil (WTI) and 15 US tech stocks | TradingView |
 | **Gold TH Price** | Thai gold bar and ornament prices and every announcement today | ทองคำราคา.com |
 | **Currency to THB** | USD, JPY, EUR and GBP to Thai baht, with a USD to THB chart | TradingView |
 | **Economic Calendar** | Upcoming economic events and data releases: actual, forecast and previous figures | TradingView |

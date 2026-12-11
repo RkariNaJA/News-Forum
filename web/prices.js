@@ -23,9 +23,9 @@ const PRICE_PAGES = {
   stocks: {
     group: "Tech stocks",
     link: "https://www.tradingview.com/markets/stocks-usa/",
-    detail: "Gold (XAU/USD, spot, per troy ounce) and US-listed tech stocks, in US dollars. A small D next to a price means it is delayed (free stock data is not real-time). Change is since the previous close; outside US trading hours the last price is shown.",
+    detail: "Gold (XAU/USD, spot, per troy ounce), crude oil (WTI, per barrel) and US-listed tech stocks, in US dollars. A small D next to a price means it is delayed (free stock data is not real-time). Change is since the previous close; outside US trading hours the last price is shown.",
     symbols: [
-      ["OANDA:XAUUSD", "Gold (XAU/USD)"],
+      ["OANDA:XAUUSD", "Gold (XAU/USD)"], ["TVC:USOIL", "Crude oil (WTI)"],
       ["NASDAQ:ANT", "Anthropic"], ["NASDAQ:AAPL", "Apple"], ["NASDAQ:MSFT", "Microsoft"], ["NASDAQ:NVDA", "Nvidia"],
       ["NASDAQ:GOOGL", "Alphabet (Google)"], ["NASDAQ:AMZN", "Amazon"], ["NASDAQ:META", "Meta"],
       ["NASDAQ:TSLA", "Tesla"], ["NASDAQ:AVGO", "Broadcom"], ["NYSE:TSM", "TSMC"],

@@ -2,7 +2,7 @@
 // Fixtures are the live answers of 2026-12-11.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { stripItems, fmtDay, fmtUsd, bangkokDay } = require("../../web/strip-data.js");
+const { stripItems, glanceItems, fmtDay, fmtUsd, bangkokDay } = require("../../web/strip-data.js");
 
 const T = "2026-12-11";
 const gold = (day) => ({ latest: { time: `${day}T09:35:00+07:00`, bar_sell: 58900, change_today: -1650 },
@@ -150,3 +150,25 @@ test("USD/THB: the newest round without a rate is skipped for both ends", () => 
   const i = by(stripItems({ gold: goldRounds([["11:44", null], ["11:19", 34.03], ["10:13", 34.01]]) }, T)).thb;
   assert.equal(i.value, "34.03"); assert.equal(i.delta, "▲0.02");
 });
+
+// ---- Markets at a glance: the five figures plus oil (from /api/quotes) right below Gold bar TH ----
+const oilQuotes = { stocks: [{ symbol: "Gold", name: "Gold futures", price: 4210.5, change: 12, pct: 0.29 },
+                             { symbol: "Oil", name: "Crude oil futures", price: 79.28, change: -2.63, pct: -3.211 }] };
+
+test("glance: oil sits right below Gold bar TH and opens Stock Prices", () => {
+  const items = glanceItems({}, oilQuotes, T);
+  assert.deepEqual(items.map((i) => i.id), ["gold", "oil", "thb", "fng", "etf", "fed"]);
+  const oil = by(items).oil;
+  assert.equal(oil.label, "Oil (USOIL)"); assert.equal(oil.view, "stocks");
+  assert.equal(oil.value, "79.28"); assert.equal(oil.delta, "−3.21%"); assert.equal(oil.cls, "dn");
+});
+
+test("glance: oil loading, failed, or missing from the answer", () => {
+  assert.equal(by(glanceItems({}, undefined, T)).oil.value, "…");
+  const failed = by(glanceItems({}, { error: "timeout" }, T)).oil;
+  assert.equal(failed.value, "–"); assert.equal(failed.tip, "timeout");
+  assert.equal(by(glanceItems({}, { stocks: oilQuotes.stocks.slice(0, 1), failed: ["Oil"] }, T)).oil.value, "–");
+});
+
+test("the top bar's figures stay the five, without oil", () =>
+  assert.deepEqual(stripItems({}, T).map((i) => i.id), ["gold", "thb", "fng", "etf", "fed"]));

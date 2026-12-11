@@ -117,6 +117,19 @@ function tickerItems(answer) {
   return out;
 }
 
+// Markets at a glance: the five figures, with oil (from /api/quotes) right below Gold bar TH. The top bar keeps
+// the five; its STOCKS group already shows oil. quotes: the /api/quotes answer, {error} or undefined (loading).
+function glanceItems(answers, quotes, today) {
+  const oil = { id: "oil", label: "Oil (USOIL)", short: "Oil", view: "stocks", anchor: "", value: "…", delta: "",
+    cls: "", date: "", tip: "Loading…" };
+  const q = quotes && (quotes.stocks || []).find((s) => s.symbol === "Oil");
+  if (q) Object.assign(oil, { value: fmtPrice(q.price), delta: fmtChangePct(q.pct), cls: signCls(Math.round(q.pct * 100)),
+    tip: `${q.name}, US dollars; change since the previous close` });
+  else if (quotes) Object.assign(oil, { value: "–", tip: quotes.error || "Oil couldn't be read just now" });
+  const items = stripItems(answers, today);
+  return [items[0], oil, ...items.slice(1)];
+}
+
 // The quotes to show after a poll: a failed poll (no network for a moment) keeps the prices already shown
 function keepQuotes(prev, next) {
   const has = (a) => a && ((a.crypto && a.crypto.length) || (a.stocks && a.stocks.length));
@@ -124,5 +137,5 @@ function keepQuotes(prev, next) {
 }
 
 if (typeof module === "object") {
-  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes };
+  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, glanceItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes };
 }

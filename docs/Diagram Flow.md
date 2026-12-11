@@ -190,7 +190,7 @@ Sidebar page                  Server (news/*.py)                  Source on the 
 ┌───────────────────────┐     ┌──────────────────────────┐        ┌─────────────────────────┐
 │ Sliding prices        │────▶│ /api/quotes              │───────▶│ Binance (14 coins,      │
 │ (the strip, after the │     │ reused for 60 s          │        │  one request)           │
-│  five figures)        │     │                          │        │ Yahoo (gold, 15 stocks) │
+│  five figures)        │     │                          │        │ Yahoo (gold, oil, 15)   │
 └───────────────────────┘     └──────────────────────────┘        └─────────────────────────┘
 ```
 

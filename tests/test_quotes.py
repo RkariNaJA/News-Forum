@@ -127,3 +127,10 @@ def test_symbols_match_the_price_pages():
     assert [tv for tv, _ in page_symbols(js, "prices")] == [tv for tv, _ in CRYPTO]
     assert [tv for tv, _ in page_symbols(js, "stocks")] == [tv for tv, _, _ in STOCKS]
     assert dict(page_symbols(js, "prices") + page_symbols(js, "stocks")) == quotes.NAMES   # same display names
+
+
+def test_oil_comes_right_after_gold():
+    js = (ROOT / "web" / "prices.js").read_text(encoding="utf-8")
+
+    assert STOCKS[:2] == (("OANDA:XAUUSD", "GC=F", "Gold"), ("TVC:USOIL", "CL=F", "Oil"))
+    assert page_symbols(js, "stocks")[1] == ("TVC:USOIL", "Crude oil (WTI)")

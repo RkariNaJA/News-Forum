@@ -1,6 +1,6 @@
 // News Forum data strip: Gold bar TH, USD/THB, Fear & Greed, BTC ETF flow and Next Fed, then every crypto and
-// stock price (/api/quotes), sliding along the top of every page; and the five figures as "Markets at a
-// glance" beside the news. The items' text comes from strip-data.js. Loaded after strip-data.js and before summary.js; uses app.js's $, el, api and selectTab at run time.
+// stock price (/api/quotes), sliding along the top of every page; and the five figures plus oil as "Markets
+// at a glance" beside the news. The items' text comes from strip-data.js. Loaded after strip-data.js and before summary.js; uses app.js's $, el, api and selectTab at run time.
 const STRIP_RELOAD_MS = 5 * 60 * 1000;   // Summary and the gold page re-check this often too
 const STRIP_URLS = { gold: "/api/goldth", fng: "/api/feargreed", etf: "/api/etf", fed: "/api/fedwatch" };
 const marketCache = new Map();           // url -> {at, data} once answered, {at, pending} while asking
@@ -135,7 +135,7 @@ function sizeTicker() {
 }
 
 function renderGlance(box) {
-  box.replaceChildren(...stripItems(stripAnswers, bangkokDay()).map((i) => {
+  box.replaceChildren(...glanceItems(stripAnswers, quotesAnswer, bangkokDay()).map((i) => {
     const row = el("a", "glance-row");
     row.href = "#";
     row.title = i.tip;

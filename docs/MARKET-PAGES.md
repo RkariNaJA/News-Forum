@@ -30,11 +30,12 @@ itself; the others embed TradingView's widget in `#prices`.
 - **Data strip** (`#strip`, every page). `strip.js` fetches `/api/goldth`, `/api/feargreed`, `/api/etf` and
   `/api/fedwatch` every 5 minutes while the app is visible and shows Gold bar TH, USD/THB, Fear & Greed,
   BTC ETF flow and Next Fed; the text and the date rules (a figure that isn't today's shows its date) are in
-  `strip-data.js`, tested by `tests/js/strip-data.test.js`. `marketAnswer(url)` keeps one answer per URL
+  `strip-data.js`, tested by `tests/js/strip-data.test.js`. *Markets at a glance* beside the news shows the
+  same five plus **Oil (USOIL)** below Gold bar TH (`glanceItems`, from `/api/quotes`; it opens Stock Prices). `marketAnswer(url)` keeps one answer per URL
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
-- **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold and
+- **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil and
   the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
-  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold is `GC=F` futures, so it can differ a little from the page's spot
+  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold is `GC=F` and oil `CL=F` futures, so they can differ a little from the page's
   price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
   figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
   `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,
@@ -51,7 +52,7 @@ itself; the others embed TradingView's widget in `#prices`.
   renders an iframe that updates itself. TradingView has no public price API, so the widget is the
   supported way. Each page is an entry in `PRICE_PAGES` in `prices.js`: its group name, note text
   and `symbols` as `EXCHANGE:TICKER` names (crypto: Binance USDT pairs; stocks: `NASDAQ:`/`NYSE:`, with spot
-  gold `OANDA:XAUUSD` first, then Anthropic `NASDAQ:ANT`, listed 2026-11-19).
+  gold `OANDA:XAUUSD` first, crude oil `TVC:USOIL` (WTI) second, then Anthropic `NASDAQ:ANT`, listed 2026-11-19).
 - **Currency to THB** (`view = "currency"`) is the same kind of
   page with four rows: `FX_IDC:USDTHB`, `JPYTHB`, `EURTHB` and `GBPTHB` (TradingView's default feed for
   these pairs, the interbank rate; `OANDA:USDTHB` also exists). The yen is per 1 yen (about 0.2 baht);
