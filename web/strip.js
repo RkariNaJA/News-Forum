@@ -57,10 +57,24 @@ function renderGlance(box) {
   }));
 }
 
+// The glance column's mini chart: the last 20 days of all-fund net inflow, newest on the right
+function renderGlanceFlows() {
+  const box = $("#glance-flows"), hist = (stripAnswers.etf && stripAnswers.etf.history || []).slice(-20);
+  box.closest(".fw-card").hidden = !hist.length;
+  if (!hist.length) return;
+  const max = Math.max(...hist.map(([, v]) => Math.abs(v))) || 1;
+  box.replaceChildren(...hist.map(([, v]) => {
+    const bar = el("i", v >= 0 ? "up" : "dn");
+    bar.style.height = `${Math.max(2, (Math.abs(v) / max) * 50)}%`;
+    return bar;
+  }));
+  $("#glance-flows-note").textContent = `Last ${hist.length} trading days · newest on the right (${fmtDay(hist[hist.length - 1][0])})`;
+}
+
 function renderStrip() {
   $("#strip-items").replaceChildren(...stripItems(stripAnswers, bangkokDay()).map(stripNode));
   const glance = $("#glance-list");
-  if (glance) renderGlance(glance);
+  if (glance) { renderGlance(glance); renderGlanceFlows(); }
 }
 
 function loadStrip() {

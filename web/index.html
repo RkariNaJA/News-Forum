@@ -102,7 +102,21 @@
     <button id="new-bar-show" class="btn" type="button">Show</button>
   </div>
 
-  <main id="list" class="list" aria-live="polite"></main>
+  <div class="news-layout">
+    <main id="list" class="list" aria-live="polite"></main>
+    <p id="empty" class="empty" hidden></p>
+    <aside id="glance" class="glance" aria-label="Markets at a glance">
+      <section class="fw-card">
+        <h3 class="fw-heading">Markets at a glance</h3>
+        <div id="glance-list" class="glance-list"></div>
+      </section>
+      <section class="fw-card">
+        <h3 class="fw-heading">Daily BTC ETF flow</h3>
+        <div id="glance-flows" class="glance-flows" aria-hidden="true"></div>
+        <p id="glance-flows-note" class="muted"></p>
+      </section>
+    </aside>
+  </div>
   <section id="prices" class="prices" hidden>
     <div id="prices-widget"></div>
     <div id="prices-chart" class="price-chart" hidden></div>
@@ -229,7 +243,6 @@
       Times are in this computer's time zone; the calendar opens at the current time.
       Click the flags to pick countries, the bars to show only important events, and "More events" for the full calendar.</p>
   </section>
-  <p id="empty" class="empty" hidden></p>
 
   </div>
 </div>

@@ -54,3 +54,8 @@ def test_strip_script_loaded_in_order():
     want = ["strip-data", "strip", "summary", "app"]
     assert all(w in order for w in want), order
     assert [order.index(w) for w in want] == sorted(order.index(w) for w in want), order
+
+
+def test_news_glance_column():
+    for id_ in ("glance", "glance-list", "search", "source", "hide-read", "read-all"):
+        assert html().count(f'id="{id_}"') == 1, id_

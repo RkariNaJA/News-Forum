@@ -53,6 +53,25 @@ function safeUrl(u) {
   catch { return null; }
 }
 
+// Small line icons for the story buttons (SVG path data; drawn with feargreed.js's svg())
+const ICONS = {
+  star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z",
+  read: "M4 12.5l5 5L20 6.5",
+  unread: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
+};
+
+function iconButton(cls, path, label, title) {
+  const b = el("button", `icon-act ${cls}`);
+  b.type = "button";
+  b.title = title;
+  b.setAttribute("aria-label", title.replace(/ \(\w\)$/, ""));
+  const icon = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2,
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(svg("path", { d: path }));
+  b.append(icon, el("span", null, label));
+  return b;
+}
+
 function card(a) {
   const c = el("article", "card" + (a.is_read ? " read" : ""));
   c.dataset.id = a.id;   // lets the keyboard shortcuts find a story's card again after a re-render
@@ -74,14 +93,14 @@ function card(a) {
   if (a.summary) body.append(el("p", "summary", a.summary));
 
   const actions = el("div", "actions");
-  const star = el("button", "star" + (a.saved ? " on" : ""), a.saved ? "★ Saved" : "☆ Save");
-  star.type = "button";
+  const star = iconButton("star" + (a.saved ? " on" : ""), ICONS.star, a.saved ? "Saved" : "Save",
+    a.saved ? "Remove from Saved (s)" : "Save this story (s)");
   star.addEventListener("click", () => setFlag(a, "saved", !a.saved));
-  const read = el("button", null, a.is_read ? "Mark unread" : "Mark read");
-  read.type = "button";
+  const read = iconButton("readmark", a.is_read ? ICONS.unread : ICONS.read, a.is_read ? "Unread" : "Read",
+    a.is_read ? "Mark as unread (m)" : "Mark as read (m)");
   read.addEventListener("click", () => setFlag(a, "read", !a.is_read));
   actions.append(star, read);
-  body.append(actions);
+  meta.append(actions);   // at the right end of the source / time line
   c.append(body);
 
   const img = safeUrl(a.image);
@@ -115,6 +134,10 @@ function render() {
     if (state.view !== "today" && day !== lastDay) { list.append(el("div", "day-label", day)); lastDay = day; }
     list.append(card(a));
   }
+  const sources = new Set(items.map((x) => x.source)).size;
+  setPageSub(state.view, state.view === "saved" ? `${items.length} saved ${items.length === 1 ? "story" : "stories"}`
+    : state.q ? `${items.length} ${items.length === 1 ? "match" : "matches"} for “${state.q}”`
+    : `${items.length} ${items.length === 1 ? "story" : "stories"} from ${sources} source${sources === 1 ? "" : "s"}`);
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   if (!items.length) {
@@ -291,7 +314,7 @@ function selectTab(view) {
   $("#market-chips").hidden = !prices;
   $("#news-chips").hidden = prices || view === "saved";
   $(".chips:not([hidden]) [aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" });
-  for (const id of ["#list", ".toolbar"]) $(id).hidden = prices;
+  for (const id of [".news-layout", ".toolbar"]) $(id).hidden = prices;
   if (prices) $("#empty").hidden = true;
   $("#prices").hidden = !prices || Boolean(PRICE_PAGES[view].section);
   for (const [v, page] of Object.entries(PRICE_PAGES)) if (page.section) $(page.section).hidden = v !== view;
