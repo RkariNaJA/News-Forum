@@ -68,3 +68,41 @@ test("fmtDay and fmtUsd", () => {
 
 test("bangkokDay is the Bangkok date", () =>
   assert.equal(bangkokDay(new Date("2026-12-10T18:30:00Z")), "2026-12-11"));
+
+// ---- the sliding bar's prices (/api/quotes) ----
+const { fmtPrice, fmtChangePct, tickerItems } = require("../../web/strip-data.js");
+const Q = (symbol, price, pct, name = symbol) => ({ symbol, name, price, change: 0, pct });
+
+test("fmtPrice: commas over 1,000, 2 decimals, 4 significant digits under 1", () => {
+  assert.equal(fmtPrice(46811.05), "46,811.05");
+  assert.equal(fmtPrice(231.5), "231.50");
+  assert.equal(fmtPrice(0.0612), "0.06120");
+  assert.equal(fmtPrice(0.7805), "0.7805");
+});
+
+test("fmtChangePct: sign and 2 decimals", () => {
+  assert.equal(fmtChangePct(-0.2345), "−0.23%");
+  assert.equal(fmtChangePct(1.2), "+1.20%");
+  assert.equal(fmtChangePct(0), "0.00%");
+});
+
+test("tickerItems: nothing while loading or when every price failed", () => {
+  assert.deepEqual(tickerItems(undefined), []);
+  assert.deepEqual(tickerItems({ error: "x", crypto: [], stocks: [] }), []);
+});
+
+test("tickerItems: CRYPTO then STOCKS, each price opening its page", () => {
+  const items = tickerItems({ crypto: [Q("BTC", 46811.05, -0.23, "Bitcoin"), Q("ETH", 1453.6, 0.3)],
+    stocks: [Q("Gold", 3652.4, 0), Q("AAPL", 231.5, 1.2)], failed: [] });
+  assert.deepEqual(items.map((i) => i.kind === "group" ? i.text : i.label), ["CRYPTO", "BTC", "ETH", "STOCKS", "Gold", "AAPL"]);
+  const btc = items[1];
+  assert.deepEqual(btc, { kind: "price", id: "crypto:BTC", label: "BTC", value: "46,811.05", delta: "−0.23%", cls: "dn",
+    view: "prices", tip: "Bitcoin" });
+  assert.equal(items[2].cls, "up"); assert.equal(items[4].cls, ""); assert.equal(items[5].view, "stocks");
+  assert.equal(items[3].id, "g:stocks");
+});
+
+test("tickerItems: a group with no prices has no label; a stale answer still shows", () => {
+  const items = tickerItems({ crypto: [Q("BTC", 1, 1)], stocks: [], failed: ["AAPL"], error: "Yahoo down" });
+  assert.deepEqual(items.map((i) => i.id), ["g:crypto", "crypto:BTC"]);
+});
