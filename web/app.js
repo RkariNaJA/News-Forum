@@ -343,6 +343,7 @@ function init() {
   }));
   placeTools();
   PHONE.addEventListener("change", placeTools);
+  mountStrip();
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";

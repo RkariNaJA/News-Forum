@@ -47,3 +47,10 @@ def test_shell_ids_present():
 def test_old_header_and_developer_text_gone():
     for gone in ('class="masthead"', 'id="market-tabs"', "feeds.json", "◐"):
         assert gone not in html(), gone
+
+
+def test_strip_script_loaded_in_order():
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    want = ["strip-data", "strip", "summary", "app"]
+    assert all(w in order for w in want), order
+    assert [order.index(w) for w in want] == sorted(order.index(w) for w in want), order

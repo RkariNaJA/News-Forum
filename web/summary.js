@@ -45,7 +45,7 @@ function summaryShell(c) {
 async function loadSummaryCard(c) {
   let nodes;
   try {
-    nodes = c.render(await api(c.url));
+    nodes = c.render(await marketAnswer(c.url));   // shared with the data strip (strip.js)
   } catch (e) {
     nodes = [summaryError(e.message)];
     summaryLoadedAt = 0;   // try again on the next minute's check
