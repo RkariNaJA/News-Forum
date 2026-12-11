@@ -291,7 +291,7 @@ function setMarketsOpen(open) {
 }
 
 function applyTheme(t) {
-  if (t) document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.theme = t === "light" ? "light" : "dark";   // dark unless light was chosen
   if (state.view in PRICE_PAGES) mountPrices(state.view);  // the widget has its own light/dark colours
 }
 
@@ -329,9 +329,7 @@ function init() {
   });
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-    const next = cur === "dark" ? "light" : "dark";
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     applyTheme(next); store("theme", next);
   });
   $("#hide-read").addEventListener("change", (e) => { state.hideRead = e.target.checked; store("hideRead", state.hideRead ? "1" : "0"); render(); });

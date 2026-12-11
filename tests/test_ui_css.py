@@ -1,0 +1,75 @@
+"""The front end's style files: split under 500 lines each, dark by default, readable text in both themes.
+
+Read as text, so no browser is needed.
+"""
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+CSS = ROOT / "web" / "css"
+FILES = ["base.css", "shell.css", "news.css", "pages.css"]
+
+
+def block(css: str, selector: str) -> str:
+    start = css.index(selector + " {")
+    return css[start:css.index("}", start)]
+
+
+def tokens(css_block: str) -> dict[str, str]:
+    return dict(re.findall(r"(--[\w-]+):\s*([^;]+);", css_block))
+
+
+def luminance(hex_colour: str) -> float:
+    h = hex_colour.lstrip("#")
+    def ch(c):
+        c = int(c, 16) / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(h[i:i + 2]) for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def theme_tokens() -> dict[str, dict[str, str]]:
+    css = (CSS / "base.css").read_text(encoding="utf-8")
+    dark = tokens(block(css, ":root"))
+    return {"dark": dark, "light": {**dark, **tokens(block(css, ':root[data-theme="light"]'))}}
+
+
+def test_css_files_exist_and_stay_under_500_lines():
+    for name in FILES:
+        lines = (CSS / name).read_text(encoding="utf-8").count("\n")
+        assert lines < 500, f"{name} has {lines} lines"
+    assert not (ROOT / "web" / "style.css").exists()
+
+
+def test_no_system_theme_query():
+    for name in FILES:
+        assert "prefers-color-scheme" not in (CSS / name).read_text(encoding="utf-8"), name
+
+
+def test_dark_is_default_and_light_keeps_todays_colours():
+    t = theme_tokens()
+    assert t["dark"]["--bg"] == "#0b0e13" and t["dark"]["--accent"] == "#3b82f6"
+    assert t["light"]["--bg"] == "#f7f4ee" and t["light"]["--paper"] == "#fffdf8"
+    assert t["light"]["--accent"] == "#a3271f"
+
+
+def test_every_asset_link_is_version_27():
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    versions = re.findall(r"\?v=(\d+)", html)
+    assert versions and set(versions) == {"27"}, versions
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+@pytest.mark.parametrize("text", ["--ink", "--ink-soft", "--muted"])
+@pytest.mark.parametrize("ground", ["--bg", "--paper"])
+def test_text_colours_pass_aa(theme, text, ground):
+    t = theme_tokens()[theme]
+    ratio = contrast(t[text], t[ground])
+    assert ratio >= 4.5, f"{theme}: {text} {t[text]} on {ground} {t[ground]} is {ratio:.2f}:1"
