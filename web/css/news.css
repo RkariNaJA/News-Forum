@@ -1,9 +1,9 @@
 /* News Forum: the story list, toolbar, reader and dialogs. */
 /* ---- toolbar: one compact row under the page header ---- */
 .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0 10px; }
-#search, #source { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; }
+#search, #source, #day { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; }
 #search { flex: 1 1 220px; min-width: 0; padding: 0 12px; }
-#source { padding: 0 8px; max-width: 100%; }
+#source, #day { padding: 0 8px; max-width: 100%; }
 .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); cursor: pointer; }
 #read-all { height: 34px; }
 
@@ -152,7 +152,8 @@ mark.key {
   .icon-act { padding: 3px 5px; }
   .toolbar { gap: 6px; }
   #search { flex-basis: 100%; }
-  #source { flex: 1 1 110px; min-width: 0; }
+  #source, #day { flex: 1 1 40%; min-width: 0; }   /* the two filters share a row; Hide read and Mark all go below */
+  .toolbar .check { margin-right: auto; }
   .check { font-size: 12px; }
   #read-all { font-size: 12px; padding: 0 8px; }
 }

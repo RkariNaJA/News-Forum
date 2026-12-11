@@ -407,6 +407,9 @@ change a JS or CSS file**, so a browser holding an older copy fetches the new on
   data is. Under 900 px the sidebar is replaced by a bottom tab bar (`#tabbar`: Summary · Markets · News ·
   Saved) and sideways chip rows (`#market-chips`, `#news-chips`); `placeTools()` moves Updated / health /
   Refresh / theme from the strip into the page header.
+- **Filters.** The toolbar's search asks the server (`?q=`); the source (`#source`) and day (`#day`: All days /
+  Today / Yesterday) dropdowns filter the loaded list in the page (`visible()`), the day by the same local-midnight
+  rule as the day headings (`dayLabel`). *Mark all as read* marks only the stories shown.
 - **Feed health.** `checkHealth()` reads `GET /api/status` on load and after every refresh. A feed is a
   problem (`feedProblem`) when its last fetch had an error, or worked but returned no stories. The
   health dot (`#health`, in the strip) reads "● 25 sources OK" in green, or "● n sources down" in red, and opens

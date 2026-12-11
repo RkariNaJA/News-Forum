@@ -1,6 +1,6 @@
 // News Forum front end. All article text is inserted with textContent (never innerHTML).
 const $ = (s) => document.querySelector(s);
-const state = { view: "today", articles: [], source: "", hideRead: false, q: "" };
+const state = { view: "today", articles: [], source: "", day: "", hideRead: false, q: "" };
 const NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"];   // sidebar order = shortcuts 1-7
 const PHONE = matchMedia("(max-width: 899px)");
 const CATEGORY_LABEL = {
@@ -121,7 +121,8 @@ function card(a) {
 
 function visible() {
   return state.articles.filter((a) =>
-    (!state.hideRead || !a.is_read) && (!state.source || a.source === state.source));
+    (!state.hideRead || !a.is_read) && (!state.source || a.source === state.source)
+    && (!state.day || dayLabel(a.published).toLowerCase() === state.day));   // same days as the headings
 }
 
 function render() {
@@ -141,6 +142,7 @@ function render() {
   if (!items.length) {
     empty.textContent = state.view === "saved" ? "Nothing saved yet. Use ☆ Save on a story to keep it here."
       : state.q ? "No headlines match your search."
+      : state.day && state.articles.length ? `No stories from ${state.day} here.`
       : state.hideRead && state.articles.length ? "You're all caught up." : "No news here yet. Try Refresh.";
   }
 }
@@ -445,6 +447,7 @@ function init() {
   });
   $("#hide-read").addEventListener("change", (e) => { state.hideRead = e.target.checked; store("hideRead", state.hideRead ? "1" : "0"); render(); });
   $("#source").addEventListener("change", (e) => { state.source = e.target.value; render(); });
+  $("#day").addEventListener("change", (e) => { state.day = e.target.value; render(); });
   let timer;
   $("#search").addEventListener("input", (e) => {
     clearTimeout(timer);

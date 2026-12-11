@@ -273,3 +273,6 @@
   rounded corners), and a story row tints under the pointer, so the news pages have depth instead of one flat
   block. Phones keep the full-width list. README `today.png` retaken. Assets `?v=36`. Design:
   `docs/superpowers/specs/2026-12-11-news-list-panel-design.md`.
+- **2026-12-11**: A day filter (All days / Today / Yesterday) next to All sources on the news pages, by the same
+  local-midnight rule as the day headings; it combines with the source filter and Hide read, and Mark all as read
+  marks only what is shown. On a phone the two dropdowns share a row. Assets `?v=37`.

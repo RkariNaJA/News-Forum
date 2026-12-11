@@ -119,3 +119,12 @@ def test_source_status_is_a_summary_not_a_25_row_table():
     for id_ in ("status-summary", "status-problems", "status-groups"):
         assert f'id="{id_}"' in dlg, id_
     assert "<table" not in dlg   # one row per source made it about 950px tall (2,000px on a phone)
+
+
+def test_day_filter_sits_next_to_the_source_filter():
+    bar = inside(html(), '<div class="toolbar">', "</div>")
+    assert bar.index('id="source"') < bar.index('id="day"') < bar.index('id="hide-read"')
+    day = inside(bar, '<select id="day"', "</select>")
+    assert re.findall(r'<option value="([^"]*)"', day) == ["", "today", "yesterday"]
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "state.day" in app and '$("#day").addEventListener("change"' in app
