@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="app">
-  <aside class="side">
+  <aside id="side" class="side">
     <div class="side-logo">News<em>Forum</em></div>
     <nav id="side-nav" aria-label="Pages">
       <p class="side-group">Overview</p>
@@ -51,6 +51,7 @@
 
   <div class="main">
   <div id="strip" class="strip">
+    <button id="side-toggle" class="btn icon side-toggle" type="button" aria-controls="side" aria-expanded="true" title="Hide the menu ([)" aria-label="Hide the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
     <div id="strip-items" class="strip-items"></div>
     <div class="strip-tools">
       <span id="updated" class="muted"></span>
@@ -282,6 +283,7 @@
       <tr><td><kbd>m</kbd></td><td>Mark the story read / unread</td></tr>
       <tr><td><kbd>/</kbd></td><td>Search headlines</td></tr>
       <tr><td><kbd>r</kbd></td><td>Refresh every source</td></tr>
+      <tr><td><kbd>[</kbd></td><td>Show / hide the menu on the left</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close a pop-up or leave the search box</td></tr>
       <tr><td><kbd>?</kbd></td><td>Show this list</td></tr>
     </tbody></table>

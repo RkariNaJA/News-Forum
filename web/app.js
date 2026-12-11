@@ -343,6 +343,18 @@ const TAB_TARGET = {
   saved: () => "saved",
 };
 
+// The left menu can be hidden (button at the start of the strip, or [) to give the page the full width;
+// the choice is remembered. Phones have no sidebar, so the button only shows from 900px up.
+function setSideHidden(hidden) {
+  $(".app").classList.toggle("side-hidden", hidden);
+  const b = $("#side-toggle"), what = hidden ? "Show the menu" : "Hide the menu";
+  b.setAttribute("aria-expanded", String(!hidden));
+  b.setAttribute("aria-label", what);
+  b.title = `${what} ([)`;
+  store("sideHidden", hidden ? "1" : "0");
+  if (typeof sizeTicker === "function") sizeTicker();   // the strip got wider or narrower
+}
+
 // Updated / health / Refresh / theme sit at the end of the strip, or in the page header on a phone.
 function placeTools() {
   (PHONE.matches ? $(".page-head") : $("#strip")).append($(".strip-tools"));
@@ -379,6 +391,8 @@ function init() {
   }));
   placeTools();
   PHONE.addEventListener("change", placeTools);
+  setSideHidden(store("sideHidden") === "1");
+  $("#side-toggle").addEventListener("click", () => setSideHidden(!$(".app").classList.contains("side-hidden")));
   mountStrip();
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {

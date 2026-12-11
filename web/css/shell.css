@@ -3,6 +3,11 @@
 .main { min-width: 0; padding: 0 20px 40px; }
 .main > :not(.strip):not(.page-head) { max-width: 1240px; }
 
+.app.side-hidden { grid-template-columns: minmax(0, 1fr); }
+.app.side-hidden .side { display: none; }
+.side-toggle { flex: none; margin-left: -6px; color: var(--ink-soft); }
+.app.side-hidden .side-toggle { color: var(--accent); }
+
 /* ---- sidebar ---- */
 .side {
   position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column;
@@ -98,7 +103,7 @@
 
 @media (max-width: 899px) {
   .app { display: block; }
-  .side { display: none; }
+  .side, #side-toggle { display: none; }
   /* viewport-fit=cover: keep clear of the iPhone's status bar, notch (landscape) and home indicator */
   .main {
     padding: 0 max(14px, env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));

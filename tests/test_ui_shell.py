@@ -74,3 +74,10 @@ def test_iphone_safe_areas_take_effect():
     assert re.search(r'<meta name="viewport" content="[^"]*viewport-fit=cover', html())
     shell = (ROOT / "web" / "css" / "shell.css").read_text(encoding="utf-8")
     assert "safe-area-inset-top" in shell and "safe-area-inset-bottom" in shell
+
+
+def test_sidebar_toggle_button():
+    assert 'id="side"' in html()
+    btn = re.search(r'<button id="side-toggle"[^>]*>', html())
+    assert btn and 'aria-controls="side"' in btn.group(0) and 'aria-expanded="true"' in btn.group(0)
+    assert "<kbd>[</kbd>" in html(), "the [ shortcut is listed in Keyboard shortcuts"
