@@ -8,14 +8,6 @@ let etfLoadedAt = 0;
 let etfLoading = false;
 let etfObserver = null;
 
-function fmtUsd(v, sign = false) {
-  if (v === null || v === undefined) return "–";
-  const a = Math.abs(v);
-  const [d, unit] = a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
-  const s = `$${(a / d).toFixed(unit === "B" || unit === "" ? 2 : 1)}${unit}`;
-  return v < 0 ? `−⁠${s}` : sign && v > 0 ? `+⁠${s}` : s;   // word joiner: never break after the sign
-}
-
 const fmtPct = (r, sign = false) => r === null || r === undefined ? "–"
   : `${r < 0 ? "−" : sign && r > 0 ? "+" : ""}${Math.abs(r * 100).toFixed(2)}%`;
 const flowClass = (v) => (v > 0 ? "etf-in" : v < 0 ? "etf-out" : "");

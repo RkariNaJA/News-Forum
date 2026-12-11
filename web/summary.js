@@ -13,7 +13,6 @@ const SUMMARY_CARDS = [
 let summaryLoadedAt = 0;
 let summaryTimer = null;
 
-const bangkokDay = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });   // YYYY-MM-DD
 
 function mountSummary(force = false) {
   if (!summaryTimer) summaryTimer = setInterval(() => {   // keep it fresh while the page is open
