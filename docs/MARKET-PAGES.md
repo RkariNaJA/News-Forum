@@ -31,7 +31,9 @@ itself; the others embed TradingView's widget in `#prices`.
   `/api/fedwatch` every 5 minutes while the app is visible and shows Gold bar TH, USD/THB, Fear & Greed,
   BTC ETF flow and Next Fed; the text and the date rules (a figure that isn't today's shows its date) are in
   `strip-data.js`, tested by `tests/js/strip-data.test.js`. *Markets at a glance* beside the news shows the
-  same five plus **Oil (USOIL)** below Gold bar TH (`glanceItems`, from `/api/quotes`; it opens Stock Prices). `marketAnswer(url)` keeps one answer per URL
+  same five plus **Oil (USOIL)** below Gold bar TH (opens Stock Prices) and **DXY** below USD/THB (opens Currency
+  to THB), both from `/api/quotes` (`glanceItems`). DXY is Yahoo `DX-Y.NYB`, the ICE US Dollar Index; it is on no
+  page and not in the sliding bar. `marketAnswer(url)` keeps one answer per URL
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
 - **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil and
   the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,

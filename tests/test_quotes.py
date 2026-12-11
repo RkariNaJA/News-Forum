@@ -97,7 +97,7 @@ def test_endpoint_shape(tmp_path):
     fake = Quotes(get=lambda c: {"crypto": [], "stocks": [{"symbol": "AAPL"}], "failed": ["INTC"]})
     r = local_client(create_app(feeds, tmp_path / "news.db", quotes=fake)).get("/api/quotes")
     assert r.status_code == 200
-    assert set(r.json()) == {"crypto", "stocks", "failed", "error", "as_of"}
+    assert set(r.json()) == {"crypto", "stocks", "dxy", "failed", "error", "as_of"}
     assert r.json()["failed"] == ["INTC"]
 
 
@@ -134,3 +134,17 @@ def test_oil_comes_right_after_gold():
 
     assert STOCKS[:2] == (("OANDA:XAUUSD", "GC=F", "Gold"), ("TVC:USOIL", "CL=F", "Oil"))
     assert page_symbols(js, "stocks")[1] == ("TVC:USOIL", "Crude oil (WTI)")
+
+
+def test_dxy_from_yahoo_for_the_glance_not_the_bar():
+    seen = []
+    out = fetch(client(happy(seen)))
+    assert any(r.url.path.endswith("/DX-Y.NYB") for r in seen)
+    assert out["dxy"]["symbol"] == "DXY" and out["dxy"]["price"] == 110.0
+    assert out["dxy"]["pct"] == pytest.approx(10.0)
+    assert "DXY" not in [q["symbol"] for q in out["stocks"]]
+
+
+def test_dxy_failing_is_none_and_listed():
+    out = fetch(client(happy(yahoo_fail=("DX-Y.NYB",))))
+    assert out["dxy"] is None and out["failed"] == ["DXY"]

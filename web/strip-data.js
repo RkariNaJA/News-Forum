@@ -117,17 +117,24 @@ function tickerItems(answer) {
   return out;
 }
 
-// Markets at a glance: the five figures, with oil (from /api/quotes) right below Gold bar TH. The top bar keeps
-// the five; its STOCKS group already shows oil. quotes: the /api/quotes answer, {error} or undefined (loading).
+// One glance row from an /api/quotes quote: q is the quote, null/undefined if missing; quotes undefined = loading
+function quoteItem(id, label, view, q, quotes, unit) {
+  const item = { id, label, short: label, view, anchor: "", value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
+  if (q) return { ...item, value: fmtPrice(q.price), delta: fmtChangePct(q.pct), cls: signCls(Math.round(q.pct * 100)),
+    tip: `${q.name}${unit}; change since the previous close` };
+  if (quotes) return { ...item, value: "–", tip: quotes.error || `${label} couldn't be read just now` };
+  return item;
+}
+
+// Markets at a glance: the five figures, with oil (from /api/quotes) below Gold bar TH and the US Dollar Index
+// below USD/THB. The top bar keeps the five; its STOCKS group already shows oil.
+// quotes: the /api/quotes answer, {error} or undefined (loading).
 function glanceItems(answers, quotes, today) {
-  const oil = { id: "oil", label: "Oil (USOIL)", short: "Oil", view: "stocks", anchor: "", value: "…", delta: "",
-    cls: "", date: "", tip: "Loading…" };
-  const q = quotes && (quotes.stocks || []).find((s) => s.symbol === "Oil");
-  if (q) Object.assign(oil, { value: fmtPrice(q.price), delta: fmtChangePct(q.pct), cls: signCls(Math.round(q.pct * 100)),
-    tip: `${q.name}, US dollars; change since the previous close` });
-  else if (quotes) Object.assign(oil, { value: "–", tip: quotes.error || "Oil couldn't be read just now" });
-  const items = stripItems(answers, today);
-  return [items[0], oil, ...items.slice(1)];
+  const oil = quoteItem("oil", "Oil (USOIL)", "stocks", quotes && (quotes.stocks || []).find((s) => s.symbol === "Oil"),
+    quotes, ", US dollars");
+  const dxy = quoteItem("dxy", "DXY", "currency", quotes && quotes.dxy, quotes, "");   // opens Currency to THB
+  const [gold, thb, ...rest] = stripItems(answers, today);
+  return [gold, oil, thb, dxy, ...rest];
 }
 
 // The quotes to show after a poll: a failed poll (no network for a moment) keeps the prices already shown

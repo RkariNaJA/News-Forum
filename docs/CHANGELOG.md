@@ -244,3 +244,6 @@
 - **2026-12-11**: Crude oil (WTI, `TVC:USOIL`) on Stock Prices, right below gold; the sliding bar's STOCKS group
   has it too (Yahoo `CL=F` futures). *Markets at a glance* shows **Oil (USOIL)** below Gold bar TH and opens Stock
   Prices; the top bar's five figures are unchanged. Assets `?v=29`.
+- **2026-12-11**: *Markets at a glance* shows **DXY** (ICE US Dollar Index, Yahoo `DX-Y.NYB`) below USD/THB, with its
+  change since the previous close; it opens Currency to THB. `/api/quotes` gains `dxy` (null if it failed); it is on
+  no page and not in the sliding bar. Assets `?v=30`.

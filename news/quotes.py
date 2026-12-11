@@ -3,7 +3,8 @@
 The pages show TradingView widgets, whose prices never reach this app, so the bar asks the same kind of
 sources the Telegram message uses: Binance for the coins (one request for all of them, the same
 Binance/USDT pairs the page shows; change since 00:00 UTC, as on the Crypto Prices page) and Yahoo's
-chart API for gold and the stocks (change since the previous close). The symbol lists mirror PRICE_PAGES in web/prices.js; tests/test_quotes.py checks they match.
+chart API for gold and the stocks (change since the previous close). The same Yahoo calls also get the US
+Dollar Index (DXY) for Markets at a glance; it is on no page and not in the bar. The symbol lists mirror PRICE_PAGES in web/prices.js; tests/test_quotes.py checks they match.
 """
 from __future__ import annotations
 
@@ -43,6 +44,8 @@ STOCKS = (
     ("NYSE:TSM", "TSM", "TSM"), ("NASDAQ:AMD", "AMD", "AMD"), ("NYSE:ORCL", "ORCL", "ORCL"),
     ("NASDAQ:NFLX", "NFLX", "NFLX"), ("NASDAQ:ASML", "ASML", "ASML"), ("NASDAQ:INTC", "INTC", "INTC"),
 )
+# (TradingView symbol, Yahoo symbol, label) of the US Dollar Index: Markets at a glance only
+DXY = ("TVC:DXY", "DX-Y.NYB", "DXY")
 # The pages' display names (the bar's tooltips); the gold and oil rows here are futures, not the page's spot prices
 NAMES = {
     "BINANCE:BTCUSDT": "Bitcoin", "BINANCE:ETHUSDT": "Ethereum", "BINANCE:BNBUSDT": "BNB",
@@ -57,7 +60,8 @@ NAMES = {
     "NASDAQ:ASML": "ASML", "NASDAQ:INTC": "Intel",
 }
 TOOLTIP = {"OANDA:XAUUSD": "Gold futures (COMEX, per troy ounce)",
-           "TVC:USOIL": "Crude oil futures (NYMEX WTI, per barrel)"}
+           "TVC:USOIL": "Crude oil futures (NYMEX WTI, per barrel)",
+           "TVC:DXY": "US Dollar Index (ICE, against six major currencies)"}
 
 _BAD_REPLY = (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError)
 
@@ -67,7 +71,7 @@ class QuotesError(Exception):
 
 
 def _quote(tv: str, label: str, price: float, change: float, pct: float) -> dict:
-    return {"symbol": label, "name": TOOLTIP.get(tv, NAMES[tv]), "price": price, "change": change, "pct": pct}
+    return {"symbol": label, "name": TOOLTIP.get(tv) or NAMES[tv], "price": price, "change": change, "pct": pct}
 
 
 def _crypto(client: httpx.Client) -> tuple[list[dict], list[str]]:
@@ -97,30 +101,34 @@ def _stock(client: httpx.Client, tv: str, symbol: str, label: str) -> dict:
     return _quote(tv, label, price, price - prev, (price - prev) / prev * 100)
 
 
-def _stocks(client: httpx.Client) -> tuple[list[dict], list[str]]:
+def _stocks(client: httpx.Client) -> tuple[list[dict], dict | None, list[str]]:
+    """The stocks in the page's order, the dollar index (None if it failed), and the labels that failed."""
     def one(row):
         try:
             return _stock(client, *row)
         except _BAD_REPLY:
             return None
+    rows = (*STOCKS, DXY)
     with ThreadPoolExecutor(max_workers=YAHOO_WORKERS) as pool:
-        got = list(pool.map(one, STOCKS))   # keeps the page's order
-    return [q for q in got if q], [label for (_, _, label), q in zip(STOCKS, got) if q is None]
+        got = list(pool.map(one, rows))   # keeps the order
+    *stocks, dxy = got
+    return [q for q in stocks if q], dxy, [label for (_, _, label), q in zip(rows, got) if q is None]
 
 
 def fetch(client: httpx.Client | None = None) -> dict:
-    """{"crypto": [quote], "stocks": [quote], "failed": [label]}; a symbol that can't be read is left out."""
+    """{"crypto": [quote], "stocks": [quote], "dxy": quote | None, "failed": [label]}; a symbol that can't be
+    read is left out (the dollar index is None)."""
     own = client is None
     client = client or httpx.Client(timeout=TIMEOUT, headers=HEADERS, follow_redirects=True)
     try:
         crypto, bad_crypto = _crypto(client)
-        stocks, bad_stocks = _stocks(client)
+        stocks, dxy, bad_stocks = _stocks(client)
     finally:
         if own:
             client.close()
-    if not crypto and not stocks:
+    if not crypto and not stocks and not dxy:
         raise QuotesError("Couldn't read any prices from Binance or Yahoo")
-    return {"crypto": crypto, "stocks": stocks, "failed": bad_crypto + bad_stocks}
+    return {"crypto": crypto, "stocks": stocks, "dxy": dxy, "failed": bad_crypto + bad_stocks}
 
 
 class Quotes:
@@ -145,7 +153,7 @@ class Quotes:
                 except QuotesError as exc:
                     self._fail = (now, str(exc))
             hit, fail = self._hit, self._fail
-        base = {"crypto": [], "stocks": [], "failed": [], "error": fail[1] if fail else None, "as_of": None}
+        base = {"crypto": [], "stocks": [], "dxy": None, "failed": [], "error": fail[1] if fail else None, "as_of": None}
         if hit is None:
             return base
         return {**base, **hit[1], "as_of": datetime.fromtimestamp(hit[0], timezone.utc).isoformat()}

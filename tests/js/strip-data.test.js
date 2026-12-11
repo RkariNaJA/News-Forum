@@ -157,7 +157,7 @@ const oilQuotes = { stocks: [{ symbol: "Gold", name: "Gold futures", price: 4210
 
 test("glance: oil sits right below Gold bar TH and opens Stock Prices", () => {
   const items = glanceItems({}, oilQuotes, T);
-  assert.deepEqual(items.map((i) => i.id), ["gold", "oil", "thb", "fng", "etf", "fed"]);
+  assert.deepEqual(items.map((i) => i.id), ["gold", "oil", "thb", "dxy", "fng", "etf", "fed"]);
   const oil = by(items).oil;
   assert.equal(oil.label, "Oil (USOIL)"); assert.equal(oil.view, "stocks");
   assert.equal(oil.value, "79.28"); assert.equal(oil.delta, "−3.21%"); assert.equal(oil.cls, "dn");
@@ -172,3 +172,12 @@ test("glance: oil loading, failed, or missing from the answer", () => {
 
 test("the top bar's figures stay the five, without oil", () =>
   assert.deepEqual(stripItems({}, T).map((i) => i.id), ["gold", "thb", "fng", "etf", "fed"]));
+
+test("glance: DXY sits right below USD/THB and opens Currency to THB", () => {
+  const dxy = by(glanceItems({}, { ...oilQuotes, dxy: { symbol: "DXY", name: "US Dollar Index", price: 105.577, change: -0.093, pct: -0.088 } }, T)).dxy;
+  assert.equal(dxy.label, "DXY"); assert.equal(dxy.view, "currency");
+  assert.equal(dxy.value, "105.58"); assert.equal(dxy.delta, "−0.09%"); assert.equal(dxy.cls, "dn");
+  assert.equal(by(glanceItems({}, undefined, T)).dxy.value, "…");
+  assert.equal(by(glanceItems({}, { ...oilQuotes, dxy: null, failed: ["DXY"] }, T)).dxy.value, "–");
+  assert.equal(by(glanceItems({}, { error: "timeout" }, T)).dxy.tip, "timeout");
+});
