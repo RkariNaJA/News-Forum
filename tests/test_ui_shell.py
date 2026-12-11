@@ -109,7 +109,7 @@ def test_logo_goes_to_today():
 
 def test_status_and_keys_close_on_a_click_outside():
     app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-    assert "function closeOnBackdrop(" in app
+    assert "function closeOnBackdrop(" in (ROOT / "web" / "status.js").read_text(encoding="utf-8")
     for id_ in ("status-dialog", "keys-dialog"):
         assert f'closeOnBackdrop($("#{id_}"))' in app, id_
 
@@ -128,3 +128,13 @@ def test_day_filter_sits_next_to_the_source_filter():
     assert re.findall(r'<option value="([^"]*)"', day) == ["", "today", "yesterday"]
     app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     assert "state.day" in app and '$("#day").addEventListener("change"' in app
+
+
+def test_feed_health_and_source_status_live_in_status_js():
+    status = (ROOT / "web" / "status.js").read_text(encoding="utf-8")
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    for fn in ("function feedProblem(", "async function checkHealth(", "function closeOnBackdrop(", "async function showStatus("):
+        assert fn in status and fn not in app, fn
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    assert order.index("status") == order.index("app") - 1   # its functions are there before app.js wires them up
+    assert len(app.splitlines()) < 450   # room under the 500-line limit again

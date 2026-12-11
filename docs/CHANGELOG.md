@@ -283,3 +283,6 @@
   its change counted from 5 pm New York like the Stock Prices page. Yahoo's `GC=F` futures series sat about 1.4%
   above spot and, on the day it moved to the next contract, mixed two months: it showed −1.8% while gold was up
   0.8%. Yahoo stays as the fallback.
+- **2026-12-11**: Feed health, the Source status pop-up and the click-outside helper moved from `app.js` to a new
+  `web/status.js` (loaded just before `app.js`), so `app.js` is back to 425 lines, well under the 500-line limit. No
+  visible change. Assets `?v=39`.
