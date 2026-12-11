@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-282%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 282 passing">
+  <img src="https://img.shields.io/badge/tests-290%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 290 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -23,8 +23,9 @@ needs no account or paid service.
 ## What it does
 
 - **One list, no duplicates.** Every source in one list, one sidebar item per section; a story carried by two feeds shows once.
-- **Market figures on every page.** A strip along the top shows Thai gold, USD/THB, Fear & Greed, the BTC ETF flow and the
-  next Fed meeting, each with its date when it isn't today's. Click one to open its page.
+- **Market figures on every page.** A bar along the top slides by with Thai gold, USD/THB, Fear & Greed, the BTC ETF
+  flow and the next Fed meeting (each with its date when it isn't today's), then every coin and stock on the price
+  pages (Binance and Yahoo, refreshed each minute). It pauses under the mouse or a finger; click one to open its page.
 - **Dark or light.** Dark by default; the sun / moon button switches to the light (cream paper) theme and remembers it.
 - **Made for the phone too.** Under 900px wide the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
 - **Remembers you.** Read stories fade, each section shows its unread count, and starred stories stay in **Saved**.

@@ -214,3 +214,8 @@
   with a *Markets at a glance* column beside it. The footer and its `feeds.json` note are gone; Source
   status and Keyboard shortcuts sit at the bottom of the sidebar (on a phone, at the bottom of Summary).
   Assets moved to `?v=27`.
+- **2026-12-11**: The data strip slides, at the user's request: after the five figures come every coin
+  (Binance, one request) and gold plus every stock (Yahoo) from the Crypto and Stock Prices pages, from the
+  new `GET /api/quotes` (`news/quotes.py`, reused 60 s; `tests/test_quotes.py` keeps its symbols in step with
+  `web/prices.js`). About 40 px/s, right to left, pausing on hover, focus and touch; still with *reduce
+  motion*; prices update in place so the slide never restarts. Assets moved to `?v=28`.
