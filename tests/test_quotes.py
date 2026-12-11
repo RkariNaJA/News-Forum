@@ -26,11 +26,15 @@ def client(handler):
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def happy(seen=None, yahoo_fail=()):
+def happy(seen=None, yahoo_fail=(), binance_fail=()):
     def handler(req: httpx.Request):
         if seen is not None:
             seen.append(req)
         if req.url.host == "api.binance.com":
+            if "symbol" in req.url.params:   # one pair: gold's PAXG
+                if req.url.params["symbol"] in binance_fail:
+                    return httpx.Response(503, text="down")
+                return httpx.Response(200, json=binance_rows([req.url.params["symbol"]])[0])
             return httpx.Response(200, json=binance_rows(json.loads(req.url.params["symbols"])))
         symbol = req.url.path.rsplit("/", 1)[-1]
         if symbol in yahoo_fail:
@@ -42,7 +46,7 @@ def happy(seen=None, yahoo_fail=()):
 def test_binance_batch_one_request():
     seen = []
     out = fetch(client(happy(seen)))
-    calls = [r for r in seen if r.url.host == "api.binance.com"]
+    calls = [r for r in seen if r.url.host == "api.binance.com" and "symbols" in r.url.params]   # the coins
     assert len(calls) == 1 and calls[0].url.path == "/api/v3/ticker/tradingDay"
     assert calls[0].url.params["timeZone"] == "0"   # change since 00:00 UTC, like the Crypto Prices page
     assert json.loads(calls[0].url.params["symbols"]) == [tv.split(":")[1] for tv, _ in CRYPTO]
@@ -171,7 +175,8 @@ def test_one_bad_coin_falls_back_to_one_request_per_coin():
     out = fetch(client(handler))
     assert [q["symbol"] for q in out["crypto"]] == [label for _, label in CRYPTO if label != "OP"]
     assert out["failed"] == ["OP"]
-    singles = [r for r in seen if r.url.host == "api.binance.com" and "symbol" in r.url.params]
+    singles = [r for r in seen if r.url.host == "api.binance.com" and "symbol" in r.url.params
+               and r.url.params["symbol"] != "PAXGUSDT"]
     assert len(singles) == len(CRYPTO) and all(r.url.params["timeZone"] == "0" for r in singles)
 
 
@@ -183,4 +188,25 @@ def test_binance_down_does_not_retry_coin_by_coin():
             return httpx.Response(503, text="down")
         return httpx.Response(200, json=yahoo_reply())
     out = fetch(client(handler))
-    assert out["crypto"] == [] and len([r for r in seen if r.url.host == "api.binance.com"]) == 1
+    coins = [r for r in seen if r.url.host == "api.binance.com" and r.url.params.get("symbol") != "PAXGUSDT"]
+    assert out["crypto"] == [] and len(coins) == 1
+
+
+def test_gold_is_paxg_since_the_new_york_close_like_the_page():
+    seen = []
+    out = fetch(client(happy(seen)))
+    gold = out["stocks"][0]
+    assert gold["symbol"] == "Gold" and (gold["price"], gold["change"], gold["pct"]) == (100.5, -1.5, -1.47)
+    assert "PAXG" in gold["name"]
+    paxg = [r for r in seen if r.url.params.get("symbol") == "PAXGUSDT"]
+    assert len(paxg) == 1 and paxg[0].url.path == "/api/v3/ticker/tradingDay"
+    assert paxg[0].url.params["timeZone"] == "2"   # the day starts 22:00 UTC: 5 pm New York, gold's daily close
+    assert not any(r.url.path.endswith("/GC=F") for r in seen)   # Yahoo's futures only as a fallback
+
+
+def test_gold_falls_back_to_yahoo_futures_when_paxg_fails():
+    out = fetch(client(happy(binance_fail=("PAXGUSDT",))))
+    gold = out["stocks"][0]
+    assert gold["symbol"] == "Gold" and gold["price"] == 110.0 and "futures" in gold["name"]
+    assert "Gold" not in out["failed"]
+

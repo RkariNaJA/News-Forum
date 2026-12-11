@@ -3,7 +3,7 @@
 The pages show TradingView widgets, whose prices never reach this app, so the bar asks the same kind of
 sources the Telegram message uses: Binance for the coins (one request for all of them, the same
 Binance/USDT pairs the page shows; change since 00:00 UTC, as on the Crypto Prices page) and Yahoo's
-chart API for gold and the stocks (change since the previous close). The same Yahoo calls also get the US
+chart API for the stocks (change since the previous close); gold is Binance's PAXG (see _gold). The same Yahoo calls also get the US
 Dollar Index (DXY) for Markets at a glance; it is on no page and not in the bar. The symbol lists mirror PRICE_PAGES in web/prices.js; tests/test_quotes.py checks they match.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ STOCKS = (
 )
 # (TradingView symbol, Yahoo symbol, label) of the US Dollar Index: Markets at a glance only
 DXY = ("TVC:DXY", "DX-Y.NYB", "DXY")
-# The pages' display names (the bar's tooltips); the gold, oil and index rows here are futures, not the page's prices
+# The pages' display names (the bar's tooltips); the oil and index rows here are futures, not the page's prices
 NAMES = {
     "BINANCE:BTCUSDT": "Bitcoin", "BINANCE:ETHUSDT": "Ethereum", "BINANCE:BNBUSDT": "BNB",
     "BINANCE:SOLUSDT": "Solana", "BINANCE:XRPUSDT": "XRP", "BINANCE:DOGEUSDT": "Dogecoin",
@@ -116,6 +116,24 @@ def _crypto(client: httpx.Client) -> tuple[list[dict], list[str]]:
     return out, failed
 
 
+# Gold: Binance's PAXG token follows spot gold (the page shows spot XAU/USD), and its "day" can start at 22:00
+# UTC, 5 pm New York, the daily close the page's change counts from. Yahoo's GC=F is a rolling futures series:
+# it sits above spot, and on the day it moves to the next contract its price and previous close can come from
+# different months (2026-12-11: −1.8% shown while gold was up 0.8%). It stays as the fallback.
+GOLD_PAIR = "PAXGUSDT"
+GOLD_DAY_START = "2"   # Binance timeZone: the trading day begins at midnight UTC+2 = 22:00 UTC
+GOLD_NAME = "Gold (PAXG on Binance, follows spot gold); change since 5 pm New York"
+
+
+def _gold(client: httpx.Client, tv: str, symbol: str, label: str) -> dict:
+    try:
+        r = client.get(BINANCE_URL, params={"symbol": GOLD_PAIR, "timeZone": GOLD_DAY_START})
+        r.raise_for_status()
+        return {**_coin(tv, label, r.json()), "name": GOLD_NAME}
+    except _BAD_REPLY:
+        return _stock(client, tv, symbol, label)   # Yahoo's gold futures
+
+
 def _stock(client: httpx.Client, tv: str, symbol: str, label: str) -> dict:
     r = client.get(YAHOO_URL.format(symbol=symbol), params={"range": "1d", "interval": "1d"})
     r.raise_for_status()
@@ -128,7 +146,7 @@ def _stocks(client: httpx.Client) -> tuple[list[dict], dict | None, list[str]]:
     """The stocks in the page's order, the dollar index (None if it failed), and the labels that failed."""
     def one(row):
         try:
-            return _stock(client, *row)
+            return (_gold if row[2] == "Gold" else _stock)(client, *row)
         except _BAD_REPLY:
             return None
     rows = (*STOCKS, DXY)

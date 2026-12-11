@@ -39,8 +39,9 @@ itself; the others embed TradingView's widget in `#prices`.
 - **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil, the
   Nasdaq 100 and S&P 500 and the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
   change since 00:00 UTC like the Crypto Prices page; if Binance refuses the batch because one pair is unknown
-  or delisted, one request per coin, so only that coin drops out), Yahoo's chart API for the rest (8 at once; gold `GC=F`, oil `CL=F` and the indices `NQ=F` / `ES=F` are futures, so they can differ a little from the page's
-  price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
+  or delisted, one request per coin, so only that coin drops out), Yahoo's chart API for the rest (8 at once; oil `CL=F` and the indices `NQ=F` / `ES=F` are futures, so they can differ a little from the page's
+  price; gold is Binance's PAXG token, which follows spot gold, with its change counted from 22:00 UTC, 5 pm New
+  York, like the page; Yahoo's `GC=F` futures only if Binance fails), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
   figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
   `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,
   slid by half its width at about 40 px/s (`--ticker-duration`); it pauses on hover, keyboard focus and

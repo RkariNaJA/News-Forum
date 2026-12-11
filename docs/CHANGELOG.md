@@ -279,3 +279,7 @@
 - **2026-12-11**: A faint diagonal grid (diamonds about 90px across) behind everything, mint in dark and blue in
   light (`--grid`), fixed to the window and fading toward the bottom; the panels and cards stay solid, so it shows
   only in the gaps. Fainter on phones. README screenshots retaken (all but the reader). Assets `?v=38`.
+- **2026-12-11**: Gold in the sliding bar and Markets at a glance comes from Binance's PAXG (follows spot gold), with
+  its change counted from 5 pm New York like the Stock Prices page. Yahoo's `GC=F` futures series sat about 1.4%
+  above spot and, on the day it moved to the next contract, mixed two months: it showed −1.8% while gold was up
+  0.8%. Yahoo stays as the fallback.
