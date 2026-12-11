@@ -148,3 +148,10 @@ def test_dxy_from_yahoo_for_the_glance_not_the_bar():
 def test_dxy_failing_is_none_and_listed():
     out = fetch(client(happy(yahoo_fail=("DX-Y.NYB",))))
     assert out["dxy"] is None and out["failed"] == ["DXY"]
+
+
+def test_indices_come_after_gold_and_oil():
+    js = (ROOT / "web" / "prices.js").read_text(encoding="utf-8")
+
+    assert STOCKS[2:4] == (("FOREXCOM:NSXUSD", "NQ=F", "NDX"), ("FOREXCOM:SPXUSD", "ES=F", "SPX"))
+    assert page_symbols(js, "stocks")[2:4] == [("FOREXCOM:NSXUSD", "Nasdaq 100"), ("FOREXCOM:SPXUSD", "S&P 500")]

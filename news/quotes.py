@@ -38,6 +38,7 @@ CRYPTO = (
 # (TradingView symbol, Yahoo symbol, short label), in the Stock Prices page's order
 STOCKS = (
     ("OANDA:XAUUSD", "GC=F", "Gold"), ("TVC:USOIL", "CL=F", "Oil"),
+    ("FOREXCOM:NSXUSD", "NQ=F", "NDX"), ("FOREXCOM:SPXUSD", "ES=F", "SPX"),
     ("NASDAQ:ANT", "ANT", "ANT"), ("NASDAQ:AAPL", "AAPL", "AAPL"), ("NASDAQ:MSFT", "MSFT", "MSFT"),
     ("NASDAQ:NVDA", "NVDA", "NVDA"), ("NASDAQ:GOOGL", "GOOGL", "GOOGL"), ("NASDAQ:AMZN", "AMZN", "AMZN"),
     ("NASDAQ:META", "META", "META"), ("NASDAQ:TSLA", "TSLA", "TSLA"), ("NASDAQ:AVGO", "AVGO", "AVGO"),
@@ -46,14 +47,15 @@ STOCKS = (
 )
 # (TradingView symbol, Yahoo symbol, label) of the US Dollar Index: Markets at a glance only
 DXY = ("TVC:DXY", "DX-Y.NYB", "DXY")
-# The pages' display names (the bar's tooltips); the gold and oil rows here are futures, not the page's spot prices
+# The pages' display names (the bar's tooltips); the gold, oil and index rows here are futures, not the page's prices
 NAMES = {
     "BINANCE:BTCUSDT": "Bitcoin", "BINANCE:ETHUSDT": "Ethereum", "BINANCE:BNBUSDT": "BNB",
     "BINANCE:SOLUSDT": "Solana", "BINANCE:XRPUSDT": "XRP", "BINANCE:DOGEUSDT": "Dogecoin",
     "BINANCE:ADAUSDT": "Cardano", "BINANCE:TRXUSDT": "TRON", "BINANCE:LTCUSDT": "Litecoin",
     "BINANCE:AVAXUSDT": "Avalanche", "BINANCE:LINKUSDT": "Chainlink", "BINANCE:DOTUSDT": "Polkadot",
     "BINANCE:OPUSDT": "Optimism (OP)", "BINANCE:ARBUSDT": "Arbitrum (ARB)",
-    "OANDA:XAUUSD": "Gold (XAU/USD)", "TVC:USOIL": "Crude oil (WTI)", "NASDAQ:ANT": "Anthropic", "NASDAQ:AAPL": "Apple",
+    "OANDA:XAUUSD": "Gold (XAU/USD)", "TVC:USOIL": "Crude oil (WTI)",
+    "FOREXCOM:NSXUSD": "Nasdaq 100", "FOREXCOM:SPXUSD": "S&P 500", "NASDAQ:ANT": "Anthropic", "NASDAQ:AAPL": "Apple",
     "NASDAQ:MSFT": "Microsoft", "NASDAQ:NVDA": "Nvidia", "NASDAQ:GOOGL": "Alphabet (Google)",
     "NASDAQ:AMZN": "Amazon", "NASDAQ:META": "Meta", "NASDAQ:TSLA": "Tesla", "NASDAQ:AVGO": "Broadcom",
     "NYSE:TSM": "TSMC", "NASDAQ:AMD": "AMD", "NYSE:ORCL": "Oracle", "NASDAQ:NFLX": "Netflix",
@@ -61,6 +63,7 @@ NAMES = {
 }
 TOOLTIP = {"OANDA:XAUUSD": "Gold futures (COMEX, per troy ounce)",
            "TVC:USOIL": "Crude oil futures (NYMEX WTI, per barrel)",
+           "FOREXCOM:NSXUSD": "Nasdaq 100 futures (CME E-mini)", "FOREXCOM:SPXUSD": "S&P 500 futures (CME E-mini)",
            "TVC:DXY": "US Dollar Index (ICE, against six major currencies)"}
 
 _BAD_REPLY = (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError)

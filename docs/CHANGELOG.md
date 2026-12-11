@@ -247,3 +247,6 @@
 - **2026-12-11**: *Markets at a glance* shows **DXY** (ICE US Dollar Index, Yahoo `DX-Y.NYB`) below USD/THB, with its
   change since the previous close; it opens Currency to THB. `/api/quotes` gains `dxy` (null if it failed); it is on
   no page and not in the sliding bar. Assets `?v=30`.
+- **2026-12-11**: The Nasdaq 100 and S&P 500 on Stock Prices, after gold and oil (`FOREXCOM:NSXUSD` / `FOREXCOM:SPXUSD`;
+  the official index symbols show no data in the free widget). The sliding bar's STOCKS group has them as NDX and SPX
+  (Yahoo E-mini futures `NQ=F` / `ES=F`). Assets `?v=31`.

@@ -35,9 +35,9 @@ itself; the others embed TradingView's widget in `#prices`.
   to THB), both from `/api/quotes` (`glanceItems`). DXY is Yahoo `DX-Y.NYB`, the ICE US Dollar Index; it is on no
   page and not in the sliding bar. `marketAnswer(url)` keeps one answer per URL
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
-- **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil and
-  the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
-  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold is `GC=F` and oil `CL=F` futures, so they can differ a little from the page's
+- **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold, oil, the
+  Nasdaq 100 and S&P 500 and the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins (`ticker/tradingDay`,
+  change since 00:00 UTC like the Crypto Prices page), Yahoo's chart API for the rest (8 at once; gold `GC=F`, oil `CL=F` and the indices `NQ=F` / `ES=F` are futures, so they can differ a little from the page's
   price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
   figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
   `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,
@@ -54,7 +54,9 @@ itself; the others embed TradingView's widget in `#prices`.
   renders an iframe that updates itself. TradingView has no public price API, so the widget is the
   supported way. Each page is an entry in `PRICE_PAGES` in `prices.js`: its group name, note text
   and `symbols` as `EXCHANGE:TICKER` names (crypto: Binance USDT pairs; stocks: `NASDAQ:`/`NYSE:`, with spot
-  gold `OANDA:XAUUSD` first, crude oil `TVC:USOIL` (WTI) second, then Anthropic `NASDAQ:ANT`, listed 2026-11-19).
+  gold `OANDA:XAUUSD` first, crude oil `TVC:USOIL` (WTI) second, then the Nasdaq 100 `FOREXCOM:NSXUSD` and S&P 500
+  `FOREXCOM:SPXUSD`, then Anthropic `NASDAQ:ANT`, listed 2026-11-19). The official `NASDAQ:NDX`, `SP:SPX`, `CBOE:SPX`,
+  `TVC:NDX` and `TVC:SPX` show no data in the free widget (checked 2026-12-11); FOREX.com's near-24-hour prices do).
 - **Currency to THB** (`view = "currency"`) is the same kind of
   page with four rows: `FX_IDC:USDTHB`, `JPYTHB`, `EURTHB` and `GBPTHB` (TradingView's default feed for
   these pairs, the interbank rate; `OANDA:USDTHB` also exists). The yen is per 1 yen (about 0.2 baht);
