@@ -22,6 +22,8 @@ itself; the others embed TradingView's widget in `#prices`.
 - **Shrinking the sidebar.** The button in front of the logo (`#side-toggle`, or the `[` key) shrinks it to a
   60px strip of icons (`.app.side-collapsed`); every item has an icon (`.nav-ic`) and a `title` naming it.
   The choice is kept in `localStorage` (`sideHidden`).
+- **Back arrow and history.** `selectTab` adds a history entry per page (`#view`); `#page-back` (shown once
+  there is somewhere to go back to), the browser's Back and a swipe go back. The logo opens Today.
 - **Phone** (under 900px). The sidebar is hidden; the tab bar (`#tabbar`) has Summary · Markets · News ·
   Saved. **Markets** reopens the last market page used (`localStorage` `lastMarket`, BTC ETF the first
   time), and a sideways chip row (`#market-chips`) lists all eight.

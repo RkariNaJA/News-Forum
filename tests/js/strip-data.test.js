@@ -13,7 +13,7 @@ test("items come in the approved order", () =>
   assert.deepEqual(stripItems({}, T).map((i) => i.id), ["gold", "thb", "fng", "etf", "fed"]));
 
 test("each item names the page it opens", () =>
-  assert.deepEqual(stripItems({}, T).map((i) => i.view), ["goldth", "goldth", "prices", "etf", "fedwatch"]));
+  assert.deepEqual(stripItems({}, T).map((i) => i.view), ["goldth", "currency", "prices", "etf", "fedwatch"]));
 
 test("gold today: value, red change, no date", () => {
   const g = by(stripItems({ gold: gold(T) }, T)).gold;
@@ -115,3 +115,14 @@ test("keepQuotes: a failed poll keeps the prices already on screen", () => {
   const fresh = { crypto: [Q("ETH", 2, 2)], stocks: [], failed: [] };
   assert.equal(keepQuotes(good, fresh), fresh);
 });
+
+test("USD/THB uses the newest round that has a rate (the newest can arrive without one)", () => {
+  const g = gold(T);
+  g.rounds = [{ time: `${T}T11:38:00+07:00`, thb: null }, { time: `${T}T11:19:00+07:00`, thb: 34.03 }];
+  assert.equal(by(stripItems({ gold: g }, T)).thb.value, "34.03");
+  g.rounds = [{ time: `${T}T11:38:00+07:00`, thb: null }];
+  assert.equal(by(stripItems({ gold: g }, T)).thb.value, "–");
+});
+
+test("Fear & Greed opens Crypto Prices at its panel; the others open their page at the top", () =>
+  assert.deepEqual(stripItems({}, T).map((i) => i.anchor || ""), ["", "", "#fng", "", ""]));

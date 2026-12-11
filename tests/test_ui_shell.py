@@ -93,3 +93,15 @@ def test_every_menu_item_has_an_icon_and_a_name_tooltip():
     for b in buttons:
         assert "<svg" in b and 'class="nav-ic"' in b, b[:80]
         assert re.search(r'title="[^"]+"', b), b[:80]
+
+
+def test_back_arrow_in_the_page_header():
+    head = inside(html(), '<header class="page-head">', "</header>")
+    btn = re.search(r'<button id="page-back"[^>]*>', head)
+    assert btn and 'aria-label="Back to the previous page"' in btn.group(0) and "hidden" in btn.group(0)
+    assert head.index('id="page-title"') < head.index('id="page-back"')   # at the right end of the header
+
+
+def test_logo_goes_to_today():
+    logo = re.search(r'<a [^>]*class="side-logo"[^>]*>', html())
+    assert logo and 'href="#today"' in logo.group(0) and 'data-view="today"' not in logo.group(0)

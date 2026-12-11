@@ -8,7 +8,7 @@
 #read-all { height: 34px; }
 
 /* ---- story list beside "Markets at a glance" ---- */
-.news-layout { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 0 24px; align-items: start; }
+.news-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(248px, 18vw, 300px); gap: 0 24px; align-items: start; }
 .news-layout > .list, .news-layout > .empty { grid-column: 1; }
 .glance { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 60px; }
 .glance .fw-heading { margin-bottom: 6px; }

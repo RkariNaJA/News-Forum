@@ -226,3 +226,13 @@
 - **2026-12-11**: The left menu can shrink to a 60px strip of icons, at the user's request: a button in front of
   the logo (`#side-toggle`) or the `[` key, remembered between visits. Every sidebar item now has an icon and a
   tooltip; `[` is listed in Keyboard shortcuts.
+- **2026-12-11**: Wide screens: the page's column grows to 1600px (was 1240px, left-aligned, which left a blank
+  band on the right of a full-screen 1920px window) and is centred beyond that; the market pages and Summary
+  use the full column, and the glance column widens a little. USD/THB in the strip now uses the newest gold
+  round that has a rate (a just-published round can arrive without one, which showed "–"). Clicking USD/THB in the strip or *Markets at a glance*
+  now opens Currency to THB (was Gold TH Price, where the rate comes from).
+- **2026-12-11**: At the user's request: page titles are bigger (26px, 22px on a phone); a back arrow at the right
+  end of the page header returns to the previous page. Each page is a browser history entry (`#view` in the address, via
+  `history.pushState`), so the browser's Back button and the iPhone's swipe-back work too, and a link such as
+  `#goldth` opens that page. Clicking the NewsForum logo opens Today. Fear & Greed in the strip or *Markets at
+  a glance* opens Crypto Prices scrolled to its panel.

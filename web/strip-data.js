@@ -22,8 +22,8 @@ function bangkokDay(d = new Date()) {
 
 const STRIP_DEFS = [
   { id: "gold", label: "Gold bar TH", short: "Gold", view: "goldth", key: "gold" },
-  { id: "thb", label: "USD/THB", short: "THB", view: "goldth", key: "gold" },
-  { id: "fng", label: "Fear & Greed", short: "F&G", view: "prices", key: "fng" },
+  { id: "thb", label: "USD/THB", short: "THB", view: "currency", key: "gold" },   // opens the currency page
+  { id: "fng", label: "Fear & Greed", short: "F&G", view: "prices", key: "fng", anchor: "#fng" },   // its panel, below the prices
   { id: "etf", label: "BTC ETF flow", short: "ETF", view: "etf", key: "etf" },
   { id: "fed", label: "Next Fed", short: "Fed", view: "fedwatch", key: "fed" },
 ];
@@ -37,9 +37,10 @@ function stripFigures(id, a, today) {
     const g = a.latest, day = bangkokDay(new Date(g.time));
     const date = day === today ? "" : fmtDay(day);
     if (id === "thb") {
-      const thb = a.rounds && a.rounds[0] && a.rounds[0].thb;
+      // the newest round that has a rate: a just-published round can arrive without one
+      const thb = ((a.rounds || []).find((r) => typeof r.thb === "number") || {}).thb;
       return { value: typeof thb === "number" ? thb.toFixed(2) : "–", date,
-        tip: "Baht per dollar used in the Gold Traders Association's latest price" };
+        tip: "Baht per dollar in the Gold Traders Association's latest price (the Currency to THB page shows the interbank rate)" };
     }
     const ch = g.change_today || 0;
     return { value: g.bar_sell.toLocaleString("en-US"), delta: ch ? `${ch > 0 ? "▲" : "▼"}${Math.abs(ch).toLocaleString("en-US")}` : "",
@@ -61,8 +62,8 @@ function stripFigures(id, a, today) {
 
 // The five strip items. answers: {gold, fng, etf, fed}, each an endpoint's JSON, {error} or undefined (loading).
 function stripItems(answers, today) {
-  return STRIP_DEFS.map(({ id, label, short, view, key }) => {
-    const base = { id, label, short, view, value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
+  return STRIP_DEFS.map(({ id, label, short, view, key, anchor = "" }) => {
+    const base = { id, label, short, view, anchor, value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
     const a = answers[key];
     if (a === undefined) return base;
     const failed = a.error && !(id === "etf" && a.needs_key);
