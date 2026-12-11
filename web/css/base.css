@@ -76,8 +76,11 @@ code { font-size: 0.9em; }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-decoration: none; display: inline-block; }
 .btn.primary:hover { opacity: .88; }
 
-.alert { background: var(--accent-soft); color: var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
-.restart-alert { border-left: 3px solid var(--accent); }
+.alert {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--rule); box-shadow: inset 3px 0 var(--down);
+  border-radius: 8px; padding: 9px 14px; font-size: 13px; margin: 4px 0 12px;
+}
+.restart-alert { box-shadow: inset 3px 0 var(--accent); }
 .restart-alert a { color: inherit; }
 [hidden] { display: none !important; }
 
