@@ -60,10 +60,18 @@ def test_dark_is_default_and_light_keeps_todays_colours():
     assert t["light"]["--accent"] == "#a3271f"
 
 
-def test_every_asset_link_is_version_27():
+def test_every_asset_link_is_version_28():
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     versions = re.findall(r"\?v=(\d+)", html)
-    assert versions and set(versions) == {"27"}, versions
+    assert versions and set(versions) == {"28"}, versions
+
+
+def test_ticker_respects_reduced_motion():
+    css = (CSS / "shell.css").read_text(encoding="utf-8")
+    assert "@keyframes ticker" in css
+    block = css[css.index("@media (prefers-reduced-motion: reduce)"):]
+    block = block[:block.index("\n}\n") + 2]
+    assert ".strip-track" in block and "animation: none" in block, block
 
 
 @pytest.mark.parametrize("theme", ["dark", "light"])
