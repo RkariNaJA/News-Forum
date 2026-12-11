@@ -343,11 +343,11 @@ const TAB_TARGET = {
   saved: () => "saved",
 };
 
-// The left menu can be hidden (button at the start of the strip, or [) to give the page the full width;
-// the choice is remembered. Phones have no sidebar, so the button only shows from 900px up.
+// The left menu shrinks to a strip of icons (the button in front of the logo, or [) to give the page more
+// width; hover an icon for its name. The choice is remembered. Phones have no sidebar.
 function setSideHidden(hidden) {
-  $(".app").classList.toggle("side-hidden", hidden);
-  const b = $("#side-toggle"), what = hidden ? "Show the menu" : "Hide the menu";
+  $(".app").classList.toggle("side-collapsed", hidden);
+  const b = $("#side-toggle"), what = hidden ? "Expand the menu" : "Shrink the menu to icons";
   b.setAttribute("aria-expanded", String(!hidden));
   b.setAttribute("aria-label", what);
   b.title = `${what} ([)`;
@@ -392,7 +392,7 @@ function init() {
   placeTools();
   PHONE.addEventListener("change", placeTools);
   setSideHidden(store("sideHidden") === "1");
-  $("#side-toggle").addEventListener("click", () => setSideHidden(!$(".app").classList.contains("side-hidden")));
+  $("#side-toggle").addEventListener("click", () => setSideHidden(!$(".app").classList.contains("side-collapsed")));
   mountStrip();
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {

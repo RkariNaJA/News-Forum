@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-292%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 292 passing">
+  <img src="https://img.shields.io/badge/tests-293%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 293 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -28,6 +28,7 @@ needs no account or paid service.
   pages (Binance and Yahoo, refreshed each minute). It pauses under the mouse or a finger; click one to open its page.
 - **Dark or light.** Dark by default; the sun / moon button switches to the light theme and remembers it. Dark is near-black with purple
   and mint (#01010D, #6331FB, #88F9CD); light is warm cream with blue and orange (#E9E5D6, #2589D8, #FF783D).
+- **Room to read.** The button in front of the logo (or `[`) shrinks the left menu to a strip of icons.
 - **Made for the phone too.** Under 900px wide the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
 - **Remembers you.** Read stories fade, each section shows its unread count, and starred stories stay in **Saved**.
 - **Stays short.** Only today's and yesterday's stories are kept; it fetches again every 2 hours while open.

@@ -19,6 +19,9 @@ itself; the others embed TradingView's widget in `#prices`.
   whose `.nav-label` is the page's name; `selectTab` sets `aria-current="page"` on the open one and copies
   its name into the page header (`#page-title`). Each page's loader writes a freshness line into
   `#page-sub` with `setPageSub(view, text)`, which ignores an answer for a page that is no longer open.
+- **Shrinking the sidebar.** The button in front of the logo (`#side-toggle`, or the `[` key) shrinks it to a
+  60px strip of icons (`.app.side-collapsed`); every item has an icon (`.nav-ic`) and a `title` naming it.
+  The choice is kept in `localStorage` (`sideHidden`).
 - **Phone** (under 900px). The sidebar is hidden; the tab bar (`#tabbar`) has Summary · Markets · News ·
   Saved. **Markets** reopens the last market page used (`localStorage` `lastMarket`, BTC ETF the first
   time), and a sideways chip row (`#market-chips`) lists all eight.

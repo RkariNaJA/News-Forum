@@ -83,7 +83,7 @@ function onKey(e) {
     o: () => onNews && c && openOnSite(articleOf(c)),
     "/": () => onNews && $("#search").focus(),
     r: () => refresh(true),
-    "[": () => !PHONE.matches && setSideHidden(!$(".app").classList.contains("side-hidden")),
+    "[": () => !PHONE.matches && setSideHidden(!$(".app").classList.contains("side-collapsed")),
     "?": () => $("#keys-dialog").showModal(),
   };
   if (/^[1-9]$/.test(e.key) && TAB_ORDER[e.key - 1]) handlers[e.key] = () => selectTab(TAB_ORDER[e.key - 1]);

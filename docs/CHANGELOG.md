@@ -223,3 +223,6 @@
   (second accent, and the "up" colour); light #E9E5D6 with #2589D8 and #FF783D. The light accent is used
   exactly as chosen although it is 2.95:1 on the background (a documented exception in `test_ui_css.py`); the
   orange is deepened to #D9531B for the Saved star so it passes 3:1.
+- **2026-12-11**: The left menu can shrink to a 60px strip of icons, at the user's request: a button in front of
+  the logo (`#side-toggle`) or the `[` key, remembered between visits. Every sidebar item now has an icon and a
+  tooltip; `[` is listed in Keyboard shortcuts.
