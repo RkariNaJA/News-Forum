@@ -421,7 +421,8 @@ change a JS or CSS file**, so a browser holding an older copy fetches the new on
   re-renders the list, focus goes back to the same card, or to the one now in its place.
 
 [`web/css/base.css`](../web/css/base.css) defines the colour tokens: dark on `:root` (the default), light
-(the original cream colours) on `:root[data-theme="light"]`, set by the sun / moon button and kept in
+on `:root[data-theme="light"]` (the owner's palettes: dark #01010D / #6331FB / #88F9CD, light #E9E5D6 /
+#2589D8 / #FF783D; `--accent` is the first accent, `--accent-2` the second), set by the sun / moon button and kept in
 `localStorage`; the OS setting is not followed. `shell.css` (sidebar, strip, header, tab bar), `news.css`
 (list, reader, dialogs) and `pages.css` (market pages) hold the rest. Fonts are Inter (interface), JetBrains
 Mono (figures) and Newsreader (the reader's article text) from Google Fonts, falling back to Segoe UI,

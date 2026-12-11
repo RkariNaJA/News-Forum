@@ -52,8 +52,8 @@
 .strip-items.static .strip-run[aria-hidden="true"] { display: none; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 .strip-group {
-  font-size: 9.5px; font-weight: 600; letter-spacing: .1em; color: var(--muted);
-  border: 1px solid var(--rule); border-radius: 4px; padding: 1px 5px; margin-left: 10px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .1em; color: var(--ink-soft);
+  border: 1px solid var(--accent-2); border-radius: 4px; padding: 1px 5px; margin-left: 10px;
 }
 .strip-items::-webkit-scrollbar { display: none; }
 .strip-item { display: inline-flex; align-items: baseline; gap: 6px; color: var(--ink-soft); text-decoration: none; font-size: 12px; border-radius: 4px; }

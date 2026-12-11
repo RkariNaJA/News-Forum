@@ -219,3 +219,7 @@
   new `GET /api/quotes` (`news/quotes.py`, reused 60 s; `tests/test_quotes.py` keeps its symbols in step with
   `web/prices.js`). About 40 px/s, right to left, pausing on hover, focus and touch; still with *reduce
   motion*; prices update in place so the slide never restarts. Assets moved to `?v=28`.
+- **2026-12-11**: New colours at the user's request: dark #01010D background with #6331FB (accent) and #88F9CD
+  (second accent, and the "up" colour); light #E9E5D6 with #2589D8 and #FF783D. The light accent is used
+  exactly as chosen although it is 2.95:1 on the background (a documented exception in `test_ui_css.py`); the
+  orange is deepened to #D9531B for the Saved star so it passes 3:1.
