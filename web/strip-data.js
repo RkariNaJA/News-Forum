@@ -23,7 +23,7 @@ function bangkokDay(d = new Date()) {
 const STRIP_DEFS = [
   { id: "gold", label: "Gold bar TH", short: "Gold", view: "goldth", key: "gold" },
   { id: "thb", label: "USD/THB", short: "THB", view: "currency", key: "gold" },   // opens the currency page
-  { id: "fng", label: "Fear & Greed", short: "F&G", view: "prices", key: "fng" },
+  { id: "fng", label: "Fear & Greed", short: "F&G", view: "prices", key: "fng", anchor: "#fng" },   // its panel, below the prices
   { id: "etf", label: "BTC ETF flow", short: "ETF", view: "etf", key: "etf" },
   { id: "fed", label: "Next Fed", short: "Fed", view: "fedwatch", key: "fed" },
 ];
@@ -62,8 +62,8 @@ function stripFigures(id, a, today) {
 
 // The five strip items. answers: {gold, fng, etf, fed}, each an endpoint's JSON, {error} or undefined (loading).
 function stripItems(answers, today) {
-  return STRIP_DEFS.map(({ id, label, short, view, key }) => {
-    const base = { id, label, short, view, value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
+  return STRIP_DEFS.map(({ id, label, short, view, key, anchor = "" }) => {
+    const base = { id, label, short, view, anchor, value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
     const a = answers[key];
     if (a === undefined) return base;
     const failed = a.error && !(id === "etf" && a.needs_key);

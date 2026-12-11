@@ -93,7 +93,7 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .gold-moves { margin: 0 0 14px; }
 
 /* ---- Crypto Fear & Greed Index (Crypto Prices page): red = fear, grey = neutral, green = greed ---- */
-.fng { margin-top: 18px; }
+.fng { margin-top: 18px; scroll-margin-top: 60px; }   /* clear of the sticky strip when jumped to */
 .fng, .sum-page { --xfear: var(--down); --fear: color-mix(in srgb, var(--down) 45%, var(--paper));
        --neutral: color-mix(in srgb, var(--muted) 45%, var(--paper));
        --greed: color-mix(in srgb, var(--up) 45%, var(--paper)); --xgreed: var(--up); }

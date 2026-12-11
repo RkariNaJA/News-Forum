@@ -28,10 +28,18 @@ function marketAnswer(url, maxAgeMs = STRIP_RELOAD_MS) {
   return pending;
 }
 
-function openFromStrip(e, view) {
+// Open a figure's page; with an anchor (Fear & Greed's panel sits below the crypto prices), scroll to it
+function openFromStrip(e, view, anchor = "") {
   e.preventDefault();
   selectTab(view);
-  scrollTo(0, 0);
+  if (!anchor) { scrollTo(0, 0); return; }
+  let tries = 0;
+  const go = () => {   // the page may still be laying out; try for up to 2 s
+    const t = $(anchor);
+    if (t && !t.closest("[hidden]") && t.offsetHeight) t.scrollIntoView({ block: "start" });
+    else if (tries++ < 20) setTimeout(go, 100);
+  };
+  requestAnimationFrame(go);
 }
 
 // The value and its change, coloured green / red on the change if there is one, else on the value
@@ -70,7 +78,7 @@ function makeNode(e) {
   if (e.kind === "group") return el("span", "strip-group", e.text);
   const a = el("a", `strip-item${e.kind === "price" ? " price" : ""}`);
   a.href = "#";
-  a.addEventListener("click", (ev) => openFromStrip(ev, e.view));
+  a.addEventListener("click", (ev) => openFromStrip(ev, e.view, e.anchor));
   fillNode(a, e);
   return a;
 }
@@ -134,7 +142,7 @@ function renderGlance(box) {
     const fig = el("span", "glance-fig");
     fig.append(...stripFigure(i));
     row.append(el("span", "lbl", i.label), fig);
-    row.addEventListener("click", (e) => openFromStrip(e, i.view));
+    row.addEventListener("click", (e) => openFromStrip(e, i.view, i.anchor));
     return row;
   }));
 }

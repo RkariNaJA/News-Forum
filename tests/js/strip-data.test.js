@@ -123,3 +123,6 @@ test("USD/THB uses the newest round that has a rate (the newest can arrive witho
   g.rounds = [{ time: `${T}T11:38:00+07:00`, thb: null }];
   assert.equal(by(stripItems({ gold: g }, T)).thb.value, "–");
 });
+
+test("Fear & Greed opens Crypto Prices at its panel; the others open their page at the top", () =>
+  assert.deepEqual(stripItems({}, T).map((i) => i.anchor || ""), ["", "", "#fng", "", ""]));
