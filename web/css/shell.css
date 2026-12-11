@@ -101,11 +101,10 @@
 
 /* ---- page header ---- */
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0 6px; }
-.page-title-row { display: flex; align-items: center; gap: 8px; }
 .page-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-.page-back { flex: none; color: var(--ink-soft); }
+.page-back { flex: none; color: var(--ink-soft); margin-top: 2px; }   /* the right end of the header */
 .page-back:hover { color: var(--ink); }
-.page-head-text { min-width: 0; }
+.page-head-text { flex: 1; min-width: 0; }
 .page-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .page-head p:empty { display: none; }
 
