@@ -276,3 +276,6 @@
 - **2026-12-11**: A day filter (All days / Today / Yesterday) next to All sources on the news pages, by the same
   local-midnight rule as the day headings; it combines with the source filter and Hide read, and Mark all as read
   marks only what is shown. On a phone the two dropdowns share a row. Assets `?v=37`.
+- **2026-12-11**: A faint diagonal grid (diamonds about 90px across) behind everything, mint in dark and blue in
+  light (`--grid`), fixed to the window and fading toward the bottom; the panels and cards stay solid, so it shows
+  only in the gaps. Fainter on phones. README screenshots retaken (all but the reader). Assets `?v=38`.

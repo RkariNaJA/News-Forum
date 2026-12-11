@@ -22,6 +22,7 @@
   --markets: #ffb27a;
   --greed-strong: #3ddba3;
   --hl: rgba(136, 249, 205, .24);
+  --grid: rgba(136, 249, 205, .12);   /* the background's diagonal lines */
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -49,6 +50,7 @@
   --markets: #b4501a;
   --greed-strong: #008c70;
   --hl: rgba(255, 120, 61, .28);
+  --grid: rgba(37, 137, 216, .14);
   color-scheme: light;
 }
 
@@ -60,6 +62,19 @@ body {
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.5;
+}
+/* A faint diagonal grid behind everything, fixed to the window and fading toward the bottom; the panels and
+   cards are solid, so it shows only in the gaps around them */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(45deg, var(--grid) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(-45deg, var(--grid) 0 1px, transparent 1px 64px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, .12));
+  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .45) 55%, rgba(0, 0, 0, .12));
+}
+@media (max-width: 899px) {
+  body::before { opacity: .6; }   /* little empty space on a phone: fainter */
 }
 button, input, select { font: inherit; color: inherit; }
 /* TradingView's frames don't declare a colour scheme; matching it keeps them transparent instead of the
