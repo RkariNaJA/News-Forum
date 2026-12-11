@@ -269,3 +269,7 @@
 - **2026-12-11**: Source status is a summary instead of a 25-row table: one line ("All 25 sources OK · fetched 15 min
   ago"), the failing sources with their reasons, then each section's sources as small labels with their story counts.
   About 550px tall on a PC (was about 950) and it fits an iPhone screen (was about 2,000px). Assets `?v=35`.
+- **2026-12-11**: The story list sits on a raised panel like the Markets at a glance cards (paper surface, border,
+  rounded corners), and a story row tints under the pointer, so the news pages have depth instead of one flat
+  block. Phones keep the full-width list. README `today.png` retaken. Assets `?v=36`. Design:
+  `docs/superpowers/specs/2026-12-11-news-list-panel-design.md`.

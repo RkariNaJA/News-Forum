@@ -61,10 +61,10 @@ def test_dark_is_default_and_both_themes_use_the_owners_colours():
     assert t["light"]["--accent-2"] == "#ff783d" and t["dark"]["--accent-2"] == "#88f9cd"
 
 
-def test_every_asset_link_is_version_35():
+def test_every_asset_link_is_version_36():
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     versions = re.findall(r"\?v=(\d+)", html)
-    assert versions and set(versions) == {"35"}, versions
+    assert versions and set(versions) == {"36"}, versions
 
 
 def test_ticker_respects_reduced_motion():
@@ -109,3 +109,13 @@ def test_phone_header_shows_only_the_health_dot():
     assert ".page-head .health-label { display: none; }" in phone
     app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     assert 'el("span", "health-label"' in app and 'h.setAttribute("aria-label"' in app   # still read out in full
+
+
+def test_story_list_sits_on_a_panel_like_the_glance_cards():
+    css = (CSS / "news.css").read_text(encoding="utf-8")
+    panel = block(css, ".list")
+    assert "background: var(--paper)" in panel and "border: 1px solid var(--rule)" in panel
+    assert "border-radius: 8px" in panel
+    assert ".card:hover { background:" in css[css.index("@media (hover: hover)"):]   # the row under the pointer
+    phone = css[css.index("@media (max-width: 899px)"):]
+    assert ".list { background: none; border: 0; border-radius: 0; padding: 0; }" in phone   # phones: full width
