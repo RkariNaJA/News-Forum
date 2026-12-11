@@ -1,6 +1,8 @@
 // News Forum front end. All article text is inserted with textContent (never innerHTML).
 const $ = (s) => document.querySelector(s);
 const state = { view: "today", articles: [], source: "", hideRead: false, q: "" };
+const NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"];   // sidebar order = shortcuts 1-7
+const PHONE = matchMedia("(max-width: 899px)");
 const CATEGORY_LABEL = {
   world: "World", business: "Business", markets: "Crypto & Investing", asia: "Asia", tech: "AI",
 };
@@ -133,8 +135,8 @@ function renderSources() {
 }
 
 function renderCounts(counts) {
-  document.querySelectorAll(".tabs [data-view]").forEach((b) => {
-    const badge = b.querySelector(".count");     // every news tab has one; market tabs don't
+  document.querySelectorAll("#side-nav [data-view], #news-chips [data-view]").forEach((b) => {
+    const badge = b.querySelector(".count");     // every news item has one; market items don't
     const n = counts[b.dataset.view] || 0;
     if (badge) badge.textContent = n ? String(n) : "";
   });
@@ -179,7 +181,7 @@ async function refresh(force, auto = false) {
   refreshing = true;
   lastRefreshAt = Date.now();
   const btn = $("#refresh");
-  btn.disabled = true; btn.textContent = "Fetching…";
+  btn.disabled = true; btn.classList.add("spinning"); btn.setAttribute("aria-busy", "true");
   try {
     const r = await api(`/api/refresh?force=${force}`, { method: "POST" });
     const alert = $("#feed-alert");
@@ -191,7 +193,7 @@ async function refresh(force, auto = false) {
     $("#feed-alert").hidden = false;
     $("#feed-alert").textContent = "Refresh failed: " + e.message;
   } finally {
-    btn.disabled = false; btn.textContent = "Refresh";
+    btn.disabled = false; btn.classList.remove("spinning"); btn.removeAttribute("aria-busy");
     refreshing = false;
     showUpdated();
     checkHealth();
@@ -237,7 +239,6 @@ let feedList = [];
 
 async function checkHealth() {
   try { feedList = (await api("/api/status")).feeds; } catch (e) { console.error(e); return; }
-  $("#tagline").textContent = `International news from ${feedList.length} sources, gathered for you each day.`;
   const bad = feedList.filter(feedProblem).length;
   const h = $("#health");
   h.hidden = false;
@@ -263,15 +264,33 @@ async function showStatus() {
   if (!$("#status-dialog").open) $("#status-dialog").showModal();
 }
 
+// The page header's second line (freshness and source). Ignored if another page was opened meanwhile.
+function setPageSub(view, text) {
+  if (state.view === view) $("#page-sub").textContent = text;
+}
+
+function tabFor(view) {
+  return view === "summary" || view === "saved" ? view : view in PRICE_PAGES ? "markets" : "news";
+}
+
+function markCurrent(nodes, isCurrent) {
+  nodes.forEach((n) => (isCurrent(n) ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")));
+}
+
 function selectTab(view) {
   state.view = view;
   store("view", view);
-  document.querySelectorAll(".tabs [data-view]").forEach((b) =>
-    b.setAttribute("aria-selected", String(b.dataset.view === view)));
   const prices = view in PRICE_PAGES;
-  document.querySelectorAll("#market-tabs [data-view]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-  $("#markets-toggle").classList.toggle("on", prices);   // dark while a market page is open
+  if (view !== "summary" && view !== "saved") store(prices ? "lastMarket" : "lastNews", view);
+  markCurrent(document.querySelectorAll("#side-nav [data-view], .chips [data-view]"), (b) => b.dataset.view === view);
+  markCurrent(document.querySelectorAll("#tabbar [data-tab]"), (b) => b.dataset.tab === tabFor(view));
+  const label = $(`#side-nav [data-view="${view}"] .nav-label`)?.textContent || "";
+  $("#page-title").textContent = label;
+  $("#page-sub").textContent = "";
+  document.title = label ? `${label} · News Forum` : "News Forum";
+  $("#market-chips").hidden = !prices;
+  $("#news-chips").hidden = prices || view === "saved";
+  $(".chips:not([hidden]) [aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" });
   for (const id of ["#list", ".toolbar"]) $(id).hidden = prices;
   if (prices) $("#empty").hidden = true;
   $("#prices").hidden = !prices || Boolean(PRICE_PAGES[view].section);
@@ -280,14 +299,17 @@ function selectTab(view) {
   load();
 }
 
-// The market pages (PRICE_PAGES in prices.js) are in a drop-down under "Markets" at
-// the top right. It closes when a page is picked, on a click elsewhere, and on Esc.
-function setMarketsOpen(open) {
-  const menu = $("#market-tabs");
-  if (menu.hidden === !open) return;
-  menu.hidden = !open;
-  $("#markets-toggle").setAttribute("aria-expanded", String(open));
-  if (open) (menu.querySelector('[aria-pressed="true"]') || menu.firstElementChild).focus();
+// Phone tab bar: Markets and News reopen the last page used in that group.
+const TAB_TARGET = {
+  summary: () => "summary",
+  markets: () => (store("lastMarket") in PRICE_PAGES ? store("lastMarket") : "etf"),
+  news: () => (NEWS_VIEWS.includes(store("lastNews")) ? store("lastNews") : "today"),
+  saved: () => "saved",
+};
+
+// Updated / health / Refresh / theme sit at the end of the strip, or in the page header on a phone.
+function placeTools() {
+  (PHONE.matches ? $(".page-head") : $("#strip")).append($(".strip-tools"));
 }
 
 function applyTheme(t) {
@@ -309,24 +331,18 @@ async function checkVersion() {
 }
 
 function init() {
-  $("#today-date").textContent = new Date().toLocaleDateString(undefined,
-    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   applyTheme(store("theme"));
   state.hideRead = store("hideRead") === "1";
   $("#hide-read").checked = state.hideRead;
 
-  document.querySelectorAll(".tabs [data-view]").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.view)));
-  $("#markets-toggle").addEventListener("click", () => setMarketsOpen($("#market-tabs").hidden));
-  document.querySelectorAll("#market-tabs [data-view]").forEach((b) => b.addEventListener("click", () => {
-    setMarketsOpen(false);
-    selectTab(b.dataset.view);
+  document.querySelectorAll("#side-nav [data-view], .chips [data-view]").forEach((b) =>
+    b.addEventListener("click", () => selectTab(b.dataset.view)));
+  document.querySelectorAll("#tabbar [data-tab]").forEach((b) => b.addEventListener("click", () => {
+    selectTab(TAB_TARGET[b.dataset.tab]());
+    scrollTo(0, 0);
   }));
-  document.addEventListener("click", (e) => { if (!e.target.closest(".markets-menu")) setMarketsOpen(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || $("#market-tabs").hidden) return;
-    setMarketsOpen(false);
-    $("#markets-toggle").focus();
-  });
+  placeTools();
+  PHONE.addEventListener("change", placeTools);
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
@@ -352,7 +368,7 @@ function init() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRefreshIfDue(); checkVersion(); } });
   $("#new-bar-show").addEventListener("click", async () => {
     await load();
-    $(".tabs").scrollIntoView({ behavior: "smooth" });
+    scrollTo({ top: 0, behavior: "smooth" });
   });
 
   const saved = store("view");
