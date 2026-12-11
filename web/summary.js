@@ -18,8 +18,8 @@ function mountSummary(force = false) {
   if (!summaryTimer) summaryTimer = setInterval(() => {   // keep it fresh while the page is open
     if ($("#summary").hidden) { clearInterval(summaryTimer); summaryTimer = null; } else mountSummary();
   }, 60 * 1000);
-  $("#sum-date").textContent = new Date().toLocaleDateString(undefined,
-    { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  setPageSub("summary", new Date().toLocaleDateString(undefined,
+    { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" }));
   if (!$("#sum-cards").children.length) $("#sum-cards").replaceChildren(...SUMMARY_CARDS.map(summaryShell));
   if (!force && Date.now() - summaryLoadedAt < SUMMARY_RELOAD_MS) return;
   summaryLoadedAt = Date.now();

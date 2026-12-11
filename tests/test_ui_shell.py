@@ -59,3 +59,11 @@ def test_strip_script_loaded_in_order():
 def test_news_glance_column():
     for id_ in ("glance", "glance-list", "search", "source", "hide-read", "read-all"):
         assert html().count(f'id="{id_}"') == 1, id_
+
+
+def test_etf_chart_marks_newest_day():
+    assert "newest on the right" in (ROOT / "web" / "etf.js").read_text(encoding="utf-8")
+
+
+def test_summary_links_status_and_shortcuts_on_the_phone():
+    assert 'id="sum-links"' in html()

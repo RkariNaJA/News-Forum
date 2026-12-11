@@ -54,6 +54,7 @@ function renderFedWatch() {
   $("#fw-next").hidden = !next;
   if (next) {
     $("#fw-when").textContent = `${fedWhen(next.decision, "America/New_York")} ET`;
+    setPageSub("fedwatch", `Next decision ${fedWhen(next.decision, "Asia/Bangkok")} Bangkok · CME FedWatch method`);
     $("#fw-local").textContent = `Your time: ${fedWhen(next.decision)}` + (next.sep ? " · with new projections (dot plot)" : "");
   }
   tickFedCountdown();

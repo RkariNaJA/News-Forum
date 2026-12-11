@@ -36,6 +36,7 @@ function renderEtf() {
   const d = etfData;
   $("#etf-source").href = d.source_url;
   $("#etf-setup").hidden = !d.needs_key;
+  if (d.needs_key) setPageSub("etf", "Needs a free SoSoValue API key (one-time setup below)");
   if (d.needs_key) {
     $("#etf-key-link").href = d.key_url;
     $("#etf-key-file").textContent = d.env_file;
@@ -68,6 +69,9 @@ function renderEtf() {
   $("#etf .etf-table").classList.toggle("no-prem", d.funds.every((f) => f.prem_dsc === null));
   const dates = [...new Set(d.funds.map((f) => f.date).filter(Boolean))].sort();
   $("#etf-date").textContent = dates.length ? `Figures for ${etfDay(dates[dates.length - 1])} (US trading day; flows settle the next day).` : "";
+  if (d.totals && dates.length) {
+    setPageSub("etf", `Totals ${fmtDay(d.totals.date)} close · funds ${fmtDay(dates[dates.length - 1])} · SoSoValue`);
+  }
 }
 
 function renderEtfTotals(t) {
@@ -90,7 +94,7 @@ function renderEtfFlows(hist) {
   $("#etf-flows-card").hidden = !hist.length;
   if (!hist.length) return;
   const total = hist.reduce((s, [, v]) => s + v, 0);
-  $("#etf-flows-note").textContent = `All US spot Bitcoin ETFs, last ${hist.length} trading days: `
+  $("#etf-flows-note").textContent = `Last ${hist.length} trading days · newest on the right (${fmtDay(hist[hist.length - 1][0])}) · `
     + `${fmtUsd(total, true)} in total. Green above the line is money in, red below is money out.`;
   if (!etfObserver) {
     etfObserver = new ResizeObserver(() => etfData && etfData.history && etfData.history.length && drawEtfFlows(etfData.history));
@@ -131,7 +135,7 @@ function drawEtfFlows(hist) {
   }
   const ticks = hist.length > 2 ? [0, Math.floor((hist.length - 1) / 2), hist.length - 1] : [...hist.keys()];
   for (const [n, i] of ticks.entries()) {
-    const t = svg("text", { x: pad.l + i * slot + slot / 2, y: H - 6, class: "fng-axis",
+    const t = svg("text", { x: pad.l + i * slot + slot / 2, y: H - 6, class: `fng-axis${n === ticks.length - 1 ? " newest" : ""}`,
       "text-anchor": n === 0 ? "start" : n === ticks.length - 1 ? "end" : "middle" });
     t.textContent = etfDay(hist[i][0]).replace(/,? \d{4}$/, "");
     chart.append(t);

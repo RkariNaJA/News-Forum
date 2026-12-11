@@ -1,6 +1,7 @@
 /* News Forum: the market pages (prices, calendar, FedWatch, BTC ETF, Gold TH, Fear & Greed, Summary). */
 /* Crypto Prices tab (TradingView widget) */
-.prices { padding: 18px 0 0; }
+.prices { padding: 4px 0 0; }
+#prices-widget, .price-chart, .calendar-box { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
 .prices-note { font-size: 13px; margin: 10px 0 0; }
 .prices-note a { color: inherit; }
 
@@ -34,14 +35,14 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .chart-box, .chart-widget { flex: 1; min-height: 0; height: 100%; }
 
 /* ---- FedWatch: next FOMC decision and the rate odds ---- */
-.fedwatch { padding: 18px 0 0; max-width: 760px; margin: 0 auto; }
+.fedwatch { padding: 4px 0 0; max-width: 820px; }
 .fw-next { text-align: center; }
-.fw-when { font-family: var(--serif); font-size: clamp(22px, 4vw, 30px); margin: 4px 0 2px; }
+.fw-when { font-size: clamp(20px, 3.4vw, 26px); font-weight: 600; letter-spacing: -.01em; margin: 4px 0 2px; }
 .fw-countdown { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 .fw-cell { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 8px 6px; border-radius: 8px; background: var(--bg); }
 .fw-cell strong { font-family: var(--mono); font-weight: 500; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .fw-cell span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.fw-due { font-family: var(--serif); font-size: 24px; color: var(--accent); }
+.fw-due { font-family: var(--mono); font-size: 22px; color: var(--accent); }
 .fw-bars { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 8px; }
 .fw-row { display: grid; grid-template-columns: 9.5em 8em 1fr 4.2em; align-items: center; gap: 10px; font-size: 14px; padding: 4px 6px; border-radius: 6px; }
 .fw-row:hover { background: var(--bg); }
@@ -61,19 +62,21 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 }
 
 /* ---- BTC ETF: US spot Bitcoin ETF table ---- */
-.etf { padding: 18px 0 0; max-width: 1100px; margin: 0 auto; }
+.etf { padding: 4px 0 0; max-width: 1240px; }
 .etf a { color: inherit; }
 .etf-steps { font-size: 14px; line-height: 1.6; padding-left: 20px; margin: 8px 0 0; }
 .etf-steps code { overflow-wrap: anywhere; }
-.etf-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.etf-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 12px; }
 .etf-stat { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .etf-stat strong { font-family: var(--mono); font-weight: 500; font-size: 22px; font-variant-numeric: tabular-nums; }
 .etf-scroll { overflow-x: auto; margin-top: 8px; }
 .etf-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
-.etf-table th { font-size: 12px; font-weight: 600; color: var(--ink-soft); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ink); }
-.etf-table td { padding: 8px 10px; border-bottom: 1px solid var(--rule); }
-.etf-table tbody tr:hover { background: var(--bg); }
-.etf-table .num { text-align: right; font-family: var(--mono); font-size: 13px; }
+.etf-table th { font-size: 11px; font-weight: 500; color: var(--muted); text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.etf-table td { padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.etf-table th.num { text-align: right; }
+.etf-table tbody tr:hover td { background: var(--accent-soft); }
+.etf-table tbody tr:last-child td { border-bottom: 0; }
+.etf-table td.num { text-align: right; font-family: var(--mono); font-size: 13px; }
 .etf-ticker { font-weight: 700; }
 .etf-table.no-prem .etf-prem { display: none; }
 .etf-name { color: var(--ink-soft); white-space: normal; min-width: 180px; }
@@ -82,6 +85,7 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .etf-bar.in { fill: var(--up); } .etf-bar.out { fill: var(--down); }
 .etf-bar.active { stroke: var(--ink); stroke-width: 1.5; }
 .etf-zero { stroke: var(--ink-soft); stroke-width: 1; }
+.fng-axis.newest { fill: var(--ink); font-weight: 700; }
 .etf-hit { fill: transparent; }
 
 /* ---- Gold TH Price page: reuses the BTC ETF cards and table ---- */
@@ -123,9 +127,10 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .fng a { color: inherit; }
 
 /* ---- Summary page: one card per market page, today's figures only ---- */
-.sum-page { max-width: 900px; }
+.sum-page { max-width: 1100px; }
+.sum-links { display: none; gap: 8px; margin-top: 14px; }
 .sum-page .fw-when { margin-bottom: 12px; }
-.sum-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.sum-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sum-cards .fw-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .sum-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .sum-open { padding: 4px 10px; font-size: 13px; }
@@ -135,4 +140,18 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .sum-list { margin: 0; }
 .sum-list strong { font-variant-numeric: tabular-nums; }
 .sum-note { margin: auto 0 0; font-size: 13px; }
-@media (max-width: 560px) { .sum-cards { grid-template-columns: 1fr; } .sum-big strong { font-size: 30px; } }
+@media (max-width: 560px) { .sum-big strong { font-size: 26px; } }
+
+/* ---- phone: two tiles a row; wide tables scroll inside their panel with the first column fixed ---- */
+@media (max-width: 899px) {
+  .sum-cards { grid-template-columns: minmax(0, 1fr); }
+  .sum-links { display: flex; }
+  .etf-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .etf-stat strong { font-size: 18px; }
+  .etf-scroll { padding-right: 24px; mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  #etf .etf-table th:first-child, #etf .etf-table td:first-child { display: none; }   /* the rank: the order says it */
+  #etf .etf-table th:nth-child(2), #etf .etf-table td:nth-child(2),
+  .goldth .etf-table th:first-child, .goldth .etf-table td:first-child {
+    position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: 1px 0 var(--rule);
+  }
+}

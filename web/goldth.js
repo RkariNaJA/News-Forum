@@ -43,6 +43,7 @@ function renderGoldTh() {
   $("#gold-body").hidden = !d.latest;
   if (!d.latest) return;
   const g = d.latest;
+  setPageSub("goldth", `Round ${g.round}, ${goldTime(g.time, { hour: "2-digit", minute: "2-digit" })} Bangkok · Gold Traders Association`);
   $("#gold-when").textContent = `Announcement ${g.round} · `
     + `${goldTime(g.time, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} Bangkok time`;
   $("#gold-totals").replaceChildren(

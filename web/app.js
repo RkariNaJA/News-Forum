@@ -173,9 +173,11 @@ async function load() {
   $("#new-bar").hidden = true;                  // the list is about to show everything there is
   newSinceShown = 0;
   if (state.view in PRICE_PAGES) { await loadCounts(); return; }   // no stories on a price page
-  const params = new URLSearchParams({ view: state.view });
-  if (state.q) params.set("q", state.q);
+  const view = state.view, q = state.q;
+  const params = new URLSearchParams({ view });
+  if (q) params.set("q", q);
   const data = await api(`/api/articles?${params}`);
+  if (state.view !== view || state.q !== q) return;   // another page or search was opened meanwhile
   state.articles = data.articles;
   renderCounts(data.counts);
   renderSources();
@@ -386,6 +388,8 @@ function init() {
     await load();
   });
   $("#show-status").addEventListener("click", showStatus);
+  $('#sum-links [data-open="status"]').addEventListener("click", showStatus);   // the phone's way to them
+  $('#sum-links [data-open="keys"]').addEventListener("click", () => $("#keys-dialog").showModal());
   $("#health").addEventListener("click", showStatus);
   initReader();
   setInterval(() => { showUpdated(); autoRefreshIfDue(); checkVersion(); }, 60000);   // checked each minute, so it catches up after sleep
