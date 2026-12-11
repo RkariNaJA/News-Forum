@@ -260,3 +260,6 @@
   - Phone header: title, back and tools share one row and the subtitle gets the full width below (it wrapped to
     three lines); the source health shows its dot only, with the text in its tooltip and for screen readers.
   - README screenshots retaken (oil, DXY, Nasdaq 100, S&P 500). Assets `?v=32`.
+- **2026-12-11**: When the Fed's calendar can't be read, Next Fed (strip and Markets at a glance) shows "–" with the
+  reason in its tooltip ("Next Fed meeting unknown: …"), like the other figures; it said "No figure in the answer".
+  Assets `?v=33`.

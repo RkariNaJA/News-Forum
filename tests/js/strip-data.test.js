@@ -187,3 +187,11 @@ test("glance: DXY sits right below USD/THB and opens Currency to THB", () => {
   assert.equal(by(glanceItems({}, { ...oilQuotes, dxy: null, failed: ["DXY"] }, T)).dxy.value, "–");
   assert.equal(by(glanceItems({}, { error: "timeout" }, T)).dxy.tip, "timeout");
 });
+
+test("Next Fed: when the Fed's calendar couldn't be read, the tooltip gives the reason", () => {
+  const f = by(stripItems({ fed: { next: null, errors: { calendar: "Couldn't reach federalreserve.gov (timed out)" } } }, T)).fed;
+  assert.equal(f.value, "–");
+  assert.equal(f.tip, "Next Fed meeting unknown: Couldn't reach federalreserve.gov (timed out)");
+  const none = by(stripItems({ fed: { next: null, errors: {} } }, T)).fed;
+  assert.equal(none.value, "–"); assert.equal(none.tip, "Next Fed meeting unknown: no upcoming meeting in the answer");
+});

@@ -67,12 +67,15 @@ function stripFigures(id, a, today) {
     return { value: fmtUsd(t.net_inflow, true), cls: signCls(t.net_inflow), date: fmtDay(t.date),
       tip: `All US spot Bitcoin ETFs, net inflow on ${fmtDay(t.date)}` };
   }
-  return fedFigures(a.next);   // fed
+  return fedFigures(a.next, a.errors);   // fed
 }
 
 // The decision's date where the reader is: 19:00 UTC on the 27th is 2:00 AM on the 28th in Bangkok,
 // as the FedWatch page says. Without a decision time, the meeting's US date.
-function fedFigures(next) {
+function fedFigures(next, errors = {}) {
+  if (!next) {   // the server answered, but the Fed's calendar couldn't be read: say why
+    return { value: "–", tip: `Next Fed meeting unknown: ${errors.calendar || "no upcoming meeting in the answer"}` };
+  }
   if (!next.decision) return { value: fmtDay(next.date), tip: "Next FOMC rate decision" };
   const at = new Date(next.decision), day = fmtDay(bangkokDay(at));
   const time = at.toLocaleTimeString("en-GB", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" });
