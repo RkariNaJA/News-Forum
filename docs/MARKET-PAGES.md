@@ -19,6 +19,9 @@ itself; the others embed TradingView's widget in `#prices`.
   whose `.nav-label` is the page's name; `selectTab` sets `aria-current="page"` on the open one and copies
   its name into the page header (`#page-title`). Each page's loader writes a freshness line into
   `#page-sub` with `setPageSub(view, text)`, which ignores an answer for a page that is no longer open.
+- **Shrinking the sidebar.** The button in front of the logo (`#side-toggle`, or the `[` key) shrinks it to a
+  60px strip of icons (`.app.side-collapsed`); every item has an icon (`.nav-ic`) and a `title` naming it.
+  The choice is kept in `localStorage` (`sideHidden`).
 - **Phone** (under 900px). The sidebar is hidden; the tab bar (`#tabbar`) has Summary · Markets · News ·
   Saved. **Markets** reopens the last market page used (`localStorage` `lastMarket`, BTC ETF the first
   time), and a sideways chip row (`#market-chips`) lists all eight.
@@ -27,6 +30,15 @@ itself; the others embed TradingView's widget in `#prices`.
   BTC ETF flow and Next Fed; the text and the date rules (a figure that isn't today's shows its date) are in
   `strip-data.js`, tested by `tests/js/strip-data.test.js`. `marketAnswer(url)` keeps one answer per URL
   for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
+- **Sliding prices** (same bar). After the five figures come `CRYPTO` and the 14 coins, then `STOCKS`, gold and
+  the 15 stocks, from `GET /api/quotes` (`news/quotes.py`): one Binance request for the coins, Yahoo's chart
+  API for the rest (8 at once; gold is `GC=F` futures, so it can differ a little from the page's spot
+  price), reused 60 s, kept through a failure. A symbol that fails is left out; if all fail, only the five
+  figures show, standing still. `quotes.py` mirrors the symbols in `PRICE_PAGES`, and
+  `tests/test_quotes.py` fails if they drift apart. The bar is two copies of the content in `.strip-track`,
+  slid by half its width at about 40 px/s (`--ticker-duration`); it pauses on hover, keyboard focus and
+  touch, and with *reduce motion* it stands still and scrolls by hand. New prices refill the items in
+  place, so the slide never jumps back.
 - `←`/`→` and the number keys cycle the seven news sections only (`NEWS_VIEWS` in `app.js`).
 
 ## 2. Crypto Prices, Stock Prices and Currency to THB

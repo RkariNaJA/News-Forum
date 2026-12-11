@@ -186,6 +186,12 @@ Sidebar page                  Server (news/*.py)                  Source on the 
 │ Data strip            │     │ fedwatch and etf above,  │
 │ (every page)          │     │ one shared answer, 5 min │
 └───────────────────────┘     └──────────────────────────┘
+
+┌───────────────────────┐     ┌──────────────────────────┐        ┌─────────────────────────┐
+│ Sliding prices        │────▶│ /api/quotes              │───────▶│ Binance (14 coins,      │
+│ (the strip, after the │     │ reused for 60 s          │        │  one request)           │
+│  five figures)        │     │                          │        │ Yahoo (gold, 15 stocks) │
+└───────────────────────┘     └──────────────────────────┘        └─────────────────────────┘
 ```
 
 ## 6. Telegram price messages

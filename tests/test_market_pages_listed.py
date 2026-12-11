@@ -31,7 +31,8 @@ def menu_labels() -> dict[str, str]:
     menu = html[html.index('id="side-nav"'):]
     menu = menu[:menu.index("</nav>")]
     return {view: label.strip() for view, label in
-            re.findall(r'<button [^>]*data-view="(\w+)"[^>]*><span class="nav-label">([^<]+)</span>', menu)
+            re.findall(r'<button [^>]*data-view="(\w+)"[^>]*>(?:<svg.*?</svg>)?<span class="nav-label">([^<]+)</span>',
+                       menu, re.S)
             if view in price_pages()}
 
 

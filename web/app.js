@@ -343,6 +343,18 @@ const TAB_TARGET = {
   saved: () => "saved",
 };
 
+// The left menu shrinks to a strip of icons (the button in front of the logo, or [) to give the page more
+// width; hover an icon for its name. The choice is remembered. Phones have no sidebar.
+function setSideHidden(hidden) {
+  $(".app").classList.toggle("side-collapsed", hidden);
+  const b = $("#side-toggle"), what = hidden ? "Expand the menu" : "Shrink the menu to icons";
+  b.setAttribute("aria-expanded", String(!hidden));
+  b.setAttribute("aria-label", what);
+  b.title = `${what} ([)`;
+  store("sideHidden", hidden ? "1" : "0");
+  if (typeof sizeTicker === "function") sizeTicker();   // the strip got wider or narrower
+}
+
 // Updated / health / Refresh / theme sit at the end of the strip, or in the page header on a phone.
 function placeTools() {
   (PHONE.matches ? $(".page-head") : $("#strip")).append($(".strip-tools"));
@@ -379,6 +391,8 @@ function init() {
   }));
   placeTools();
   PHONE.addEventListener("change", placeTools);
+  setSideHidden(store("sideHidden") === "1");
+  $("#side-toggle").addEventListener("click", () => setSideHidden(!$(".app").classList.contains("side-collapsed")));
   mountStrip();
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {

@@ -1,6 +1,6 @@
-// News Forum data strip: Gold bar TH, USD/THB, Fear & Greed, BTC ETF flow and Next Fed along the top of every
-// page, and the same figures as "Markets at a glance" beside the news. The items' text comes from
-// strip-data.js. Loaded after strip-data.js and before summary.js; uses app.js's $, el, api and selectTab at run time.
+// News Forum data strip: Gold bar TH, USD/THB, Fear & Greed, BTC ETF flow and Next Fed, then every crypto and
+// stock price (/api/quotes), sliding along the top of every page; and the five figures as "Markets at a
+// glance" beside the news. The items' text comes from strip-data.js. Loaded after strip-data.js and before summary.js; uses app.js's $, el, api and selectTab at run time.
 const STRIP_RELOAD_MS = 5 * 60 * 1000;   // Summary and the gold page re-check this often too
 const STRIP_URLS = { gold: "/api/goldth", fng: "/api/feargreed", etf: "/api/etf", fed: "/api/fedwatch" };
 const marketCache = new Map();           // url -> {at, data} once answered, {at, pending} while asking
@@ -42,15 +42,88 @@ function stripFigure(i) {
   return out;
 }
 
-function stripNode(i) {
-  const a = el("a", "strip-item");
-  a.href = "#";
-  a.title = i.tip;
+// ---- the sliding bar: the five figures, then every crypto and stock price (/api/quotes) ----
+const QUOTES_URL = "/api/quotes";
+const QUOTES_RELOAD_MS = 60 * 1000;   // the server reuses Binance / Yahoo answers for 60 s too
+const TICKER_SPEED = 40;              // px a second
+let quotesAnswer;                     // /api/quotes, {error} when it failed, undefined while loading
+const tickerNodes = new Map();        // entry id -> [node in the first copy, node in the second]
+let tickerIds = "";
+
+// The bar's entries in order: the five figures (stripItems), then the price groups (tickerItems)
+function stripEntries() {
+  const figures = stripItems(stripAnswers, bangkokDay()).map((i) => ({ ...i, kind: "figure", id: `f:${i.id}` }));
+  return [...figures, ...tickerItems(quotesAnswer)];
+}
+
+// A figure / price link's insides; refilled in place on each update, so the link (and its focus) stays
+function fillNode(node, e) {
+  if (e.kind === "group") { node.textContent = e.text; return; }
+  node.title = e.tip;
   const lbl = el("span", "lbl");
-  lbl.append(el("span", "full", i.label), el("span", "short", i.short));
-  a.append(lbl, ...stripFigure(i));
-  a.addEventListener("click", (e) => openFromStrip(e, i.view));
+  if (e.kind === "figure") lbl.append(el("span", "full", e.label), el("span", "short", e.short));
+  else lbl.textContent = e.label;
+  node.replaceChildren(lbl, ...stripFigure(e));
+}
+
+function makeNode(e) {
+  if (e.kind === "group") return el("span", "strip-group", e.text);
+  const a = el("a", `strip-item${e.kind === "price" ? " price" : ""}`);
+  a.href = "#";
+  a.addEventListener("click", (ev) => openFromStrip(ev, e.view));
+  fillNode(a, e);
   return a;
+}
+
+const REDUCED_MOTION = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+// How far through its loop the slide is (0-1), and putting a (new) slide back at that point
+function tickerProgress(track) {
+  const a = track && track.getAnimations()[0];
+  return a ? a.effect.getComputedTiming().progress || 0 : 0;
+}
+
+function setTickerProgress(track, progress) {
+  const a = track.getAnimations()[0];
+  if (a && progress) a.currentTime = progress * a.effect.getComputedTiming().duration;
+}
+
+// Two identical runs side by side; sliding the track by half its width loops without a jump. A rebuild
+// (a symbol failed or came back) carries on from the same point instead of starting over.
+function buildTicker(entries) {
+  const focused = [...tickerNodes].find(([, nodes]) => nodes[0] === document.activeElement)?.[0];
+  const progress = tickerProgress($("#strip-items .strip-track"));
+  tickerNodes.clear();
+  const run = el("div", "strip-run"), copy = el("div", "strip-run");
+  copy.setAttribute("aria-hidden", "true");
+  for (const e of entries) {
+    const a = makeNode(e), b = makeNode(e);
+    if (b.tagName === "A") b.tabIndex = -1;   // the copy is for the eye only
+    run.append(a);
+    copy.append(b);
+    tickerNodes.set(e.id, [a, b]);
+  }
+  const track = el("div", "strip-track");
+  track.append(run, copy);
+  $("#strip-items").replaceChildren(track);
+  if (focused && tickerNodes.has(focused)) tickerNodes.get(focused)[0].focus();
+  sizeTicker();
+  setTickerProgress(track, progress);
+}
+
+// Speed from the content's width; when it all fits, it stands still (no repeated copy on screen)
+function sizeTicker() {
+  const box = $("#strip-items"), track = box.querySelector(".strip-track");
+  if (!track) return;
+  const w = track.firstChild.getBoundingClientRect().width;
+  box.classList.toggle("static", w <= box.clientWidth);
+  const secs = Math.max(20, w / TICKER_SPEED), old = parseFloat(track.style.getPropertyValue("--ticker-duration"));
+  if (!(Math.abs(secs - old) < 0.5)) {   // a new speed keeps the slide where it is
+    const progress = tickerProgress(track);
+    track.style.setProperty("--ticker-duration", `${secs.toFixed(1)}s`);
+    setTickerProgress(track, progress);
+  }
+  markStripOverflow();
 }
 
 function renderGlance(box) {
@@ -87,8 +160,14 @@ function markStripOverflow() {
 }
 
 function renderStrip() {
-  $("#strip-items").replaceChildren(...stripItems(stripAnswers, bangkokDay()).map(stripNode));
-  markStripOverflow();
+  const entries = stripEntries(), ids = entries.map((e) => e.id).join("|");
+  if (ids !== tickerIds) {   // a different set of items (first load, quotes arrived, a symbol failed)
+    tickerIds = ids;
+    buildTicker(entries);
+  } else {
+    for (const e of entries) for (const node of tickerNodes.get(e.id)) fillNode(node, e);
+    sizeTicker();   // the text grew or shrank (e.g. "…" became a figure): slide or stand still accordingly
+  }
   const glance = $("#glance-list");
   if (glance) { renderGlance(glance); renderGlanceFlows(); }
 }
@@ -101,9 +180,30 @@ function loadStrip() {
   }
 }
 
+function loadQuotes() {
+  return marketAnswer(QUOTES_URL, QUOTES_RELOAD_MS)
+    .then((d) => d, (e) => ({ error: String(e.message).slice(0, 160) }))
+    .then((d) => { quotesAnswer = keepQuotes(quotesAnswer, d); })
+    .finally(renderStrip);
+}
+
 function mountStrip() {
-  addEventListener("resize", markStripOverflow);
-  $("#strip-items").addEventListener("scroll", markStripOverflow, { passive: true });
+  addEventListener("resize", sizeTicker);
+  const box = $("#strip-items");   // a finger on the bar pauses it, and it carries on 2 s after
+  let resume;
+  box.addEventListener("touchstart", () => { clearTimeout(resume); box.classList.add("touching"); }, { passive: true });
+  const release = () => { resume = setTimeout(() => box.classList.remove("touching"), 2000); };
+  box.addEventListener("touchend", release);
+  box.addEventListener("touchcancel", release);
+  // Tabbing through the links scrolls the box; once focus leaves, put it back so the loop has no gap
+  box.addEventListener("focusout", (e) => {
+    if (!REDUCED_MOTION.matches && !box.contains(e.relatedTarget)) box.scrollLeft = 0;
+  });
+  document.fonts?.ready.then(sizeTicker);   // the web fonts change the content's width
+  loadQuotes();
+  setInterval(() => { if (!document.hidden) loadQuotes(); }, QUOTES_RELOAD_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadQuotes(); });
+  box.addEventListener("scroll", markStripOverflow, { passive: true });   // reduced motion: scrolled by hand
   renderStrip();
   loadStrip();
   setInterval(() => { if (!document.hidden) loadStrip(); }, STRIP_RELOAD_MS);

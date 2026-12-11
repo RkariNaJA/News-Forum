@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from . import config
 from .etf import BtcEtf
+from .quotes import Quotes
 from .feargreed import FearGreed
 from .fedwatch import FedWatch
 from .goldth import GoldTh
@@ -46,7 +47,8 @@ def create_app(feeds_path: Path, db_path: Path,
                fetcher: Callable[[list[dict]], dict] = fetch_all,
                reader: Callable[[str], dict] = read_article, fedwatch: FedWatch | None = None,
                feargreed: FearGreed | None = None, etf: BtcEtf | None = None,
-               goldth: GoldTh | None = None, code_dir: Path = CODE_DIR) -> FastAPI:
+               goldth: GoldTh | None = None, quotes: Quotes | None = None,
+               code_dir: Path = CODE_DIR) -> FastAPI:
     app = FastAPI(title="News Forum")
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     started_stamp = code_stamp(code_dir)
@@ -55,6 +57,7 @@ def create_app(feeds_path: Path, db_path: Path,
     feargreed = feargreed or FearGreed()
     etf = etf or BtcEtf()
     goldth = goldth or GoldTh()
+    quotes = quotes or Quotes()
     refresh_lock = threading.Lock()
     corpus_cache: dict = {"state": None, "corpus": None}
     corpus_lock = threading.Lock()
@@ -186,6 +189,11 @@ def create_app(feeds_path: Path, db_path: Path,
     def gold_th():
         """Thai gold prices: the Gold Traders Association's latest announcement and today's rounds."""
         return goldth.snapshot()
+
+    @app.get("/api/quotes")
+    def price_quotes():
+        """Every crypto (Binance) and stock (Yahoo) price on the price pages, for the sliding bar."""
+        return quotes.snapshot()
 
     @app.get("/api/version")
     def version():

@@ -74,3 +74,22 @@ def test_iphone_safe_areas_take_effect():
     assert re.search(r'<meta name="viewport" content="[^"]*viewport-fit=cover', html())
     shell = (ROOT / "web" / "css" / "shell.css").read_text(encoding="utf-8")
     assert "safe-area-inset-top" in shell and "safe-area-inset-bottom" in shell
+
+
+def test_sidebar_toggle_button():
+    side = inside(html(), '<aside id="side"', "</aside>")
+    head = inside(side, 'class="side-head"', "</div>")
+    btn = re.search(r'<button id="side-toggle"[^>]*>', head)   # in front of the logo, inside the sidebar
+    assert btn and 'aria-controls="side"' in btn.group(0) and 'aria-expanded="true"' in btn.group(0)
+    assert head.index('id="side-toggle"') < head.index('class="side-logo"')
+    assert "<kbd>[</kbd>" in html(), "the [ shortcut is listed in Keyboard shortcuts"
+
+
+def test_every_menu_item_has_an_icon_and_a_name_tooltip():
+    # a shrunk menu shows only the icons, so each needs one, and a title naming it
+    side = inside(html(), '<aside id="side"', "</aside>")
+    buttons = re.findall(r"<button[^>]*(?:data-view|side-link)[^>]*>.*?</button>", side, re.S)
+    assert len(buttons) == 17, len(buttons)   # 8 market pages, 7 news sections, Source status, shortcuts
+    for b in buttons:
+        assert "<svg" in b and 'class="nav-ic"' in b, b[:80]
+        assert re.search(r'title="[^"]+"', b), b[:80]

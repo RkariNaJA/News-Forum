@@ -75,4 +75,43 @@ function stripItems(answers, today) {
   });
 }
 
-if (typeof module === "object") module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems };
+// ---- the sliding bar's prices (/api/quotes) ----
+// 46,811.05 / 231.50 / 0.06120: two decimals from 1 up, four significant digits below 1
+function fmtPrice(v) {
+  return v >= 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : v.toPrecision(4);
+}
+
+// +1.20% / −0.23% / 0.00% (etf.js has its own fmtPct, for ratios)
+function fmtChangePct(p) {
+  const r = Math.round(p * 100) / 100;
+  return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2)}%`;
+}
+
+const TICKER_GROUPS = [["crypto", "CRYPTO", "prices"], ["stocks", "STOCKS", "stocks"]];
+
+// The slide's price items: a group label, then its prices; empty while loading or if nothing could be read
+function tickerItems(answer) {
+  if (!answer) return [];
+  const out = [];
+  for (const [key, text, view] of TICKER_GROUPS) {
+    const quotes = Array.isArray(answer[key]) ? answer[key] : [];
+    if (!quotes.length) continue;
+    out.push({ kind: "group", id: `g:${key}`, text, view });
+    for (const q of quotes) {
+      out.push({ kind: "price", id: `${key}:${q.symbol}`, label: q.symbol, value: fmtPrice(q.price),
+        delta: fmtChangePct(q.pct), cls: signCls(Math.round(q.pct * 100)), view, tip: q.name });
+    }
+  }
+  return out;
+}
+
+// The quotes to show after a poll: a failed poll (no network for a moment) keeps the prices already shown
+function keepQuotes(prev, next) {
+  const has = (a) => a && ((a.crypto && a.crypto.length) || (a.stocks && a.stocks.length));
+  return next && next.error && !has(next) && has(prev) ? prev : next;
+}
+
+if (typeof module === "object") {
+  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes };
+}

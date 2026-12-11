@@ -1,50 +1,54 @@
 /* News Forum: colours, type, controls and panels shared by every page. Dark is the default theme;
    light (the original News Forum colours) applies when <html data-theme="light">. */
 :root {
-  --bg: #0b0e13;
-  --paper: #11161d;          /* panels */
-  --side: #0f1319;           /* sidebar and data strip */
-  --ink: #e8edf3;
-  --ink-soft: #9aa5b3;
-  --muted: #7d8896;
-  --rule: #1d242e;
-  --accent: #3b82f6;
-  --accent-soft: #17202c;
-  --up: #22c55e;
-  --down: #f05252;
-  --star: #e8b23a;
-  --world: #7fb0e0;
-  --business: #6cc497;
-  --asia: #e2675c;
-  --tech: #b49ae6;
-  --markets: #f0a35c;
-  --greed-strong: #10a896;
-  --hl: rgba(234, 179, 8, .38);
+  /* dark: the owner's palette #01010d / #6331fb / #88f9cd */
+  --bg: #01010d;
+  --paper: #0b0b1d;          /* panels */
+  --side: #06061a;           /* sidebar and data strip */
+  --ink: #ececf6;
+  --ink-soft: #a7a7c2;
+  --muted: #8686a4;
+  --rule: #1d1d38;
+  --accent: #6331fb;         /* current page, buttons, links, focus */
+  --accent-soft: #19123f;
+  --accent-2: #88f9cd;       /* second accent: Saved star, reader highlights, small labels */
+  --up: #88f9cd;
+  --down: #ff5c6c;
+  --star: #88f9cd;
+  --world: #8fb8ff;
+  --business: #88f9cd;
+  --asia: #ff8a9a;
+  --tech: #b9a2ff;
+  --markets: #ffb27a;
+  --greed-strong: #3ddba3;
+  --hl: rgba(136, 249, 205, .24);
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f7f4ee;
-  --paper: #fffdf8;
-  --side: #f4ede1;
-  --ink: #1d1b18;
-  --ink-soft: #57524a;
-  --muted: #6f695f;          /* was #8a847a: darkened to pass WCAG AA on the cream background */
-  --rule: #ded8cc;
-  --accent: #a3271f;
-  --accent-soft: #f3e3df;
+  /* light: the owner's palette #e9e5d6 / #2589d8 / #ff783d */
+  --bg: #e9e5d6;
+  --paper: #f5f2e9;
+  --side: #dfdaca;
+  --ink: #1b1a17;
+  --ink-soft: #4b473f;
+  --muted: #5f5a50;
+  --rule: #d0c9b3;
+  --accent: #2589d8;
+  --accent-soft: #d5e1e8;
+  --accent-2: #ff783d;
   --up: #0b7a52;
-  --down: #a3271f;
-  --star: #a87505;          /* was #c48a0a: darkened so the Saved star passes 3:1 on cream */
-  --world: #2f5d8a;
+  --down: #c0331f;
+  --star: #d9531b;           /* the orange, a shade deeper so the star passes 3:1 on the cream */
+  --world: #1f6fb0;
   --business: #2c7a52;
-  --asia: #a3271f;
+  --asia: #b8331f;
   --tech: #6b4aa0;
-  --markets: #a35a0b;
+  --markets: #b4501a;
   --greed-strong: #008c70;
-  --hl: #fbe39b;
+  --hl: rgba(255, 120, 61, .28);
   color-scheme: light;
 }
 
