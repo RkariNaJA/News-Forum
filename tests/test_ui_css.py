@@ -73,3 +73,12 @@ def test_text_colours_pass_aa(theme, text, ground):
     t = theme_tokens()[theme]
     ratio = contrast(t[text], t[ground])
     assert ratio >= 4.5, f"{theme}: {text} {t[text]} on {ground} {t[ground]} is {ratio:.2f}:1"
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+@pytest.mark.parametrize("icon", ["--star", "--up", "--down", "--accent"])
+@pytest.mark.parametrize("ground", ["--bg", "--paper"])
+def test_icon_and_figure_colours_pass_3_to_1(theme, icon, ground):
+    t = theme_tokens()[theme]
+    ratio = contrast(t[icon], t[ground])
+    assert ratio >= 3, f"{theme}: {icon} {t[icon]} on {ground} {t[ground]} is {ratio:.2f}:1"

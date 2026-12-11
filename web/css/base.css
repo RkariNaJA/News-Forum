@@ -37,7 +37,7 @@
   --accent-soft: #f3e3df;
   --up: #0b7a52;
   --down: #a3271f;
-  --star: #c48a0a;
+  --star: #a87505;          /* was #c48a0a: darkened so the Saved star passes 3:1 on cream */
   --world: #2f5d8a;
   --business: #2c7a52;
   --asia: #a3271f;
@@ -58,6 +58,9 @@ body {
   line-height: 1.5;
 }
 button, input, select { font: inherit; color: inherit; }
+/* TradingView's frames don't declare a colour scheme; matching it keeps them transparent instead of the
+   white backing a browser paints behind a frame whose scheme differs from the page's (dark here). */
+iframe { color-scheme: normal; }
 code { font-size: 0.9em; }
 
 .muted { color: var(--muted); font-size: 13px; }

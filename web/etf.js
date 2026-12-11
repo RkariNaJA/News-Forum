@@ -21,7 +21,7 @@ async function mountEtf(force = false) {
   const status = $("#etf-status");
   if (!etfData) { status.hidden = false; status.textContent = "Loading the Bitcoin ETF figures…"; }
   try {
-    etfData = await api("/api/etf");
+    etfData = await marketAnswer("/api/etf", 0);   // fresh, and shared with the data strip (strip.js)
     etfLoadedAt = etfData.needs_key || etfData.error ? 0 : Date.now();   // retry next time if it didn't work
     renderEtf();
   } catch (e) {

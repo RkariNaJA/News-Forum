@@ -147,10 +147,10 @@ What happens when you click a card.
 
 ## 5. Market pages
 
-Each page under the **Markets** drop-down, the server endpoint it calls, how long the answer is reused, and where the data comes from. The Thai gold price site is ทองคำราคา.com.
+Each market page in the sidebar (the **Markets** tab on a phone), and the data strip along the top, with the server endpoint it calls, how long the answer is reused, and where the data comes from. The Thai gold price site is ทองคำราคา.com.
 
 ```text
-Markets drop-down             Server (news/*.py)                  Source on the internet
+Sidebar page                  Server (news/*.py)                  Source on the internet
 ┌───────────────────────┐     ┌──────────────────────────┐        ┌─────────────────────────┐
 │ Crypto / Stock Prices │────▶│ no server call:          │───────▶│ TradingView widgets     │
 │ Currency to THB       │     │ the browser loads it     │        │ (USD JPY EUR GBP to     │
@@ -183,7 +183,8 @@ Markets drop-down             Server (news/*.py)                  Source on the 
 ┌───────────────────────┐     ┌──────────────────────────┐
 │ Summary               │────▶│ no endpoint of its own:  │
 │ (today only)          │     │ /api/goldth, feargreed,  │
-│                       │     │ fedwatch and etf above   │
+│ Data strip            │     │ fedwatch and etf above,  │
+│ (every page)          │     │ one shared answer, 5 min │
 └───────────────────────┘     └──────────────────────────┘
 ```
 

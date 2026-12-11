@@ -367,7 +367,9 @@ Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, lo
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
 A script may use another's functions inside its own functions, but only at the top level if that script
 loads earlier: `app.js` runs `init()` as it loads, which calls `initReader()`, so `reader.js` comes first.
-`index.html` loads them, and `style.css`, with a version query (`?v=25`). **Raise that number whenever you
+Two more load first: `strip-data.js` (number/date formatting and the data strip's text, also a Node module for
+its tests) and `strip.js` (the data strip and the shared market answers). `index.html` loads the scripts and
+the four stylesheets in `web/css/` with a version query (`?v=27`). **Raise that number whenever you
 change a JS or CSS file**, so a browser holding an older copy fetches the new one.
 
 [`web/app.js`](../web/app.js):
@@ -397,27 +399,32 @@ change a JS or CSS file**, so a browser holding an older copy fetches the new on
   as it was until Show, the next call 2 h after that.
 - Shows day headings ("Today", "Yesterday", …) on every tab except **Today**.
 - Cards are focusable (`tabindex=0`, `data-id` = article id) and open the reader on click or Enter (§3).
-  The reader is a native `<dialog>`, full-screen below 560 px.
-- The selected tab (`aria-selected="true"`) gets a tinted background, bold accent text, a 3 px underline
-  and a filled count badge.
+  The reader is a native `<dialog>`, full-screen below 900 px.
+- **App shell.** A sidebar (`#side-nav`) lists every page; the open one gets `aria-current="page"`, a tinted
+  background and an accent bar. The page header (`#page-title`, `#page-sub`) names the page and how fresh its
+  data is. Under 900 px the sidebar is replaced by a bottom tab bar (`#tabbar`: Summary · Markets · News ·
+  Saved) and sideways chip rows (`#market-chips`, `#news-chips`); `placeTools()` moves Updated / health /
+  Refresh / theme from the strip into the page header.
 - **Feed health.** `checkHealth()` reads `GET /api/status` on load and after every refresh. A feed is a
   problem (`feedProblem`) when its last fetch had an error, or worked but returned no stories. The
-  masthead dot (`#health`) reads "● 25 sources OK" in green, or "● n sources down" in red, and opens
-  _Source status_, which lists problem feeds first, tinted, with when they last worked. The tagline's
-  source count comes from the same call.
-- **Market pages** (the **Markets ▾** menu at the top right: BTC ETF, FedWatch, Crypto Prices with the
-  Fear & Greed panel, Stock Prices, and the day-chart pop-up) have their own file:
+  health dot (`#health`, in the strip) reads "● 25 sources OK" in green, or "● n sources down" in red, and opens
+  _Source status_, which lists problem feeds first, tinted, with when they last worked.
+- **Market pages** (the sidebar's Overview, Crypto, Markets and Macro groups, the data strip and the
+  day-chart pop-up) have their own file:
   [`MARKET-PAGES.md`](MARKET-PAGES.md).
-- **Keyboard shortcuts** (`keys.js`, help box on `?` or the footer link): `←`/`→` and `1`–`7` switch
+- **Keyboard shortcuts** (`keys.js`, help box on `?` or _Keyboard shortcuts_ at the bottom of the sidebar): `←`/`→` and `1`–`7` switch
   tabs, `j`/`k` or `↓`/`↑` move between cards, `o` opens the story's site, `s` saves, `m` toggles
   read, `/` focuses search, `r` forces a refresh. In the reader, `j`/`k` go to the next or previous
   story (with _Hide read_ on, `j` skips read stories), `s` saves, `o` opens the site. Keys are ignored
   while typing in a field, with Ctrl/Alt/Meta held, and while another dialog is open. After `s` or `m`
   re-renders the list, focus goes back to the same card, or to the one now in its place.
 
-[`web/style.css`](../web/style.css) defines colour tokens on `:root`, with a dark set applied by the
-◐ toggle or by the OS setting. Fonts are Newsreader and Inter from Google Fonts, falling back to
-Georgia and Segoe UI when offline.
+[`web/css/base.css`](../web/css/base.css) defines the colour tokens: dark on `:root` (the default), light
+(the original cream colours) on `:root[data-theme="light"]`, set by the sun / moon button and kept in
+`localStorage`; the OS setting is not followed. `shell.css` (sidebar, strip, header, tab bar), `news.css`
+(list, reader, dialogs) and `pages.css` (market pages) hold the rest. Fonts are Inter (interface), JetBrains
+Mono (figures) and Newsreader (the reader's article text) from Google Fonts, falling back to Segoe UI,
+Consolas and Georgia when offline. `tests/test_ui_css.py` checks the text colours pass WCAG AA in both themes.
 
 ## 8. Caveats
 
@@ -430,7 +437,7 @@ Georgia and Segoe UI when offline.
   auto-refresh, but the server's refresh lock and `STALE_MINUTES` stop the second from fetching
   again.
 - **Dead feeds.** NHK World's English RSS address returned 404 when this was built, so it is not in
-  the list. The masthead dot turns red when a feed fails; click it (or _Source status_ in the footer)
+  the list. The health dot turns red when a feed fails; click it (or _Source status_ at the bottom of the sidebar)
   to see which.
 - **Thumbnails and fonts are loaded from the publishers and Google**, so those requests do leave
   your PC (the feed fetches do too, obviously). The price pages load TradingView's widget script and
@@ -469,8 +476,7 @@ py -3.13 -m pytest -q
   is edited or added, not for other files, nor for a `.py` file rewritten with the same contents. The
   iPhone home-screen icon linked from the page and served at `/apple-touch-icon.png`.
 - [`test_market_pages_listed.py`](../tests/test_market_pages_listed.py): every page in `PRICE_PAGES` has a
-  Markets menu button (and no extra buttons), and its menu label appears in the Markets button's title,
-  the README's market-pages table and a screenshot caption, `MARKET-PAGES.md` (top note, a `##` heading,
+  sidebar button with a tooltip (and no extra buttons), and its sidebar label appears in the README's market-pages table and a screenshot caption, `MARKET-PAGES.md` (top note, a `##` heading,
   the page count in words), the top note of this guide and diagram 5 of `Diagram Flow.md`. A new page
   whose docs were forgotten fails here, naming each place.
 - [`test_highlights.py`](../tests/test_highlights.py): topic sentences beating filler, exact text in
@@ -550,7 +556,7 @@ News Forum/
 ├── README.md                ← landing page
 ├── docs/
 │   ├── DEVELOPER-GUIDE.md   ← this file
-│   ├── MARKET-PAGES.md      ← the Markets menu pages
+│   ├── MARKET-PAGES.md      ← the market pages and the data strip
 │   └── CHANGELOG.md         ← history of changes
 ├── Start News Forum.bat     ← launcher (py -3.13 -m news)
 ├── feeds.json               ← source list
@@ -569,7 +575,7 @@ News Forum/
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, style.css, apple-touch-icon.png, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

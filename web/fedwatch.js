@@ -32,7 +32,7 @@ async function mountFedWatch(force = false) {
   const status = $("#fw-status");
   if (!fedData) { status.hidden = false; status.textContent = "Loading the FOMC calendar and futures prices…"; }
   try {
-    fedData = await api("/api/fedwatch");
+    fedData = await marketAnswer("/api/fedwatch", 0);   // fresh, and shared with the data strip (strip.js)
     fedLoadedAt = Date.now();
     renderFedWatch();
   } catch (e) {

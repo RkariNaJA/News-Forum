@@ -37,7 +37,7 @@ async function mountFearGreed() {
   }
   if (fngData && Date.now() - fngLoadedAt < FNG_RELOAD_MS) { renderFng(); return; }
   try {
-    fngData = await api("/api/feargreed");
+    fngData = await marketAnswer("/api/feargreed", 0);   // fresh, and shared with the data strip (strip.js)
     fngLoadedAt = Date.now();
   } catch (e) {
     fngData = { current: null, history: [], error: e.message };

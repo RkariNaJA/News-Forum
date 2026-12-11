@@ -6,14 +6,19 @@ const STRIP_URLS = { gold: "/api/goldth", fng: "/api/feargreed", etf: "/api/etf"
 const marketCache = new Map();           // url -> {at, data} once answered, {at, pending} while asking
 const stripAnswers = {};                 // gold / fng / etf / fed -> the answer, or {error}
 
-// One answer per URL, shared by the strip and Summary: reused for maxAgeMs, and callers that ask while a
+// One answer per URL, shared by the strip, Summary and the market pages (which pass maxAgeMs 0 for a fresh one): reused for maxAgeMs, and callers that ask while a
 // request is out get the same request. A failure is not kept, so the next call asks again.
 function marketAnswer(url, maxAgeMs = STRIP_RELOAD_MS) {
   const hit = marketCache.get(url);
   if (hit && hit.pending) return hit.pending;
   if (hit && Date.now() - hit.at < maxAgeMs) return Promise.resolve(hit.data);
   const pending = api(url).then(
-    (data) => { marketCache.set(url, { at: Date.now(), data }); return data; },
+    (data) => {
+      marketCache.set(url, { at: Date.now(), data });
+      const key = Object.keys(STRIP_URLS).find((k) => STRIP_URLS[k] === url);
+      if (key) { stripAnswers[key] = data; renderStrip(); }   // a page's fresh figures update the strip too
+      return data;
+    },
     (e) => { marketCache.delete(url); throw e; });
   marketCache.set(url, { at: Date.now(), pending });
   return pending;
@@ -71,8 +76,15 @@ function renderGlanceFlows() {
   $("#glance-flows-note").textContent = `Last ${hist.length} trading days · newest on the right (${fmtDay(hist[hist.length - 1][0])})`;
 }
 
+// Fade the strip's right edge only when some of it is out of view
+function markStripOverflow() {
+  const box = $("#strip-items");
+  box.classList.toggle("more", box.scrollWidth > box.clientWidth + 1 && box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+}
+
 function renderStrip() {
   $("#strip-items").replaceChildren(...stripItems(stripAnswers, bangkokDay()).map(stripNode));
+  markStripOverflow();
   const glance = $("#glance-list");
   if (glance) { renderGlance(glance); renderGlanceFlows(); }
 }
@@ -86,6 +98,8 @@ function loadStrip() {
 }
 
 function mountStrip() {
+  addEventListener("resize", markStripOverflow);
+  $("#strip-items").addEventListener("scroll", markStripOverflow, { passive: true });
   renderStrip();
   loadStrip();
   setInterval(() => { if (!document.hidden) loadStrip(); }, STRIP_RELOAD_MS);

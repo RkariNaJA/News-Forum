@@ -199,3 +199,18 @@
   above GOLD. It comes from Yahoo's chart API (change since the previous close; during Thai daytime that
   is the last US session's), with no fallback: if Yahoo fails, NVDA shows `unavailable` and the rest
   still send. New `STOCKS` list in `news/telegram.py`; gold now uses the same Yahoo fetch.
+- **2026-12-11**: Redesign in a "market terminal" look, at the user's request (they felt the old
+  newspaper-style page looked like a prototype). A sidebar lists every page, replacing the big masthead,
+  the section tabs and the **Markets ▾** drop-down; under 900px it becomes a bottom tab bar (Summary ·
+  Markets · News · Saved) with sideways chip rows. A data strip on every page shows Gold bar TH, USD/THB,
+  Fear & Greed, the BTC ETF flow and the next Fed meeting, with a figure's date whenever it isn't today's
+  (`strip-data.js`, tested with `node --test` through `tests/test_js.py`); Summary, the strip and the
+  market pages share one answer per endpoint. Each page header says how fresh its data is, and the BTC ETF
+  chart says its newest day is on the right, after the user misread its first label as the last update.
+  Dark is now the default and the system setting is no longer followed; the light theme keeps the old
+  cream colours, with the muted grey darkened from `#8a847a` to `#6f695f` to pass WCAG AA
+  (`tests/test_ui_css.py`). `style.css` is split into `web/css/` (base, shell, news, pages); figures use
+  JetBrains Mono, and Newsreader is kept only for the reader's article text. News is one column of rows
+  with a *Markets at a glance* column beside it. The footer and its `feeds.json` note are gone; Source
+  status and Keyboard shortcuts sit at the bottom of the sidebar (on a phone, at the bottom of Summary).
+  Assets moved to `?v=27`.

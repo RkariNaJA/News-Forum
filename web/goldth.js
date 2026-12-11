@@ -24,7 +24,7 @@ async function mountGoldTh(force = false) {
   const status = $("#gold-status");
   if (!goldData) { status.hidden = false; status.textContent = "Loading Thai gold prices…"; }
   try {
-    goldData = await api("/api/goldth");
+    goldData = await marketAnswer("/api/goldth", 0);   // fresh, and shared with the data strip (strip.js)
     goldLoadedAt = goldData.error ? 0 : Date.now();   // try again next time if it didn't work
     renderGoldTh();
   } catch (e) {
