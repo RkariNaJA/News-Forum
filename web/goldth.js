@@ -24,7 +24,7 @@ async function mountGoldTh(force = false) {
   const status = $("#gold-status");
   if (!goldData) { status.hidden = false; status.textContent = "Loading Thai gold prices…"; }
   try {
-    goldData = await api("/api/goldth");
+    goldData = await marketAnswer("/api/goldth", 0);   // fresh, and shared with the data strip (strip.js)
     goldLoadedAt = goldData.error ? 0 : Date.now();   // try again next time if it didn't work
     renderGoldTh();
   } catch (e) {
@@ -43,6 +43,7 @@ function renderGoldTh() {
   $("#gold-body").hidden = !d.latest;
   if (!d.latest) return;
   const g = d.latest;
+  setPageSub("goldth", `Round ${g.round}, ${goldTime(g.time, { hour: "2-digit", minute: "2-digit" })} Bangkok · Gold Traders Association`);
   $("#gold-when").textContent = `Announcement ${g.round} · `
     + `${goldTime(g.time, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })} Bangkok time`;
   $("#gold-totals").replaceChildren(

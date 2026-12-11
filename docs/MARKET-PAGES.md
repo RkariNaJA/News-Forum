@@ -1,6 +1,6 @@
 # News Forum — Market Pages
 
-> The eight pages behind the **Markets ▾** menu at the top right: Summary, BTC ETF, FedWatch, Crypto Prices (with
+> The eight market pages in the sidebar (on a phone, under the **Markets** tab): Summary, BTC ETF, FedWatch, Crypto Prices (with
 > the Fear & Greed panel), Stock Prices, Gold TH Price, Currency to THB and Economic Calendar. Everything else (setup, the news side, settings, the API,
 > tests) is in the [developer guide](DEVELOPER-GUIDE.md); past changes are in the
 > [changelog](CHANGELOG.md).
@@ -11,26 +11,34 @@ itself; the others embed TradingView's widget in `#prices`.
 
 ---
 
-## 1. The Markets menu
+## 1. Where the pages are listed
 
-- **Markets** (`#markets-toggle`, top right, left of Refresh) opens a drop-down (`#market-tabs`,
-  `.market-pop`, absolutely placed under the button, right-aligned) with the eight market pages: Summary, BTC ETF,
-  FedWatch, Crypto Prices, Stock Prices, Gold TH Price, Currency to THB, Economic Calendar. `setMarketsOpen` in `app.js` shows or hides it and sets
-  `aria-expanded`; picking an item calls `selectTab` and closes it, as do Esc (focus goes back to the
-  button) and any click outside `.markets-menu`. `selectTab` sets `aria-pressed` on the item of the open
-  page and the class `on` on the button, which turns it dark like a pressed `.btn`. The items carry
-  `data-view` but sit outside `.tabs`, so `←`/`→` and the number keys still cycle the news tabs only.
+- **Sidebar** (`#side-nav` in `index.html`, 900px wide and up). The eight pages are grouped: Overview
+  (Summary), Crypto (Crypto Prices, BTC ETF), Markets (Stock Prices, Gold TH Price, Currency to THB) and
+  Macro (FedWatch, Economic Calendar), above the seven news sections. Each is a `<button data-view title>`
+  whose `.nav-label` is the page's name; `selectTab` sets `aria-current="page"` on the open one and copies
+  its name into the page header (`#page-title`). Each page's loader writes a freshness line into
+  `#page-sub` with `setPageSub(view, text)`, which ignores an answer for a page that is no longer open.
+- **Phone** (under 900px). The sidebar is hidden; the tab bar (`#tabbar`) has Summary · Markets · News ·
+  Saved. **Markets** reopens the last market page used (`localStorage` `lastMarket`, BTC ETF the first
+  time), and a sideways chip row (`#market-chips`) lists all eight.
+- **Data strip** (`#strip`, every page). `strip.js` fetches `/api/goldth`, `/api/feargreed`, `/api/etf` and
+  `/api/fedwatch` every 5 minutes while the app is visible and shows Gold bar TH, USD/THB, Fear & Greed,
+  BTC ETF flow and Next Fed; the text and the date rules (a figure that isn't today's shows its date) are in
+  `strip-data.js`, tested by `tests/js/strip-data.test.js`. `marketAnswer(url)` keeps one answer per URL
+  for 5 minutes, and Summary reads through it, so the two never fetch the same thing twice.
+- `←`/`→` and the number keys cycle the seven news sections only (`NEWS_VIEWS` in `app.js`).
 
 ## 2. Crypto Prices, Stock Prices and Currency to THB
 
 - **Crypto Prices** and **Stock Prices** (`view = "prices"` / `"stocks"`, page-only; the API has no such
-  views). Each is an item (`#prices-btn`, `#stocks-btn`) in the **Markets** drop-down (§1). Both hide the list and toolbar and embed TradingView's free
+  views). Each is an item in the sidebar and the phone's market chips (§1). Both hide the list and toolbar and embed TradingView's free
   *Market Quotes* widget (`s3.tradingview.com/external-embedding/embed-widget-market-quotes.js`), which
   renders an iframe that updates itself. TradingView has no public price API, so the widget is the
   supported way. Each page is an entry in `PRICE_PAGES` in `prices.js`: its group name, note text
   and `symbols` as `EXCHANGE:TICKER` names (crypto: Binance USDT pairs; stocks: `NASDAQ:`/`NYSE:`, with spot
   gold `OANDA:XAUUSD` first, then Anthropic `NASDAQ:ANT`, listed 2026-11-19).
-- **Currency to THB** (`view = "currency"`, `#currency-btn`) is the same kind of
+- **Currency to THB** (`view = "currency"`) is the same kind of
   page with four rows: `FX_IDC:USDTHB`, `JPYTHB`, `EURTHB` and `GBPTHB` (TradingView's default feed for
   these pairs, the interbank rate; `OANDA:USDTHB` also exists). The yen is per 1 yen (about 0.2 baht);
   Thai banks quote per 100, which the page's note says. The entry also has `chart: "FX_IDC:USDTHB"`, so
@@ -66,7 +74,7 @@ itself; the others embed TradingView's widget in `#prices`.
 
 ## 4. FedWatch
 
-- **FedWatch** (`#fedwatch-btn`, in the Markets menu) is also a `PRICE_PAGES` entry, but with its own
+- **FedWatch** (`data-view="fedwatch"` in the sidebar) is also a `PRICE_PAGES` entry, but with its own
   `section` (`#fedwatch`) and a `mount` function (`mountFedWatch` in `fedwatch.js`) instead of a
   TradingView table. It reads `GET /api/fedwatch` (reused for 5 minutes in the page), shows the next
   decision in ET and in the PC's time, a days/hours/min/sec countdown that ticks only while the page is
@@ -102,7 +110,7 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 
 ## 5. BTC ETF
 
-- **BTC ETF** (`#etf-btn`, first in the Markets menu) is a `PRICE_PAGES` entry with its own `section` (`#etf`) and
+- **BTC ETF** (`data-view="etf"`, under Crypto in the sidebar) is a `PRICE_PAGES` entry with its own `section` (`#etf`) and
   `mount` (`mountEtf` in `etf.js`), like FedWatch; `selectTab` shows the section of whichever such page is
   open and hides the rest. It reads `GET /api/etf` (reused for 10 minutes in the page; at once again if
   the last try had no key or failed): four cards with the day's totals and a table of the funds, largest
@@ -125,7 +133,7 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 
 ## 6. Gold TH Price
 
-- **Gold TH Price** (`#goldth-btn`, last in the Markets menu) is a `PRICE_PAGES` entry with its own
+- **Gold TH Price** (`data-view="goldth"`, under Markets in the sidebar) is a `PRICE_PAGES` entry with its own
   `section` (`#goldth`) and `mount` (`mountGoldTh` in `goldth.js`), like BTC ETF, whose cards
   (`.etf-stat`) and table (`.etf-table`) it reuses. It reads `GET /api/goldth` (reused for 5 minutes in
   the page, and re-checked every minute while the page is open, so a new announcement shows within about
@@ -144,7 +152,7 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 
 ## 7. Economic Calendar
 
-- **Economic Calendar** (`view = "calendar"`, `#calendar-btn`, last in the Markets menu) is a `PRICE_PAGES`
+- **Economic Calendar** (`view = "calendar"`, last in the sidebar's Macro group) is a `PRICE_PAGES`
   entry with its own `section` (`#calendar`) and `mount` (`mountCalendar` in `prices.js`). It embeds
   TradingView's free *Economic Calendar* widget
   (`s3.tradingview.com/external-embedding/embed-widget-events.js`), the same data as
@@ -157,14 +165,14 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   under the last event out), shows times in the PC's time zone, and counts down to the next release. Its three number columns
   (actual, forecast, previous) have no headings, and the widget is a cross-origin frame, so `calendarHeads()`
   lays "Actual / Forecast / Previous" labels (`.calendar-heads`) over the empty right side of its 38px top bar.
-  style.css lines them up with the columns as measured from the widget (they end 1/3 + 4px, 1/6 + 4px and 8px
+  `css/pages.css` lines them up with the columns as measured from the widget (they end 1/3 + 4px, 1/6 + 4px and 8px
   from its right edge at every width) and hides them when the box is narrower than 700px, where the widget
   switches to a stacked layout that labels each value itself ("Actual", "Forecast", "Prior").
 - Like the price widgets it is rebuilt only when the theme changes (`calendarShown`).
 
 ## 8. Summary
 
-- **Summary** (`view = "summary"`, `#summary-btn`, first in the Markets menu) is a `PRICE_PAGES` entry with
+- **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from four pages on one screen, one card each, and reads the same endpoints they do, so it
   needs no server code: **Thai gold** (`/api/goldth`: bar sell price, today's change, buy back, ornament sell

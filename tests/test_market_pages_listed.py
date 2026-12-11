@@ -1,7 +1,7 @@
-"""Every market page in PRICE_PAGES (web/prices.js) must be on the Markets menu and in the docs.
+"""Every market page in PRICE_PAGES (web/prices.js) must be in the sidebar (#side-nav) and in the docs.
 
 A new page is named in several places, and the docs were missed more than once. These tests read the
-files as text, so they need no browser and no network. The page's name is its Markets menu label.
+files as text, so they need no browser and no network. The page's name is its sidebar label.
 """
 import re
 from pathlib import Path
@@ -28,10 +28,18 @@ def price_pages() -> list[str]:
 
 def menu_labels() -> dict[str, str]:
     html = read("web/index.html")
-    menu = html[html.index('id="market-tabs"'):]
-    menu = menu[:menu.index("</div>")]
+    menu = html[html.index('id="side-nav"'):]
+    menu = menu[:menu.index("</nav>")]
     return {view: label.strip() for view, label in
-            re.findall(r'<button [^>]*data-view="(\w+)"[^>]*>([^<]+)</button>', menu)}
+            re.findall(r'<button [^>]*data-view="(\w+)"[^>]*><span class="nav-label">([^<]+)</span>', menu)
+            if view in price_pages()}
+
+
+def menu_titles() -> dict[str, str]:
+    html = read("web/index.html")
+    menu = html[html.index('id="side-nav"'):]
+    menu = menu[:menu.index("</nav>")]
+    return dict(re.findall(r'<button [^>]*data-view="(\w+)"[^>]*title="([^"]*)"', menu))
 
 
 def blockquote_intro(text: str) -> str:
@@ -58,19 +66,21 @@ def test_price_pages_are_found():
 
 
 def test_every_page_has_a_markets_menu_button_and_no_extra_buttons():
-    assert sorted(LABELS) == sorted(PAGES), "index.html #market-tabs buttons must match PRICE_PAGES"
+    assert sorted(LABELS) == sorted(PAGES), "index.html #side-nav market buttons must match PRICE_PAGES"
+
+
+@pytest.mark.parametrize("view", PAGES)
+def test_every_sidebar_market_button_has_a_title(view):
+    assert menu_titles().get(view, "").strip(), f"the sidebar button for {view} needs a title (its tooltip)"
 
 
 @pytest.mark.parametrize("view", PAGES)
 def test_page_is_named_everywhere(view):
     label = LABELS.get(view)
-    assert label, f"no Markets menu button with data-view=\"{view}\" in index.html"
-    html = read("web/index.html")
-    tooltip = re.search(r'id="markets-toggle"[^>]*title="([^"]+)"', html).group(1)
+    assert label, f"no sidebar button with data-view=\"{view}\" in index.html"
     readme = read("README.md")
     market = read("docs/MARKET-PAGES.md")
     found = {
-        "index.html: the Markets button's title": named(label, tooltip),
         "README.md: a row of the market pages table (| **Name** |)": f"| **{label}** |" in readme,
         "README.md: a screenshot captioned <b>Name</b>": f"<b>{label}</b>" in readme,
         "docs/MARKET-PAGES.md: the note at the top": named(label, blockquote_intro(market)),

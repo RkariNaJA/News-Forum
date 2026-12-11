@@ -1,0 +1,76 @@
+"""The app shell in web/index.html: sidebar, data strip, page header, phone tab bar and chips.
+
+Read as text (no browser), like test_market_pages_listed.py.
+"""
+import re
+from pathlib import Path
+
+from test_market_pages_listed import price_pages
+
+ROOT = Path(__file__).resolve().parent.parent
+NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"]
+
+
+def html() -> str:
+    return (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+
+
+def inside(text: str, marker: str, end: str) -> str:
+    start = text.index(marker)
+    return text[start:text.index(end, start)]
+
+
+def side_nav() -> str:
+    return inside(html(), 'id="side-nav"', "</nav>")
+
+
+def test_sidebar_lists_every_page_once():
+    views = re.findall(r'data-view="(\w+)"', side_nav())
+    assert sorted(views) == sorted(price_pages() + NEWS_VIEWS), views
+
+
+def test_news_items_in_shortcut_order():
+    views = [v for v in re.findall(r'data-view="(\w+)"', side_nav()) if v in NEWS_VIEWS]
+    assert views == NEWS_VIEWS
+
+
+def test_tabbar_has_four_tabs():
+    assert re.findall(r'data-tab="(\w+)"', inside(html(), 'id="tabbar"', "</nav>")) == \
+        ["summary", "markets", "news", "saved"]
+
+
+def test_shell_ids_present():
+    for id_ in ("strip", "page-title", "page-sub", "market-chips", "news-chips"):
+        assert html().count(f'id="{id_}"') == 1, id_
+
+
+def test_old_header_and_developer_text_gone():
+    for gone in ('class="masthead"', 'id="market-tabs"', "feeds.json", "◐"):
+        assert gone not in html(), gone
+
+
+def test_strip_script_loaded_in_order():
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    want = ["strip-data", "strip", "summary", "app"]
+    assert all(w in order for w in want), order
+    assert [order.index(w) for w in want] == sorted(order.index(w) for w in want), order
+
+
+def test_news_glance_column():
+    for id_ in ("glance", "glance-list", "search", "source", "hide-read", "read-all"):
+        assert html().count(f'id="{id_}"') == 1, id_
+
+
+def test_etf_chart_marks_newest_day():
+    assert "newest on the right" in (ROOT / "web" / "etf.js").read_text(encoding="utf-8")
+
+
+def test_summary_links_status_and_shortcuts_on_the_phone():
+    assert 'id="sum-links"' in html()
+
+
+def test_iphone_safe_areas_take_effect():
+    # env(safe-area-inset-*) is 0 on iOS unless the viewport covers the whole screen
+    assert re.search(r'<meta name="viewport" content="[^"]*viewport-fit=cover', html())
+    shell = (ROOT / "web" / "css" / "shell.css").read_text(encoding="utf-8")
+    assert "safe-area-inset-top" in shell and "safe-area-inset-bottom" in shell

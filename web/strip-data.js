@@ -1,0 +1,78 @@
+// News Forum: number and date formatting shared by the pages, and the data strip's items (pure logic, no DOM).
+// Loaded first; also a Node module so tests/js/strip-data.test.js can check it (tests/test_js.py runs it).
+
+// $177.1M / −$41.2M; a word joiner keeps the sign on the number's line
+function fmtUsd(v, sign = false) {
+  if (v === null || v === undefined) return "–";
+  const a = Math.abs(v);
+  const [d, unit] = a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
+  const s = `$${(a / d).toFixed(unit === "B" || unit === "" ? 2 : 1)}${unit}`;
+  return v < 0 ? `−⁠${s}` : sign && v > 0 ? `+⁠${s}` : s;
+}
+
+// "2026-12-09" -> "9 Dec"
+function fmtDay(iso) {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+// The Bangkok date of a moment, as YYYY-MM-DD
+function bangkokDay(d = new Date()) {
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+}
+
+const STRIP_DEFS = [
+  { id: "gold", label: "Gold bar TH", short: "Gold", view: "goldth", key: "gold" },
+  { id: "thb", label: "USD/THB", short: "THB", view: "goldth", key: "gold" },
+  { id: "fng", label: "Fear & Greed", short: "F&G", view: "prices", key: "fng" },
+  { id: "etf", label: "BTC ETF flow", short: "ETF", view: "etf", key: "etf" },
+  { id: "fed", label: "Next Fed", short: "Fed", view: "fedwatch", key: "fed" },
+];
+
+const signCls = (v) => (v > 0 ? "up" : v < 0 ? "dn" : "");
+const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "");
+
+// One item's figures from its endpoint's answer: {value, delta, cls, date, tip}
+function stripFigures(id, a, today) {
+  if (id === "gold" || id === "thb") {
+    const g = a.latest, day = bangkokDay(new Date(g.time));
+    const date = day === today ? "" : fmtDay(day);
+    if (id === "thb") {
+      const thb = a.rounds && a.rounds[0] && a.rounds[0].thb;
+      return { value: typeof thb === "number" ? thb.toFixed(2) : "–", date,
+        tip: "Baht per dollar used in the Gold Traders Association's latest price" };
+    }
+    const ch = g.change_today || 0;
+    return { value: g.bar_sell.toLocaleString("en-US"), delta: ch ? `${ch > 0 ? "▲" : "▼"}${Math.abs(ch).toLocaleString("en-US")}` : "",
+      cls: signCls(ch), date, tip: "Gold bar, shop selling price (baht per baht-weight)" };
+  }
+  if (id === "fng") {
+    const c = a.current;
+    return { value: String(c.value), delta: sentence(c.label), cls: c.value <= 46 ? "dn" : c.value >= 55 ? "up" : "",
+      date: c.date === today ? "" : fmtDay(c.date), tip: "Crypto Fear & Greed Index, 0–100" };
+  }
+  if (id === "etf") {
+    if (a.needs_key) return { value: "Set up", tip: "BTC ETF needs a free SoSoValue API key" };
+    const t = a.totals;
+    return { value: fmtUsd(t.net_inflow, true), cls: signCls(t.net_inflow), date: fmtDay(t.date),
+      tip: `All US spot Bitcoin ETFs, net inflow on ${fmtDay(t.date)}` };
+  }
+  return { value: fmtDay(a.next.date), tip: "Next FOMC rate decision" };   // fed
+}
+
+// The five strip items. answers: {gold, fng, etf, fed}, each an endpoint's JSON, {error} or undefined (loading).
+function stripItems(answers, today) {
+  return STRIP_DEFS.map(({ id, label, short, view, key }) => {
+    const base = { id, label, short, view, value: "…", delta: "", cls: "", date: "", tip: "Loading…" };
+    const a = answers[key];
+    if (a === undefined) return base;
+    const failed = a.error && !(id === "etf" && a.needs_key);
+    if (failed) return { ...base, value: "–", tip: a.error };
+    try {
+      return { ...base, ...stripFigures(id, a, today) };
+    } catch {
+      return { ...base, value: "–", tip: "No figure in the answer" };   // an answer without the expected fields
+    }
+  });
+}
+
+if (typeof module === "object") module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems };

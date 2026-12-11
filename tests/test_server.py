@@ -152,7 +152,7 @@ def test_stories_older_than_the_window_are_skipped(tmp_path):
 
 def test_page_files_are_revalidated_so_edits_show_on_refresh(setup):
     client, _ = setup
-    for path in ("/", "/static/style.css", "/static/app.js"):
+    for path in ("/", "/static/css/base.css", "/static/app.js"):
         assert client.get(path).headers["cache-control"] == "no-cache"
     assert "cache-control" not in client.get("/api/status").headers
 

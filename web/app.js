@@ -1,6 +1,8 @@
 // News Forum front end. All article text is inserted with textContent (never innerHTML).
 const $ = (s) => document.querySelector(s);
 const state = { view: "today", articles: [], source: "", hideRead: false, q: "" };
+const NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"];   // sidebar order = shortcuts 1-7
+const PHONE = matchMedia("(max-width: 899px)");
 const CATEGORY_LABEL = {
   world: "World", business: "Business", markets: "Crypto & Investing", asia: "Asia", tech: "AI",
 };
@@ -51,6 +53,25 @@ function safeUrl(u) {
   catch { return null; }
 }
 
+// Small line icons for the story buttons (SVG path data; drawn with feargreed.js's svg())
+const ICONS = {
+  star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z",
+  read: "M4 12.5l5 5L20 6.5",
+  unread: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
+};
+
+function iconButton(cls, path, label, title) {
+  const b = el("button", `icon-act ${cls}`);
+  b.type = "button";
+  b.title = title;
+  b.setAttribute("aria-label", title.replace(/ \(\w\)$/, ""));
+  const icon = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2,
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(svg("path", { d: path }));
+  b.append(icon, el("span", null, label));
+  return b;
+}
+
 function card(a) {
   const c = el("article", "card" + (a.is_read ? " read" : ""));
   c.dataset.id = a.id;   // lets the keyboard shortcuts find a story's card again after a re-render
@@ -72,14 +93,14 @@ function card(a) {
   if (a.summary) body.append(el("p", "summary", a.summary));
 
   const actions = el("div", "actions");
-  const star = el("button", "star" + (a.saved ? " on" : ""), a.saved ? "★ Saved" : "☆ Save");
-  star.type = "button";
+  const star = iconButton("star" + (a.saved ? " on" : ""), ICONS.star, a.saved ? "Saved" : "Save",
+    a.saved ? "Remove from Saved (s)" : "Save this story (s)");
   star.addEventListener("click", () => setFlag(a, "saved", !a.saved));
-  const read = el("button", null, a.is_read ? "Mark unread" : "Mark read");
-  read.type = "button";
+  const read = iconButton("readmark", a.is_read ? ICONS.unread : ICONS.read, a.is_read ? "Unread" : "Read",
+    a.is_read ? "Mark as unread (m)" : "Mark as read (m)");
   read.addEventListener("click", () => setFlag(a, "read", !a.is_read));
   actions.append(star, read);
-  body.append(actions);
+  meta.append(actions);   // at the right end of the source / time line
   c.append(body);
 
   const img = safeUrl(a.image);
@@ -113,6 +134,8 @@ function render() {
     if (state.view !== "today" && day !== lastDay) { list.append(el("div", "day-label", day)); lastDay = day; }
     list.append(card(a));
   }
+  state.shown = { count: items.length, sources: new Set(items.map((x) => x.source)).size };
+  renderNewsSub();
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   if (!items.length) {
@@ -120,6 +143,17 @@ function render() {
       : state.q ? "No headlines match your search."
       : state.hideRead && state.articles.length ? "You're all caught up." : "No news here yet. Try Refresh.";
   }
+}
+
+// A news page's header line: what's listed, and how fresh the news is (also the phone's only freshness sign)
+function renderNewsSub() {
+  if (state.view in PRICE_PAGES || !state.shown) return;   // a market page writes its own line
+  const { count: n, sources: m } = state.shown;
+  const what = state.view === "saved" ? `${n} saved ${n === 1 ? "story" : "stories"}`
+    : state.q ? `${n} ${n === 1 ? "match" : "matches"} for “${state.q}”`
+    : `${n} ${n === 1 ? "story" : "stories"} from ${m} source${m === 1 ? "" : "s"}`;
+  const t = store("lastRefresh");
+  setPageSub(state.view, t ? `${what} · updated ${timeAgo(t)}` : what);
 }
 
 function renderSources() {
@@ -133,8 +167,8 @@ function renderSources() {
 }
 
 function renderCounts(counts) {
-  document.querySelectorAll(".tabs [data-view]").forEach((b) => {
-    const badge = b.querySelector(".count");     // every news tab has one; market tabs don't
+  document.querySelectorAll("#side-nav [data-view], #news-chips [data-view]").forEach((b) => {
+    const badge = b.querySelector(".count");     // every news item has one; market items don't
     const n = counts[b.dataset.view] || 0;
     if (badge) badge.textContent = n ? String(n) : "";
   });
@@ -148,9 +182,11 @@ async function load() {
   $("#new-bar").hidden = true;                  // the list is about to show everything there is
   newSinceShown = 0;
   if (state.view in PRICE_PAGES) { await loadCounts(); return; }   // no stories on a price page
-  const params = new URLSearchParams({ view: state.view });
-  if (state.q) params.set("q", state.q);
+  const view = state.view, q = state.q;
+  const params = new URLSearchParams({ view });
+  if (q) params.set("q", q);
   const data = await api(`/api/articles?${params}`);
+  if (state.view !== view || state.q !== q) return;   // another page or search was opened meanwhile
   state.articles = data.articles;
   renderCounts(data.counts);
   renderSources();
@@ -179,7 +215,7 @@ async function refresh(force, auto = false) {
   refreshing = true;
   lastRefreshAt = Date.now();
   const btn = $("#refresh");
-  btn.disabled = true; btn.textContent = "Fetching…";
+  btn.disabled = true; btn.classList.add("spinning"); btn.setAttribute("aria-busy", "true");
   try {
     const r = await api(`/api/refresh?force=${force}`, { method: "POST" });
     const alert = $("#feed-alert");
@@ -191,7 +227,7 @@ async function refresh(force, auto = false) {
     $("#feed-alert").hidden = false;
     $("#feed-alert").textContent = "Refresh failed: " + e.message;
   } finally {
-    btn.disabled = false; btn.textContent = "Refresh";
+    btn.disabled = false; btn.classList.remove("spinning"); btn.removeAttribute("aria-busy");
     refreshing = false;
     showUpdated();
     checkHealth();
@@ -224,6 +260,7 @@ function autoRefreshIfDue() {
 function showUpdated() {
   const t = store("lastRefresh");
   $("#updated").textContent = t ? `Updated ${timeAgo(t)}` : "";
+  renderNewsSub();
 }
 
 // ---- feed health: a feed is a problem when its last fetch failed or brought back no stories ----
@@ -237,7 +274,6 @@ let feedList = [];
 
 async function checkHealth() {
   try { feedList = (await api("/api/status")).feeds; } catch (e) { console.error(e); return; }
-  $("#tagline").textContent = `International news from ${feedList.length} sources, gathered for you each day.`;
   const bad = feedList.filter(feedProblem).length;
   const h = $("#health");
   h.hidden = false;
@@ -263,16 +299,35 @@ async function showStatus() {
   if (!$("#status-dialog").open) $("#status-dialog").showModal();
 }
 
+// The page header's second line (freshness and source). Ignored if another page was opened meanwhile.
+function setPageSub(view, text) {
+  if (state.view === view) $("#page-sub").textContent = text;
+}
+
+function tabFor(view) {
+  return view === "summary" || view === "saved" ? view : view in PRICE_PAGES ? "markets" : "news";
+}
+
+function markCurrent(nodes, isCurrent) {
+  nodes.forEach((n) => (isCurrent(n) ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current")));
+}
+
 function selectTab(view) {
   state.view = view;
   store("view", view);
-  document.querySelectorAll(".tabs [data-view]").forEach((b) =>
-    b.setAttribute("aria-selected", String(b.dataset.view === view)));
   const prices = view in PRICE_PAGES;
-  document.querySelectorAll("#market-tabs [data-view]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-  $("#markets-toggle").classList.toggle("on", prices);   // dark while a market page is open
-  for (const id of ["#list", ".toolbar"]) $(id).hidden = prices;
+  if (view !== "summary" && view !== "saved") store(prices ? "lastMarket" : "lastNews", view);
+  markCurrent(document.querySelectorAll("#side-nav [data-view], .chips [data-view]"), (b) => b.dataset.view === view);
+  markCurrent(document.querySelectorAll("#tabbar [data-tab]"), (b) => b.dataset.tab === tabFor(view));
+  const label = $(`#side-nav [data-view="${view}"] .nav-label`)?.textContent || "";
+  $("#page-title").textContent = label;
+  $("#page-sub").textContent = "";
+  state.shown = null;   // the last page's story count; the new page's load() fills it in
+  document.title = label ? `${label} · News Forum` : "News Forum";
+  $("#market-chips").hidden = !prices;
+  $("#news-chips").hidden = prices || view === "saved";
+  $(".chips:not([hidden]) [aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" });
+  for (const id of [".news-layout", ".toolbar"]) $(id).hidden = prices;
   if (prices) $("#empty").hidden = true;
   $("#prices").hidden = !prices || Boolean(PRICE_PAGES[view].section);
   for (const [v, page] of Object.entries(PRICE_PAGES)) if (page.section) $(page.section).hidden = v !== view;
@@ -280,18 +335,21 @@ function selectTab(view) {
   load();
 }
 
-// The market pages (PRICE_PAGES in prices.js) are in a drop-down under "Markets" at
-// the top right. It closes when a page is picked, on a click elsewhere, and on Esc.
-function setMarketsOpen(open) {
-  const menu = $("#market-tabs");
-  if (menu.hidden === !open) return;
-  menu.hidden = !open;
-  $("#markets-toggle").setAttribute("aria-expanded", String(open));
-  if (open) (menu.querySelector('[aria-pressed="true"]') || menu.firstElementChild).focus();
+// Phone tab bar: Markets and News reopen the last page used in that group.
+const TAB_TARGET = {
+  summary: () => "summary",
+  markets: () => (store("lastMarket") in PRICE_PAGES ? store("lastMarket") : "etf"),
+  news: () => (NEWS_VIEWS.includes(store("lastNews")) ? store("lastNews") : "today"),
+  saved: () => "saved",
+};
+
+// Updated / health / Refresh / theme sit at the end of the strip, or in the page header on a phone.
+function placeTools() {
+  (PHONE.matches ? $(".page-head") : $("#strip")).append($(".strip-tools"));
 }
 
 function applyTheme(t) {
-  if (t) document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.theme = t === "light" ? "light" : "dark";   // dark unless light was chosen
   if (state.view in PRICE_PAGES) mountPrices(state.view);  // the widget has its own light/dark colours
 }
 
@@ -309,29 +367,22 @@ async function checkVersion() {
 }
 
 function init() {
-  $("#today-date").textContent = new Date().toLocaleDateString(undefined,
-    { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   applyTheme(store("theme"));
   state.hideRead = store("hideRead") === "1";
   $("#hide-read").checked = state.hideRead;
 
-  document.querySelectorAll(".tabs [data-view]").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.view)));
-  $("#markets-toggle").addEventListener("click", () => setMarketsOpen($("#market-tabs").hidden));
-  document.querySelectorAll("#market-tabs [data-view]").forEach((b) => b.addEventListener("click", () => {
-    setMarketsOpen(false);
-    selectTab(b.dataset.view);
+  document.querySelectorAll("#side-nav [data-view], .chips [data-view]").forEach((b) =>
+    b.addEventListener("click", () => selectTab(b.dataset.view)));
+  document.querySelectorAll("#tabbar [data-tab]").forEach((b) => b.addEventListener("click", () => {
+    selectTab(TAB_TARGET[b.dataset.tab]());
+    scrollTo(0, 0);
   }));
-  document.addEventListener("click", (e) => { if (!e.target.closest(".markets-menu")) setMarketsOpen(false); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || $("#market-tabs").hidden) return;
-    setMarketsOpen(false);
-    $("#markets-toggle").focus();
-  });
+  placeTools();
+  PHONE.addEventListener("change", placeTools);
+  mountStrip();
   $("#refresh").addEventListener("click", () => refresh(true));
   $("#theme").addEventListener("click", () => {
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-    const next = cur === "dark" ? "light" : "dark";
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     applyTheme(next); store("theme", next);
   });
   $("#hide-read").addEventListener("change", (e) => { state.hideRead = e.target.checked; store("hideRead", state.hideRead ? "1" : "0"); render(); });
@@ -348,13 +399,15 @@ function init() {
     await load();
   });
   $("#show-status").addEventListener("click", showStatus);
+  $('#sum-links [data-open="status"]').addEventListener("click", showStatus);   // the phone's way to them
+  $('#sum-links [data-open="keys"]').addEventListener("click", () => $("#keys-dialog").showModal());
   $("#health").addEventListener("click", showStatus);
   initReader();
   setInterval(() => { showUpdated(); autoRefreshIfDue(); checkVersion(); }, 60000);   // checked each minute, so it catches up after sleep
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRefreshIfDue(); checkVersion(); } });
   $("#new-bar-show").addEventListener("click", async () => {
     await load();
-    $(".tabs").scrollIntoView({ behavior: "smooth" });
+    scrollTo({ top: 0, behavior: "smooth" });
   });
 
   const saved = store("view");

@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-216%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 216 passing">
+  <img src="https://img.shields.io/badge/tests-282%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 282 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -17,20 +17,24 @@ on top. It runs only on `127.0.0.1`, keeps what you have read and saved in a loc
 needs no account or paid service.
 
 <p align="center">
-  <img src="Pic/today.png" alt="The Today tab: story cards from every section, newest first, with unread counts on each tab" width="900">
+  <img src="Pic/today.png" alt="The Today page in the dark theme: sidebar of pages, the data strip along the top, stories with a Markets at a glance column" width="900">
 </p>
 
 ## What it does
 
-- **One list, no duplicates.** Every source in one page with tabs; a story carried by two feeds shows once.
-- **Remembers you.** Read stories fade, each tab shows its unread count, and starred stories stay in **Saved**.
+- **One list, no duplicates.** Every source in one list, one sidebar item per section; a story carried by two feeds shows once.
+- **Market figures on every page.** A strip along the top shows Thai gold, USD/THB, Fear & Greed, the BTC ETF flow and the
+  next Fed meeting, each with its date when it isn't today's. Click one to open its page.
+- **Dark or light.** Dark by default; the sun / moon button switches to the light (cream paper) theme and remembers it.
+- **Made for the phone too.** Under 900px wide the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
+- **Remembers you.** Read stories fade, each section shows its unread count, and starred stories stay in **Saved**.
 - **Stays short.** Only today's and yesterday's stories are kept; it fetches again every 2 hours while open.
 - **Reader pop-up.** Click a card for the whole story without ads or banners, with its 1–3 key sentences
   highlighted (picked on your PC, no AI).
-- **A broken feed doesn't break the page.** "25 sources OK" at the top, or which ones are down and why.
+- **A broken feed doesn't break the page.** "25 sources OK" at the top right, or which ones are down and why.
 - **Keyboard-friendly.** `←` `→` sections, `j` `k` stories, `Enter` open, `s` save, `/` search, `?` for all.
 
-| Tab | Sources |
+| Section | Sources |
 |---|---|
 | **Today** | Everything from the last 24 hours, newest first |
 | **World** | BBC World · Al Jazeera · DW · The Guardian · NPR · France 24 |
@@ -40,7 +44,7 @@ needs no account or paid service.
 | **AI** | The Verge AI · The Decoder · MIT Tech Review AI · Guardian AI · Wired AI |
 | **Saved** | Stories you starred |
 
-## Market pages (Markets ▾, top right)
+## Market pages (sidebar on a computer, Markets tab on a phone)
 
 | Page | What it shows | Data from |
 |---|---|---|

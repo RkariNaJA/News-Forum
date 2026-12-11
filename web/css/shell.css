@@ -1,0 +1,117 @@
+/* News Forum: the page frame. Sidebar (desktop), data strip, page header, phone tab bar and chip rows. */
+.app { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 100vh; }
+.main { min-width: 0; padding: 0 20px 40px; }
+.main > :not(.strip):not(.page-head) { max-width: 1240px; }
+
+/* ---- sidebar ---- */
+.side {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column;
+  background: var(--side); border-right: 1px solid var(--rule); padding: 14px 10px; scrollbar-width: thin;
+}
+.side-logo { font-weight: 700; font-size: 16px; letter-spacing: -.01em; padding: 2px 10px 12px; }
+.side-logo em { font-style: normal; color: var(--accent); }
+.side-group { margin: 12px 10px 4px; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#side-nav button, .side-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  border: 0; background: none; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  font-size: 13px; color: var(--ink-soft); text-align: left;
+}
+#side-nav button:hover, .side-link:hover { background: var(--accent-soft); color: var(--ink); }
+#side-nav button[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 var(--accent); }
+#side-nav button:focus-visible, .side-link:focus-visible, .tabbar button:focus-visible, .chips button:focus-visible,
+.strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.count { font-size: 11px; font-weight: 500; color: var(--muted); font-family: var(--mono); }
+.count:empty { display: none; }
+.side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); }
+.side-link { font-size: 12px; color: var(--muted); }
+
+/* ---- data strip ---- */
+.strip {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+  margin: 0 -20px; padding: 7px 20px; min-height: 44px;
+  background: var(--side); border-bottom: 1px solid var(--rule);
+}
+.strip-items {
+  flex: 1; min-width: 0; display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+}
+.strip-items.more { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }   /* more to scroll to */
+.strip-items::-webkit-scrollbar { display: none; }
+.strip-item { display: inline-flex; align-items: baseline; gap: 6px; color: var(--ink-soft); text-decoration: none; font-size: 12px; border-radius: 4px; }
+.strip-item:hover .lbl { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.strip-item .short { display: none; }
+.strip-item .val, .glance-fig .val { color: var(--ink); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+.strip-item .delta, .glance-fig .delta { font-size: 12px; }
+.strip-item .date, .glance-fig .date { color: var(--muted); font-size: 11px; }
+.strip .up, .glance .up { color: var(--up); } .strip .dn, .glance .dn { color: var(--down); }
+.strip-tools { display: flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+@media (max-width: 1365px) { .strip .strip-tools #updated { display: none; } }   /* room for all five figures */
+.strip-tools .muted { font-size: 12px; }
+
+/* ---- feed health ---- */
+.health { background: none; border: 0; padding: 0; cursor: pointer; font-size: 12px; color: var(--up); }
+.health.bad { color: var(--down); font-weight: 600; }
+.health:hover { text-decoration: underline; }
+
+/* theme button: the sun shows in dark (click for light), the moon in light */
+#theme span { display: inline-grid; place-items: center; }
+#theme .i-moon, :root[data-theme="light"] #theme .i-sun { display: none; }
+:root[data-theme="light"] #theme .i-moon { display: inline-grid; }
+#refresh.spinning svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #refresh.spinning svg { animation: none; } #refresh.spinning { opacity: .6; } }
+
+/* ---- page header ---- */
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0 6px; }
+.page-head h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.page-head-text { min-width: 0; }
+.page-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.page-head p:empty { display: none; }
+
+/* ---- chip rows (phone only) ---- */
+.chips { display: none; }
+
+/* ---- phone tab bar ---- */
+.tabbar { display: none; }
+
+@media (max-width: 899px) {
+  .app { display: block; }
+  .side { display: none; }
+  /* viewport-fit=cover: keep clear of the iPhone's status bar, notch (landscape) and home indicator */
+  .main {
+    padding: 0 max(14px, env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .strip {
+    margin: 0 calc(-1 * max(14px, env(safe-area-inset-right))) 0 calc(-1 * max(14px, env(safe-area-inset-left)));
+    padding: calc(6px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+    min-height: 36px; font-size: 11px;
+  }
+  .strip-items { gap: 16px; }
+  .strip-item .full { display: none; }
+  .strip-item .short { display: inline; }
+  .strip-item, .strip-item .val, .strip-item .delta { font-size: 11px; }
+  .page-head { padding: 12px 0 4px; }
+  .page-head h1 { font-size: 18px; }
+  .page-head .strip-tools { gap: 6px; padding-top: 2px; }
+  .page-head .strip-tools .muted { display: none; }   /* "Updated …" is long; the health dot says enough */
+  .chips:not([hidden]) {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 0 10px; margin: 0 -14px; padding-left: 14px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button {
+    flex: none; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft);
+    border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .chips button[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .chips button[aria-current="page"] .count { color: inherit; }
+  .tabbar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--side); border-top: 1px solid var(--rule); padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  .tabbar button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none;
+    color: var(--muted); font-size: 10px; padding: 4px 0; cursor: pointer;
+  }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+}

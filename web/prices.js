@@ -49,13 +49,13 @@ const PRICE_PAGES = {
 let pricesShown = null;   // "view/theme" of the widget on screen; it live-updates by itself
 
 function currentTheme() {
-  return document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  return document.documentElement.dataset.theme || "dark";
 }
 
 function mountPrices(view) {
   const page = PRICE_PAGES[view];
   if (page.mount) { page.mount(); return; }   // a page with its own section, not a TradingView table
+  setPageSub(view, "Live from TradingView");
   $("#fng").hidden = view !== "prices";        // the Fear & Greed panel (feargreed.js) is on Crypto Prices only
   if (view === "prices") mountFearGreed();
   const theme = currentTheme();
@@ -84,6 +84,7 @@ const CALENDAR_COUNTRIES = "us,eu,gb,de,fr,it,jp,cn,kr,in,id,th,au,ca,br,mx,za,t
 let calendarShown = null;   // theme of the widget on screen; it updates by itself
 
 function mountCalendar() {
+  setPageSub("calendar", "TradingView Economic Calendar");
   const theme = currentTheme();
   if (calendarShown === theme) return;
   calendarShown = theme;
@@ -101,7 +102,7 @@ function mountCalendar() {
 
 // The widget's three number columns have no headings, and its frame is from tradingview.com, so this
 // page can't add any inside it. These labels sit over the empty right side of its top bar, lined up
-// with the columns by style.css (wide layout only: below 700px the widget labels each value itself).
+// with the columns by css/pages.css (wide layout only: below 700px the widget labels each value itself).
 function calendarHeads() {
   const heads = el("div", "calendar-heads");
   heads.setAttribute("aria-hidden", "true");

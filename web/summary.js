@@ -13,14 +13,13 @@ const SUMMARY_CARDS = [
 let summaryLoadedAt = 0;
 let summaryTimer = null;
 
-const bangkokDay = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });   // YYYY-MM-DD
 
 function mountSummary(force = false) {
   if (!summaryTimer) summaryTimer = setInterval(() => {   // keep it fresh while the page is open
     if ($("#summary").hidden) { clearInterval(summaryTimer); summaryTimer = null; } else mountSummary();
   }, 60 * 1000);
-  $("#sum-date").textContent = new Date().toLocaleDateString(undefined,
-    { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  setPageSub("summary", new Date().toLocaleDateString(undefined,
+    { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" }));
   if (!$("#sum-cards").children.length) $("#sum-cards").replaceChildren(...SUMMARY_CARDS.map(summaryShell));
   if (!force && Date.now() - summaryLoadedAt < SUMMARY_RELOAD_MS) return;
   summaryLoadedAt = Date.now();
@@ -46,7 +45,7 @@ function summaryShell(c) {
 async function loadSummaryCard(c) {
   let nodes;
   try {
-    nodes = c.render(await api(c.url));
+    nodes = c.render(await marketAnswer(c.url));   // shared with the data strip (strip.js)
   } catch (e) {
     nodes = [summaryError(e.message)];
     summaryLoadedAt = 0;   // try again on the next minute's check
