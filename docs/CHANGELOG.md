@@ -266,3 +266,6 @@
 - **2026-12-11**: Source status and Keyboard shortcuts close on a click outside the box (on the dimmed page), like
   the reader and chart pop-ups; a click on the box's edge or a text selection dragged out of it keeps it open.
   Assets `?v=34`.
+- **2026-12-11**: Source status is a summary instead of a 25-row table: one line ("All 25 sources OK · fetched 15 min
+  ago"), the failing sources with their reasons, then each section's sources as small labels with their story counts.
+  About 550px tall on a PC (was about 950) and it fits an iPhone screen (was about 2,000px). Assets `?v=35`.

@@ -299,20 +299,37 @@ function closeOnBackdrop(dialog) {
   });
 }
 
+// Source status: one summary line, the failing sources with their reasons, then each section's sources as
+// small labels (dot, name, stories) instead of a 25-row table; a label's tooltip has its last fetch.
 async function showStatus() {
   await checkHealth();
-  const tb = $("#status-table tbody");
-  tb.replaceChildren();
-  const rows = feedList.map((f) => ({ f, problem: feedProblem(f) }))
-    .sort((a, b) => Boolean(b.problem) - Boolean(a.problem));   // problems first, otherwise feeds.json order
-  for (const { f, problem } of rows) {
-    const tr = el("tr", problem ? "problem" : null);
-    const state_ = problem ? el("td", "bad", `● ${problem}`)
-      : el("td", f.last_fetch ? "ok" : "muted", f.last_fetch ? "● OK" : "Not fetched yet");
-    tr.append(el("td", null, f.name), el("td", null, CATEGORY_LABEL[f.category]),
-      el("td", null, f.last_fetch ? timeAgo(f.last_fetch) : "—"), el("td", null, String(f.last_count ?? 0)), state_);
-    tb.append(tr);
-  }
+  const rows = feedList.map((f) => ({ f, problem: feedProblem(f) }));
+  const bad = rows.filter((r) => r.problem), newest = rows.map((r) => r.f.last_fetch).filter(Boolean).sort().pop();
+  $("#status-summary").textContent = (bad.length ? `${bad.length} of ${rows.length} sources down` : `All ${rows.length} sources OK`)
+    + (newest ? ` · fetched ${timeAgo(newest)}` : " · not fetched yet");
+  $("#status-problems").hidden = !bad.length;
+  $("#status-problems").replaceChildren(...bad.map(({ f, problem }) => {
+    const li = el("li", "bad", `● ${f.name}`);
+    li.append(el("span", "muted", ` · ${CATEGORY_LABEL[f.category]}: `), el("span", null, problem));
+    return li;
+  }));
+  $("#status-groups").replaceChildren(...Object.keys(CATEGORY_LABEL).map((cat) => {
+    const feeds = rows.filter((r) => r.f.category === cat);
+    if (!feeds.length) return "";
+    const sec = el("section", "status-group");
+    const h = el("h3", null, CATEGORY_LABEL[cat]);
+    h.append(el("span", "muted", ` ${feeds.length - feeds.filter((r) => r.problem).length}/${feeds.length} OK`));
+    const list = el("div", "src-list");
+    for (const { f, problem } of feeds) {
+      const chip = el("span", `src ${problem ? "bad" : f.last_fetch ? "ok" : "muted"}`, "● ");
+      chip.append(el("span", "src-name", f.name), el("span", "src-n", String(f.last_count ?? 0)));
+      chip.title = `${f.name} · ${problem || (f.last_fetch ? "OK" : "not fetched yet")}`
+        + (f.last_fetch ? ` · last fetch ${timeAgo(f.last_fetch)} · ${f.last_count ?? 0} stories` : "");
+      list.append(chip);
+    }
+    sec.append(h, list);
+    return sec;
+  }));
   if (!$("#status-dialog").open) $("#status-dialog").showModal();
 }
 

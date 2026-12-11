@@ -73,9 +73,18 @@ dialog {
 dialog::backdrop { background: rgba(5, 8, 12, .6); backdrop-filter: blur(2px); }
 dialog h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
 dialog form { display: flex; justify-content: flex-end; }
-#status-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
-#status-table th, #status-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
-#status-table th { font-size: 11px; font-weight: 500; color: var(--muted); }
+#status-dialog { width: min(620px, 94vw); }
+.status-summary { margin: -4px 0 12px; font-size: 13px; color: var(--ink-soft); }
+.status-problems { list-style: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; }
+.status-problems li + li { margin-top: 6px; }
+.status-groups { display: grid; gap: 12px; margin-bottom: 14px; }
+.status-group h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.status-group h3 .muted { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.src-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.src { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border: 1px solid var(--rule); border-radius: 999px; font-size: 12px; }
+.src-name { color: var(--ink); }
+.src-n { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.src.bad { border-color: var(--down); }
 .ok { color: var(--up); } .bad { color: var(--down); }
 
 /* ---- cards are clickable ---- */
@@ -134,7 +143,6 @@ mark.key {
   #read-all { font-size: 12px; padding: 0 8px; }
 }
 
-#status-table tr.problem td { background: var(--accent-soft); }
 .keys-table { border-collapse: collapse; font-size: 14px; margin-bottom: 10px; }
 .keys-table td { padding: 5px 14px 5px 0; border-bottom: 1px solid var(--rule); }
 .keys-table td:first-child { white-space: nowrap; }

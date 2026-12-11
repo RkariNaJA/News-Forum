@@ -112,3 +112,10 @@ def test_status_and_keys_close_on_a_click_outside():
     assert "function closeOnBackdrop(" in app
     for id_ in ("status-dialog", "keys-dialog"):
         assert f'closeOnBackdrop($("#{id_}"))' in app, id_
+
+
+def test_source_status_is_a_summary_not_a_25_row_table():
+    dlg = inside(html(), '<dialog id="status-dialog">', "</dialog>")
+    for id_ in ("status-summary", "status-problems", "status-groups"):
+        assert f'id="{id_}"' in dlg, id_
+    assert "<table" not in dlg   # one row per source made it about 950px tall (2,000px on a phone)

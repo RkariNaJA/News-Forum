@@ -410,7 +410,9 @@ change a JS or CSS file**, so a browser holding an older copy fetches the new on
 - **Feed health.** `checkHealth()` reads `GET /api/status` on load and after every refresh. A feed is a
   problem (`feedProblem`) when its last fetch had an error, or worked but returned no stories. The
   health dot (`#health`, in the strip) reads "● 25 sources OK" in green, or "● n sources down" in red, and opens
-  _Source status_, which lists problem feeds first, tinted, with when they last worked.
+  _Source status_: a summary line ("All 25 sources OK · fetched 15 min ago"), the failing feeds with their reason
+  and when they last worked, then each section's feeds as small labels (dot, name, stories; the tooltip has the
+  last fetch). It closes on a click outside the box.
 - **Market pages** (the sidebar's Overview, Crypto, Markets and Macro groups, the data strip and the
   day-chart pop-up) have their own file:
   [`MARKET-PAGES.md`](MARKET-PAGES.md).
