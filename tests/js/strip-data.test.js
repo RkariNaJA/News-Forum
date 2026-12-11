@@ -126,3 +126,27 @@ test("USD/THB uses the newest round that has a rate (the newest can arrive witho
 
 test("Fear & Greed opens Crypto Prices at its panel; the others open their page at the top", () =>
   assert.deepEqual(stripItems({}, T).map((i) => i.anchor || ""), ["", "", "#fng", "", ""]));
+
+// ---- USD/THB against the rate about an hour earlier ----
+const goldRounds = (rows) => ({ latest: { time: `${T}T11:44:00+07:00`, bar_sell: 58900, change_today: 0 },
+  rounds: rows.map(([hhmm, thb]) => ({ time: `${T}T${hhmm}:00+07:00`, thb })) });
+
+test("USD/THB: up against the newest round at least an hour older", () => {
+  const i = by(stripItems({ gold: goldRounds([["11:44", 34.04], ["11:19", 34.03], ["10:44", 34.02], ["10:13", 33.99]]) }, T)).thb;
+  assert.equal(i.value, "34.04"); assert.equal(i.delta, "▲0.02"); assert.equal(i.cls, "up");
+  assert.match(i.tip, /vs 10:44: 34\.02/);
+});
+
+test("USD/THB: down, unchanged, and no arrow when nothing is an hour old yet", () => {
+  assert.equal(by(stripItems({ gold: goldRounds([["11:44", 34.00], ["10:40", 34.03]]) }, T)).thb.delta, "▼0.03");
+  assert.equal(by(stripItems({ gold: goldRounds([["11:44", 34.00], ["10:40", 34.03]]) }, T)).thb.cls, "dn");
+  const same = by(stripItems({ gold: goldRounds([["11:44", 34.00], ["10:40", 34.00]]) }, T)).thb;
+  assert.equal(same.delta, "0.00"); assert.equal(same.cls, "");
+  const early = by(stripItems({ gold: goldRounds([["09:20", 34.00], ["09:01", 33.98]]) }, T)).thb;
+  assert.equal(early.delta, ""); assert.match(early.tip, /no rate from an hour earlier/i);
+});
+
+test("USD/THB: the newest round without a rate is skipped for both ends", () => {
+  const i = by(stripItems({ gold: goldRounds([["11:44", null], ["11:19", 34.03], ["10:13", 34.01]]) }, T)).thb;
+  assert.equal(i.value, "34.03"); assert.equal(i.delta, "▲0.02");
+});
