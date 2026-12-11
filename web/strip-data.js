@@ -31,17 +31,27 @@ const STRIP_DEFS = [
 const signCls = (v) => (v > 0 ? "up" : v < 0 ? "dn" : "");
 const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "");
 
+const THB_TIP = "Baht per dollar in the Gold Traders Association's latest price (the Currency to THB page shows the interbank rate)";
+
+// USD/THB from the gold rounds (newest first): the newest rate, and its move against the newest round at
+// least an hour older. A just-published round can arrive without a rate; those are skipped.
+function thbFigures(rounds) {
+  const rated = rounds.filter((r) => typeof r.thb === "number");
+  if (!rated.length) return { value: "–", tip: THB_TIP };
+  const now = rated[0], hourAgo = Date.parse(now.time) - 60 * 60 * 1000;
+  const then = rated.find((r) => Date.parse(r.time) <= hourAgo);
+  if (!then) return { value: now.thb.toFixed(2), tip: `${THB_TIP}. No rate from an hour earlier yet today.` };
+  const diff = Math.round((now.thb - then.thb) * 100) / 100;
+  return { value: now.thb.toFixed(2), delta: `${diff > 0 ? "▲" : diff < 0 ? "▼" : ""}${Math.abs(diff).toFixed(2)}`,
+    cls: signCls(diff), tip: `${THB_TIP}. vs ${then.time.slice(11, 16)}: ${then.thb.toFixed(2)}` };
+}
+
 // One item's figures from its endpoint's answer: {value, delta, cls, date, tip}
 function stripFigures(id, a, today) {
   if (id === "gold" || id === "thb") {
     const g = a.latest, day = bangkokDay(new Date(g.time));
     const date = day === today ? "" : fmtDay(day);
-    if (id === "thb") {
-      // the newest round that has a rate: a just-published round can arrive without one
-      const thb = ((a.rounds || []).find((r) => typeof r.thb === "number") || {}).thb;
-      return { value: typeof thb === "number" ? thb.toFixed(2) : "–", date,
-        tip: "Baht per dollar in the Gold Traders Association's latest price (the Currency to THB page shows the interbank rate)" };
-    }
+    if (id === "thb") return { ...thbFigures(a.rounds || []), date };
     const ch = g.change_today || 0;
     return { value: g.bar_sell.toLocaleString("en-US"), delta: ch ? `${ch > 0 ? "▲" : "▼"}${Math.abs(ch).toLocaleString("en-US")}` : "",
       cls: signCls(ch), date, tip: "Gold bar, shop selling price (baht per baht-weight)" };

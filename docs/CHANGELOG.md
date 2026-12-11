@@ -236,3 +236,6 @@
   `history.pushState`), so the browser's Back button and the iPhone's swipe-back work too, and a link such as
   `#goldth` opens that page. Clicking the NewsForum logo opens Today. Fear & Greed in the strip or *Markets at
   a glance* opens Crypto Prices scrolled to its panel.
+- **2026-12-11**: USD/THB in the strip and *Markets at a glance* shows its move against the rate about an hour
+  earlier (the newest gold round at least 60 minutes older): ▲ green / ▼ red, with the compared time and rate in
+  the tooltip; no arrow until a round an hour old exists that day.
