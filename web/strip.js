@@ -12,15 +12,19 @@ function marketAnswer(url, maxAgeMs = STRIP_RELOAD_MS) {
   const hit = marketCache.get(url);
   if (hit && hit.pending) return hit.pending;
   if (hit && Date.now() - hit.at < maxAgeMs) return Promise.resolve(hit.data);
+  const asked = Date.now();   // age counts from the request, so a 5-minute check always finds it due
   const pending = api(url).then(
     (data) => {
-      marketCache.set(url, { at: Date.now(), data });
+      marketCache.set(url, { at: asked, data });
       const key = Object.keys(STRIP_URLS).find((k) => STRIP_URLS[k] === url);
-      if (key) { stripAnswers[key] = data; renderStrip(); }   // a page's fresh figures update the strip too
+      if (key) {   // a page's fresh figures update the strip too; a drawing problem must not fail the page's load
+        stripAnswers[key] = data;
+        try { renderStrip(); } catch (e) { console.error(e); }
+      }
       return data;
     },
     (e) => { marketCache.delete(url); throw e; });
-  marketCache.set(url, { at: Date.now(), pending });
+  marketCache.set(url, { at: asked, pending });
   return pending;
 }
 
@@ -105,3 +109,5 @@ function mountStrip() {
   setInterval(() => { if (!document.hidden) loadStrip(); }, STRIP_RELOAD_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStrip(); });
 }
+
+if (typeof module === "object") module.exports = { marketAnswer };   // for tests/js/strip.test.js

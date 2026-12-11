@@ -134,10 +134,8 @@ function render() {
     if (state.view !== "today" && day !== lastDay) { list.append(el("div", "day-label", day)); lastDay = day; }
     list.append(card(a));
   }
-  const sources = new Set(items.map((x) => x.source)).size;
-  setPageSub(state.view, state.view === "saved" ? `${items.length} saved ${items.length === 1 ? "story" : "stories"}`
-    : state.q ? `${items.length} ${items.length === 1 ? "match" : "matches"} for “${state.q}”`
-    : `${items.length} ${items.length === 1 ? "story" : "stories"} from ${sources} source${sources === 1 ? "" : "s"}`);
+  state.shown = { count: items.length, sources: new Set(items.map((x) => x.source)).size };
+  renderNewsSub();
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   if (!items.length) {
@@ -145,6 +143,17 @@ function render() {
       : state.q ? "No headlines match your search."
       : state.hideRead && state.articles.length ? "You're all caught up." : "No news here yet. Try Refresh.";
   }
+}
+
+// A news page's header line: what's listed, and how fresh the news is (also the phone's only freshness sign)
+function renderNewsSub() {
+  if (state.view in PRICE_PAGES || !state.shown) return;   // a market page writes its own line
+  const { count: n, sources: m } = state.shown;
+  const what = state.view === "saved" ? `${n} saved ${n === 1 ? "story" : "stories"}`
+    : state.q ? `${n} ${n === 1 ? "match" : "matches"} for “${state.q}”`
+    : `${n} ${n === 1 ? "story" : "stories"} from ${m} source${m === 1 ? "" : "s"}`;
+  const t = store("lastRefresh");
+  setPageSub(state.view, t ? `${what} · updated ${timeAgo(t)}` : what);
 }
 
 function renderSources() {
@@ -251,6 +260,7 @@ function autoRefreshIfDue() {
 function showUpdated() {
   const t = store("lastRefresh");
   $("#updated").textContent = t ? `Updated ${timeAgo(t)}` : "";
+  renderNewsSub();
 }
 
 // ---- feed health: a feed is a problem when its last fetch failed or brought back no stories ----
@@ -312,6 +322,7 @@ function selectTab(view) {
   const label = $(`#side-nav [data-view="${view}"] .nav-label`)?.textContent || "";
   $("#page-title").textContent = label;
   $("#page-sub").textContent = "";
+  state.shown = null;   // the last page's story count; the new page's load() fills it in
   document.title = label ? `${label} · News Forum` : "News Forum";
   $("#market-chips").hidden = !prices;
   $("#news-chips").hidden = prices || view === "saved";

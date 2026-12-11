@@ -77,9 +77,10 @@ function onKey(e) {
     ArrowRight: () => moveTab(1), ArrowLeft: () => moveTab(-1),
     j: () => onNews && moveCard(1), ArrowDown: () => onNews && moveCard(1),
     k: () => onNews && moveCard(-1), ArrowUp: () => onNews && moveCard(-1),
-    s: () => c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "saved", !a.saved); }),
-    m: () => c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "read", !a.is_read); }),
-    o: () => c && openOnSite(articleOf(c)),
+    // the story list is hidden on a market page, so s / m / o would act on a story you can't see
+    s: () => onNews && c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "saved", !a.saved); }),
+    m: () => onNews && c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "read", !a.is_read); }),
+    o: () => onNews && c && openOnSite(articleOf(c)),
     "/": () => onNews && $("#search").focus(),
     r: () => refresh(true),
     "?": () => $("#keys-dialog").showModal(),

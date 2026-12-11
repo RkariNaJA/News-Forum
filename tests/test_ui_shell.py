@@ -67,3 +67,10 @@ def test_etf_chart_marks_newest_day():
 
 def test_summary_links_status_and_shortcuts_on_the_phone():
     assert 'id="sum-links"' in html()
+
+
+def test_iphone_safe_areas_take_effect():
+    # env(safe-area-inset-*) is 0 on iOS unless the viewport covers the whole screen
+    assert re.search(r'<meta name="viewport" content="[^"]*viewport-fit=cover', html())
+    shell = (ROOT / "web" / "css" / "shell.css").read_text(encoding="utf-8")
+    assert "safe-area-inset-top" in shell and "safe-area-inset-bottom" in shell

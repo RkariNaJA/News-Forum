@@ -63,7 +63,8 @@
 /* ---- page header ---- */
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0 6px; }
 .page-head h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-.page-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.page-head-text { min-width: 0; }
+.page-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .page-head p:empty { display: none; }
 
 /* ---- chip rows (phone only) ---- */
@@ -75,8 +76,15 @@
 @media (max-width: 899px) {
   .app { display: block; }
   .side { display: none; }
-  .main { padding: 0 14px calc(72px + env(safe-area-inset-bottom)); }
-  .strip { margin: 0 -14px; padding: 6px 14px; min-height: 36px; font-size: 11px; }
+  /* viewport-fit=cover: keep clear of the iPhone's status bar, notch (landscape) and home indicator */
+  .main {
+    padding: 0 max(14px, env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .strip {
+    margin: 0 calc(-1 * max(14px, env(safe-area-inset-right))) 0 calc(-1 * max(14px, env(safe-area-inset-left)));
+    padding: calc(6px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+    min-height: 36px; font-size: 11px;
+  }
   .strip-items { gap: 16px; }
   .strip-item .full { display: none; }
   .strip-item .short { display: inline; }
