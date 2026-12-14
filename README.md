@@ -53,7 +53,7 @@ needs no account or paid service.
 
 | Page | What it shows | Data from |
 |---|---|---|
-| **Summary** | Today's figures from Gold TH Price (and how it compares with world gold), the markets, Fear & Greed, FedWatch and BTC ETF, and the newest crypto and AI headlines, on one page | those pages' sources and the news feeds |
+| **Summary** | Today's figures from Gold TH Price (and how it compares with world gold), the US Dollar Index, Fear & Greed, FedWatch and BTC ETF, and the newest crypto and AI headlines, on one page | those pages' sources and the news feeds |
 | **BTC ETF** | US spot Bitcoin ETFs: flows, net assets and prices, with a daily net-inflow chart | SoSoValue (free key) |
 | **FedWatch** | Countdown to the next Fed rate decision and the market's odds for each outcome | Fed, NY Fed, CBOT futures |
 | **Crypto Prices** | 14 coins, plus the Crypto Fear & Greed Index and its history | TradingView, alternative.me |
@@ -72,7 +72,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 | <img src="Pic/fedwatch.png" alt="FedWatch page: countdown to the next FOMC decision and rate odds" width="440"><br><sub><b>FedWatch</b></sub> | <img src="Pic/crypto-prices.png" alt="Crypto Prices: live price table for 14 coins" width="440"><br><sub><b>Crypto Prices</b></sub> |
 | <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold, crude oil, Nasdaq 100, S&amp;P 500 and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
 | <img src="Pic/gold-th-price.png" alt="Gold TH Price: Thai gold price cards and today's announcements" width="440"><br><sub><b>Gold TH Price</b></sub> | <img src="Pic/currency-to-thb.png" alt="Currency to THB: four rates and a USD to THB chart" width="440"><br><sub><b>Currency to THB</b></sub> |
-| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: Thai gold, Thai gold against world gold, market prices, Fear and Greed, Fed rate and Bitcoin ETF cards, with the newest crypto and AI headlines below" width="440"><br><sub><b>Summary</b></sub> |
+| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: Thai gold, Thai gold against world gold, the US Dollar Index, Fear and Greed, Fed rate and Bitcoin ETF cards, with the newest crypto and AI headlines below" width="440"><br><sub><b>Summary</b></sub> |
 
 ## Running it
 

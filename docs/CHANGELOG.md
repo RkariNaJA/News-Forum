@@ -297,3 +297,6 @@
   opening its tab. Assets `?v=41`.
 - **2026-12-14**: On Summary, the Fed card's "Most likely next" is green for a hike and red for a cut, and the Thai gold vs
   world gold figure and its percent are green above world gold and red below. Assets `?v=42`.
+- **2026-12-14**: Summary's Markets card is now **US Dollar Index (DXY)** only: the index, its change since the previous
+  close in percent and points (green up, red down), refreshed every minute; Open → goes to Currency to THB. The
+  market-picks code and its tests are gone. Assets `?v=43`.

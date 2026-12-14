@@ -1,18 +1,18 @@
 // News Forum Summary page: today's figures from the market pages on one screen (Gold TH Price and how it
-// compares with world gold, market prices, the Crypto Fear & Greed Index, FedWatch, BTC ETF) and the newest
+// compares with world gold, the US Dollar Index, the Crypto Fear & Greed Index, FedWatch, BTC ETF) and the newest
 // Crypto & Investing and AI headlines. It reads the same /api/... answers as those pages.
 // Loaded after strip-data.js, strip.js, goldth.js, feargreed.js, fedwatch.js and etf.js, whose formatters it
 // reuses, and before prices.js (which lists it as a page), reader.js and app.js; uses app.js's $, el, api,
 // timeAgo and selectTab and reader.js's openReader at run time. All text goes in with textContent, never innerHTML.
 const SUMMARY_RELOAD_MS = 5 * 60 * 1000;   // the gold page re-checks this often too
-const SUMMARY_PRICES_MS = 60 * 1000;       // prices: the server reuses Binance / Yahoo answers for 60 s
+const SUMMARY_PRICES_MS = 60 * 1000;       // DXY: the server reuses Yahoo's answer for 60 s
 const SUMMARY_HEADLINES = 4;            // a column
 const SUMMARY_NEWS = [["markets", "Crypto & Investing"], ["tech", "AI"]];   // news tabs: view, label
 const SUMMARY_CARDS = [
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
   { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
-  { id: "mkt", view: "stocks", page: "Stock Prices", title: "Markets", url: "/api/quotes", every: SUMMARY_PRICES_MS,
-    render: summaryMarkets },
+  { id: "dxy", view: "currency", page: "Currency to THB", title: "US Dollar Index (DXY)", url: "/api/quotes",
+    every: SUMMARY_PRICES_MS, render: summaryDxy },
   { id: "fng", view: "prices", page: "Crypto Prices", title: "Crypto Fear & Greed", url: "/api/feargreed", render: summaryFng },
   { id: "fed", view: "fedwatch", page: "FedWatch", title: "Fed funds rate", url: "/api/fedwatch", render: summaryFed },
   { id: "etf", view: "etf", page: "BTC ETF", title: "US spot Bitcoin ETFs", url: "/api/etf", render: summaryEtf },
@@ -138,19 +138,17 @@ function summaryWorld(d) {
   ];
 }
 
-function summaryMarkets(d) {
-  const { picks, movers } = marketPicks(d);
-  if (!picks.length && !movers.length) return [summaryError(d.error)];
-  const ul = el("ul", "sum-quotes");
-  ul.append(...[...picks, ...movers].map((r) => {
-    const li = el("li");
-    if (r.tip) li.title = r.tip;
-    li.append(el("span", "muted", r.label), el("strong", null, r.value), el("span", r.cls || null, r.delta));
-    return li;
-  }));
-  const missing = (d.failed || []).length ? ` ${d.failed.length} price${d.failed.length === 1 ? "" : "s"} couldn't be read just now.` : "";
-  return [ul, sumNote("Crypto changes count from 7:00 Bangkok (the UTC day), gold's from 5 pm New York, the rest "
-    + `from the previous close. Top moves leave out the prices above.${missing}`)];
+function summaryDxy(d) {
+  const x = d.dxy;
+  if (!x) return [summaryError(d.error || "the US Dollar Index couldn't be read just now")];
+  const cls = goldClass(Math.round(x.pct * 100));   // green when the dollar is up, red when down
+  const pts = Math.round(x.change * 1000) / 1000;
+  return [
+    sumBig("US dollar against six currencies", fmtPrice(x.price), "", el("span", cls || "muted", fmtChangePct(x.pct))),
+    sumList([["Change", `${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts).toFixed(3)} points`, cls]]),
+    sumNote("ICE's index of the dollar against the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc. "
+      + "Change since the previous close; above 100 means a stronger dollar than in 1973."),
+  ];
 }
 
 // answers: one /api/articles answer per SUMMARY_NEWS tab, in that order
