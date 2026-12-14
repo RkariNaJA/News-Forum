@@ -286,3 +286,9 @@
 - **2026-12-11**: Feed health, the Source status pop-up and the click-outside helper moved from `app.js` to a new
   `web/status.js` (loaded just before `app.js`), so `app.js` is back to 425 lines, well under the 500-line limit. No
   visible change. Assets `?v=39`.
+- **2026-12-14**: Three new cards on **Summary**. **Thai gold vs world gold** shows the association's bar price
+  (middle of buy and sell) against world gold at the association's own spot price and baht rate, for one
+  baht-weight of 96.5% gold: the premium or discount in baht and percent and the day's range (PAXG was not used: it
+  sat about 0.5% below that spot). **Markets** lists Bitcoin, Ethereum, gold, oil, S&P 500 and Nasdaq 100 with their
+  change, and the biggest crypto and stock moves among the rest; it refreshes every minute. **Latest headlines**,
+  across the full width, has the 6 newest stories (a click opens the reader) and the unread count. Assets `?v=40`.

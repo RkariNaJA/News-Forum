@@ -1,16 +1,23 @@
-// News Forum Summary page: today's figures from four market pages on one screen (Gold TH Price, the Crypto
-// Fear & Greed Index, FedWatch and BTC ETF). It reads the same /api/... answers as those pages.
-// Loaded after goldth.js, feargreed.js, fedwatch.js and etf.js, whose formatters it reuses, and before
-// prices.js (which lists it as a page) and app.js; uses app.js's $, el, api and selectTab at run time.
-// All text goes in with textContent, never innerHTML.
+// News Forum Summary page: today's figures from the market pages on one screen (Gold TH Price and how it
+// compares with world gold, market prices, the Crypto Fear & Greed Index, FedWatch, BTC ETF) and the newest
+// headlines. It reads the same /api/... answers as those pages.
+// Loaded after strip-data.js, strip.js, goldth.js, feargreed.js, fedwatch.js and etf.js, whose formatters it
+// reuses, and before prices.js (which lists it as a page), reader.js and app.js; uses app.js's $, el, api,
+// timeAgo and selectTab and reader.js's openReader at run time. All text goes in with textContent, never innerHTML.
 const SUMMARY_RELOAD_MS = 5 * 60 * 1000;   // the gold page re-checks this often too
+const SUMMARY_PRICES_MS = 60 * 1000;       // prices: the server reuses Binance / Yahoo answers for 60 s
+const SUMMARY_HEADLINES = 6;
 const SUMMARY_CARDS = [
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
+  { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
+  { id: "mkt", view: "stocks", page: "Stock Prices", title: "Markets", url: "/api/quotes", every: SUMMARY_PRICES_MS,
+    render: summaryMarkets },
   { id: "fng", view: "prices", page: "Crypto Prices", title: "Crypto Fear & Greed", url: "/api/feargreed", render: summaryFng },
   { id: "fed", view: "fedwatch", page: "FedWatch", title: "Fed funds rate", url: "/api/fedwatch", render: summaryFed },
   { id: "etf", view: "etf", page: "BTC ETF", title: "US spot Bitcoin ETFs", url: "/api/etf", render: summaryEtf },
+  { id: "news", view: "today", page: "Today", title: "Latest headlines", url: "/api/articles?view=today", fresh: true,
+    wide: true, render: summaryNews },
 ];
-let summaryLoadedAt = 0;
 let summaryTimer = null;
 
 
@@ -21,13 +28,13 @@ function mountSummary(force = false) {
   setPageSub("summary", new Date().toLocaleDateString(undefined,
     { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" }));
   if (!$("#sum-cards").children.length) $("#sum-cards").replaceChildren(...SUMMARY_CARDS.map(summaryShell));
-  if (!force && Date.now() - summaryLoadedAt < SUMMARY_RELOAD_MS) return;
-  summaryLoadedAt = Date.now();
-  for (const c of SUMMARY_CARDS) loadSummaryCard(c);   // each card fills in as its answer comes back
+  for (const c of SUMMARY_CARDS) {   // each card fills in as its answer comes back, and reloads on its own clock
+    if (force || Date.now() - (c.loadedAt || 0) >= (c.every || SUMMARY_RELOAD_MS)) loadSummaryCard(c);
+  }
 }
 
 function summaryShell(c) {
-  const card = el("article", "fw-card sum-card");
+  const card = el("article", `fw-card sum-card${c.wide ? " sum-wide" : ""}`);
   const head = el("div", "sum-head");
   const open = el("button", "btn ghost sum-open", "Open →");
   open.type = "button";
@@ -43,12 +50,13 @@ function summaryShell(c) {
 }
 
 async function loadSummaryCard(c) {
+  c.loadedAt = Date.now();
   let nodes;
-  try {
-    nodes = c.render(await marketAnswer(c.url));   // shared with the data strip (strip.js)
+  try {   // market answers are shared with the data strip (strip.js); the news list is the server's own
+    nodes = c.render(await (c.fresh ? api(c.url) : marketAnswer(c.url, c.every || SUMMARY_RELOAD_MS)));
   } catch (e) {
     nodes = [summaryError(e.message)];
-    summaryLoadedAt = 0;   // try again on the next minute's check
+    c.loadedAt = 0;   // try again on the next minute's check
   }
   $(`#sum-${c.id}`).replaceChildren(...nodes);
 }
@@ -96,6 +104,65 @@ function summaryGold(d) {
     ]),
     sumNote(`${n} announcement${n === 1 ? "" : "s"} today; the latest, #${g.round}, at ${at} Bangkok time.`),
   ];
+}
+
+const signedBaht = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}฿${fmtBaht(Math.abs(v))}`;
+
+function summaryWorld(d) {
+  if (!d.latest) return [summaryError(d.error)];
+  const w = goldVsWorld(d);
+  if (!w) return [sumNote("No announcement today carries its spot price and baht rate yet.")];
+  const lean = goldLean(w.premium);
+  const when = bangkokDay(new Date(w.time)) === bangkokDay() ? goldTime(w.time, { hour: "2-digit", minute: "2-digit" })
+    : goldTime(w.time, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return [
+    sumBig("Thai price − world price", signedBaht(w.premium), "",
+      el("span", "muted", `${w.pct > 0 ? "+" : w.pct < 0 ? "−" : ""}${Math.abs(w.pct).toFixed(2)}%`)),
+    sumList([
+      ["World gold", `$${fmtBaht(w.spot)}/oz`],
+      ["Baht rate", w.thb.toFixed(2)],
+      ["World price", `฿${fmtBaht(w.world)}`],
+      ["Thai price (mid)", `฿${fmtBaht(w.mid)}`],
+      w.rounds > 1 && ["Today", w.low === w.high ? signedBaht(w.low) : `${signedBaht(w.low)} to ${signedBaht(w.high)}`],
+    ]),
+    sumNote(`At #${w.round} (${when}) Thai bar gold was `
+      + (lean === "in line with" ? "in line with world gold (prices move in 50-baht steps). "
+        : `${signedBaht(Math.abs(w.premium)).slice(1)} ${lean} world gold. `)
+      + "World price: the association's spot × baht rate for one baht-weight, 15.244 g of 96.5% gold."),
+  ];
+}
+
+function summaryMarkets(d) {
+  const { picks, movers } = marketPicks(d);
+  if (!picks.length && !movers.length) return [summaryError(d.error)];
+  const ul = el("ul", "sum-quotes");
+  ul.append(...[...picks, ...movers].map((r) => {
+    const li = el("li");
+    if (r.tip) li.title = r.tip;
+    li.append(el("span", "muted", r.label), el("strong", null, r.value), el("span", r.cls || null, r.delta));
+    return li;
+  }));
+  const missing = (d.failed || []).length ? ` ${d.failed.length} price${d.failed.length === 1 ? "" : "s"} couldn't be read just now.` : "";
+  return [ul, sumNote("Crypto changes count from 7:00 Bangkok (the UTC day), gold's from 5 pm New York, the rest "
+    + `from the previous close. Top moves leave out the prices above.${missing}`)];
+}
+
+function summaryNews(d) {
+  const list = d.articles.slice(0, SUMMARY_HEADLINES);
+  if (!list.length) return [sumNote("No stories from the last 24 hours yet. Refresh fetches the feeds.")];
+  const ul = el("ul", "sum-news");
+  ul.append(...list.map((a) => {
+    const b = el("button", `sum-story${a.is_read ? " read" : ""}`);
+    b.type = "button";
+    b.append(el("span", "sum-story-title", a.title), el("span", "muted", `${a.source} · ${timeAgo(a.published)}`));
+    b.addEventListener("click", () => { b.classList.add("read"); openReader(a); });
+    const li = el("li");
+    li.append(b);
+    return li;
+  }));
+  const unread = d.counts ? d.counts.today : null;
+  return [ul, sumNote(`The newest stories from every source${unread === null ? "" : `; ${unread} unread in the last 24 hours`}. `
+    + "Click one to read it here; Open → shows them all.")];
 }
 
 function summaryFng(d) {

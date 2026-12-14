@@ -195,3 +195,55 @@ test("Next Fed: when the Fed's calendar couldn't be read, the tooltip gives the 
   const none = by(stripItems({ fed: { next: null, errors: {} } }, T)).fed;
   assert.equal(none.value, "–"); assert.equal(none.tip, "Next Fed meeting unknown: no upcoming meeting in the answer");
 });
+
+// ---- Summary: Thai gold against world gold, and the market picks ----
+const { goldVsWorld, goldLean, marketPicks } = require("../../web/strip-data.js");
+
+// Two rounds of 2026-12-14, newest first, as /api/goldth gave them
+const round = (n, time, buy, sell, spot, thb) => ({ round: n, time: `2026-12-14T${time}:00+07:00`, bar_buy: buy, bar_sell: sell, spot, thb });
+const goldDay = { latest: { round: 17 }, rounds: [round(17, "15:45", 59450, 59650, 3691.5, 34.12), round(3, "09:25", 59650, 59850, 3716, 34)] };
+
+test("world gold: the association's spot and baht rate for one baht-weight, against the middle of bar buy and sell", () => {
+  const w = goldVsWorld(goldDay);
+  assert.equal(w.round, 17); assert.equal(w.mid, 59550); assert.equal(w.world, 59570);
+  assert.equal(w.premium, -20); assert.equal(w.low, -20); assert.equal(w.high, -5); assert.equal(w.rounds, 2);
+  assert.ok(Math.abs(w.pct + 0.034) < 0.001);
+});
+
+test("world gold: a newest round without spot or rate falls back to the one before; none at all is null", () => {
+  const fresh = { ...goldDay, rounds: [{ ...goldDay.rounds[0], round: 18, spot: null, thb: null }, ...goldDay.rounds] };
+  assert.equal(goldVsWorld(fresh).round, 17);
+  assert.equal(goldVsWorld({ latest: { round: 1 }, rounds: [{ ...goldDay.rounds[0], spot: null }] }), null);
+  assert.equal(goldVsWorld({ latest: null, rounds: [] }), null);
+});
+
+test("world gold: under 50 baht either way is in line (the association's step)", () => {
+  assert.equal(goldLean(-20), "in line with"); assert.equal(goldLean(49), "in line with");
+  assert.equal(goldLean(50), "above"); assert.equal(goldLean(-120), "below");
+});
+
+const q = (symbol, price, pct, name = symbol) => ({ symbol, name, price, change: 0, pct });
+const quotes = {
+  crypto: [q("BTC", 47083.92, -1.09), q("ETH", 1475.67, 0.4), q("ARB", 0.1029, 4.25, "Arbitrum (ARB)"), q("SOL", 57.44, -5.5)],
+  stocks: [q("Gold", 3675.21, -0.81), q("Oil", 77.99, 1.02), q("SPX", 7111.25, 0.6), q("NDX", 26459.5, 0.52),
+           q("AVGO", 350.8, 8.72, "Broadcom"), q("AAPL", 338.65, -0.81)],
+};
+
+test("market picks: the headline prices in order, with change and colour", () => {
+  const { picks } = marketPicks(quotes);
+  assert.deepEqual(picks.map((r) => r.label), ["Bitcoin", "Ethereum", "Gold", "Oil (WTI)", "S&P 500", "Nasdaq 100"]);
+  assert.deepEqual(picks[0], { label: "Bitcoin", value: "47,083.92", delta: "−1.09%", cls: "dn" });
+  assert.equal(picks[1].cls, "up");
+});
+
+test("market picks: the biggest move either way among the prices not shown, by symbol", () => {
+  const { movers } = marketPicks(quotes);
+  assert.deepEqual(movers.map((r) => [r.label, r.value, r.delta, r.tip]),
+    [["Top crypto move", "SOL", "−5.50%", "SOL"], ["Top stock move", "AVGO", "+8.72%", "Broadcom"]]);
+});
+
+test("market picks: a missing price is left out; no answer gives nothing", () => {
+  const some = marketPicks({ crypto: [q("BTC", 1, 0)], stocks: [] });
+  assert.deepEqual(some.picks.map((r) => r.label), ["Bitcoin"]); assert.deepEqual(some.movers, []);
+  assert.deepEqual(marketPicks({ error: "timeout" }), { picks: [], movers: [] });
+});

@@ -155,6 +155,48 @@ function keepQuotes(prev, next) {
   return next && next.error && !has(next) && has(prev) ? prev : next;
 }
 
+// ---- Summary: Thai gold against world gold, and the market picks ----
+// One baht-weight of Thai bar gold (15.244 g at 96.5%) holds this many troy ounces (31.1034768 g) of fine gold
+const BAHT_WEIGHT_OZ = 15.244 * 0.965 / 31.1034768;
+const worldBaht = (usdOz, thb) => usdOz * thb * BAHT_WEIGHT_OZ;
+const midOf = (r) => (r.bar_buy + r.bar_sell) / 2;
+
+// The association's bar price (the middle of its buy and sell) against world gold at the spot price and baht
+// rate it announced with: the newest round that carries both. Uses the association's own spot, not PAXG, which
+// trades a little apart from spot (0.5% below on 2026-12-14). premium above 0: Thai gold dearer than world gold.
+// low / high: the smallest and largest premium of the day's priced rounds. null without a priced round.
+function goldVsWorld(goldth) {
+  const priced = ((goldth && goldth.rounds) || []).filter((r) => typeof r.spot === "number" && typeof r.thb === "number");
+  if (!priced.length) return null;
+  const premiumOf = (r) => Math.round(midOf(r) - worldBaht(r.spot, r.thb));
+  const r = priced[0], all = priced.map(premiumOf);
+  return { round: r.round, time: r.time, spot: r.spot, thb: r.thb, mid: midOf(r), world: Math.round(worldBaht(r.spot, r.thb)),
+    premium: all[0], pct: all[0] / worldBaht(r.spot, r.thb) * 100, low: Math.min(...all), high: Math.max(...all), rounds: all.length };
+}
+
+// The association rounds to 50-baht steps, so a premium under 50 either way is world gold's price
+const goldLean = (premium) => (Math.abs(premium) < 50 ? "in line with" : premium > 0 ? "above" : "below");
+
+const MARKET_PICKS = [["crypto", "BTC", "Bitcoin"], ["crypto", "ETH", "Ethereum"], ["stocks", "Gold", "Gold"],
+  ["stocks", "Oil", "Oil (WTI)"], ["stocks", "SPX", "S&P 500"], ["stocks", "NDX", "Nasdaq 100"]];
+
+// The Summary's market rows from /api/quotes: a few headline prices, then the biggest mover of each group.
+// Each row {label, value, delta, cls}; a missing symbol is left out.
+function marketPicks(quotes) {
+  const row = (label, q) => ({ label, value: fmtPrice(q.price), delta: fmtChangePct(q.pct), cls: signCls(Math.round(q.pct * 100)) });
+  const find = (group, sym) => ((quotes && quotes[group]) || []).find((q) => q.symbol === sym);
+  const picks = MARKET_PICKS.map(([group, sym, label]) => [find(group, sym), label]).filter(([q]) => q).map(([q, l]) => row(l, q));
+  const shown = new Set(MARKET_PICKS.map(([, sym]) => sym));
+  const movers = [["crypto", "Top crypto move"], ["stocks", "Top stock move"]].map(([group, label]) => {
+    const rest = ((quotes && quotes[group]) || []).filter((q) => !shown.has(q.symbol));
+    if (!rest.length) return null;
+    const top = rest.reduce((a, b) => (Math.abs(b.pct) > Math.abs(a.pct) ? b : a));
+    return { ...row(label, top), value: top.symbol, tip: top.name };
+  }).filter(Boolean);
+  return { picks, movers };
+}
+
 if (typeof module === "object") {
-  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, glanceItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes };
+  module.exports = { fmtUsd, fmtDay, bangkokDay, stripItems, glanceItems, fmtPrice, fmtChangePct, tickerItems, keepQuotes,
+    goldVsWorld, goldLean, marketPicks };
 }

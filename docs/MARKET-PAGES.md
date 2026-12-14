@@ -196,25 +196,39 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
-  day's figures from four pages on one screen, one card each, and reads the same endpoints they do, so it
-  needs no server code: **Thai gold** (`/api/goldth`: bar sell price, today's change, buy back, ornament sell
-  and how many announcements so far), **Crypto Fear & Greed** (`/api/feargreed`: today's reading and label,
+  day's figures from the market pages on one screen, one card each, and the newest headlines. It reads the
+  same endpoints they do, so it needs no server code: **Thai gold** (`/api/goldth`: bar sell price, today's
+  change, buy back, ornament sell and how many announcements so far), **Thai gold vs world gold** (below),
+  **Markets** (`/api/quotes`: Bitcoin, Ethereum, gold, WTI oil, S&P 500 and Nasdaq 100 futures with their
+  change, and the biggest move either way among the other crypto and among the other stocks), **Crypto Fear & Greed** (`/api/feargreed`: today's reading and label,
   yesterday's and the change), **Fed funds rate** (`/api/fedwatch`: today's target range, the effective
   rate, the most likely outcome at the next meeting and when it is, in the PC's time) and **US spot Bitcoin
-  ETFs** (`/api/etf`: the daily net inflow, net assets and value traded).
+  ETFs** (`/api/etf`: the daily net inflow, net assets and value traded), then **Latest headlines** across the
+  full width (`/api/articles?view=today`: the 6 newest stories from every source and the unread count; a click
+  opens the story in the reader pop-up and marks it read, **Open →** goes to Today).
+- **Thai gold vs world gold** works out world gold's price for one baht-weight of bar gold (15.244 g of 96.5%
+  gold, so 0.47295 troy ounces of fine gold) from the **association's own** spot price and baht rate in its
+  newest round that has both, and takes it from the middle of the association's bar buy and sell. The answer is
+  the Thai premium (+) or discount (−) in baht and percent, with the day's lowest and highest. Under 50 baht
+  either way counts as in line, because the association moves in 50-baht steps; on 2026-12-14 every round was
+  within −฿5 to −฿34. It doesn't use the live PAXG price from `/api/quotes`: PAXG traded about 0.5% (some
+  ฿320) below the association's spot that day, which would have shown a premium that wasn't there. The
+  maths is `goldVsWorld` in `strip-data.js`, tested in `tests/js/strip-data.test.js` with `marketPicks`.
 - **Only today.** "Today" is the Bangkok date. If the gold site has no announcement for today yet, the card
   says so and names the last one instead of showing old prices as today's. BTC ETF flows settle a day late
   (T+1), so that card shows the newest US trading day and says which. The Fear & Greed reading is
   alternative.me's for the UTC day (it updates at 07:00 Bangkok time).
 - Each card fills in as soon as its own answer arrives and shows its own error, so one slow or failing
-  source doesn't hold up the others. The cards are fetched again every 5 minutes while the page is open
-  (checked once a minute, like Gold TH Price), and at once on the next check after a card failed. **Open →**
+  source doesn't hold up the others. Each card keeps its own clock: Markets is fetched again every minute
+  (the server reuses the price answers for 60 s), the rest every 5 minutes, while the page is open (checked
+  once a minute, like Gold TH Price), and a card that failed is fetched again on the next check. **Open →**
   on a card goes to its full page (Fear & Greed goes to Crypto Prices). It reuses the four pages'
   formatters (`fmtBaht`, `fngZone`, `fmtRange`, `fmtUsd` and so on), so it loads after their scripts.
 - The section's class is `sum-page`, not `summary`: `.summary` is the story-card summary style, which
   clips to three lines.
-- Crypto Prices, Stock Prices, Currency to THB and the Economic Calendar are not on it, by choice: they are
-  TradingView frames, so the page can't read their numbers, and the server has no source for them.
+- Currency to THB and the Economic Calendar are not on it, by choice: they are TradingView frames, so the
+  page can't read their numbers, and the server has no source for them. (The Markets card's prices come
+  from the server's own `/api/quotes`, the one behind the sliding bar, not from the price pages' frames.)
 
 ## 9. Caveats
 

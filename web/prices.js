@@ -3,7 +3,7 @@
 // A page with `chart` also shows that symbol's Advanced Chart under the table.
 // Each page is picked from the "Markets" drop-down at the top right (index.html). Symbols are TradingView "EXCHANGE:TICKER" names.
 const PRICE_PAGES = {
-  summary: { section: "#summary", mount: () => mountSummary() },     // summary.js, today's figures from four pages
+  summary: { section: "#summary", mount: () => mountSummary() },     // summary.js, today's figures and headlines
   etf: { section: "#etf", mount: () => mountEtf() },                // etf.js
   fedwatch: { section: "#fedwatch", mount: () => mountFedWatch() },  // fedwatch.js
   goldth: { section: "#goldth", mount: () => mountGoldTh() },        // goldth.js
