@@ -122,8 +122,8 @@ function summaryWorld(d) {
   const when = bangkokDay(new Date(w.time)) === bangkokDay() ? goldTime(w.time, { hour: "2-digit", minute: "2-digit" })
     : goldTime(w.time, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return [
-    sumBig("Thai price − world price", signedBaht(w.premium), "",
-      el("span", "muted", `${w.pct > 0 ? "+" : w.pct < 0 ? "−" : ""}${Math.abs(w.pct).toFixed(2)}%`)),
+    sumBig("Thai price − world price", signedBaht(w.premium), goldClass(w.premium),   // green above, red below
+      el("span", goldClass(w.premium) || "muted", `${w.pct > 0 ? "+" : w.pct < 0 ? "−" : ""}${Math.abs(w.pct).toFixed(2)}%`)),
     sumList([
       ["World gold", `$${fmtBaht(w.spot)}/oz`],
       ["Baht rate", w.thb.toFixed(2)],
@@ -204,7 +204,8 @@ function summaryFed(d) {
   if (d.target) rows.push(["Effective rate", `${d.target.effr.toFixed(2)}%`]);
   if (d.odds) {
     const top = d.odds.outcomes.reduce((a, b) => (b.prob > a.prob ? b : a));
-    rows.push(["Most likely next", `${moveLabel(top.move_bp)} · ${(top.prob * 100).toFixed(0)}%`]);
+    rows.push(["Most likely next", `${moveLabel(top.move_bp)} · ${(top.prob * 100).toFixed(0)}%`,
+      goldClass(top.move_bp)]);   // green for a hike, red for a cut
   }
   out.push(sumList(rows));
   if (d.next) out.push(sumNote(`Next decision ${fedWhen(d.next.decision)} your time (${fedUntil(d.next.decision)}).`));

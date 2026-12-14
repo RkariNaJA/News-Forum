@@ -295,3 +295,5 @@
 - **2026-12-14**: Summary's headlines card is now **Crypto & AI headlines**: the 4 newest stories of the Crypto &
   Investing tab and of the AI tab side by side (one column on a phone), each column headed by its unread count and
   opening its tab. Assets `?v=41`.
+- **2026-12-14**: On Summary, the Fed card's "Most likely next" is green for a hike and red for a cut, and the Thai gold vs
+  world gold figure and its percent are green above world gold and red below. Assets `?v=42`.
