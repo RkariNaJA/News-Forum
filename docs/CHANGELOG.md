@@ -292,3 +292,6 @@
   sat about 0.5% below that spot). **Markets** lists Bitcoin, Ethereum, gold, oil, S&P 500 and Nasdaq 100 with their
   change, and the biggest crypto and stock moves among the rest; it refreshes every minute. **Latest headlines**,
   across the full width, has the 6 newest stories (a click opens the reader) and the unread count. Assets `?v=40`.
+- **2026-12-14**: Summary's headlines card is now **Crypto & AI headlines**: the 4 newest stories of the Crypto &
+  Investing tab and of the AI tab side by side (one column on a phone), each column headed by its unread count and
+  opening its tab. Assets `?v=41`.

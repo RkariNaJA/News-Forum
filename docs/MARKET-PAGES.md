@@ -196,16 +196,17 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
-  day's figures from the market pages on one screen, one card each, and the newest headlines. It reads the
+  day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the
   same endpoints they do, so it needs no server code: **Thai gold** (`/api/goldth`: bar sell price, today's
   change, buy back, ornament sell and how many announcements so far), **Thai gold vs world gold** (below),
   **Markets** (`/api/quotes`: Bitcoin, Ethereum, gold, WTI oil, S&P 500 and Nasdaq 100 futures with their
   change, and the biggest move either way among the other crypto and among the other stocks), **Crypto Fear & Greed** (`/api/feargreed`: today's reading and label,
   yesterday's and the change), **Fed funds rate** (`/api/fedwatch`: today's target range, the effective
   rate, the most likely outcome at the next meeting and when it is, in the PC's time) and **US spot Bitcoin
-  ETFs** (`/api/etf`: the daily net inflow, net assets and value traded), then **Latest headlines** across the
-  full width (`/api/articles?view=today`: the 6 newest stories from every source and the unread count; a click
-  opens the story in the reader pop-up and marks it read, **Open →** goes to Today).
+  ETFs** (`/api/etf`: the daily net inflow, net assets and value traded), then **Crypto & AI headlines** across
+  the full width: two columns, the 4 newest stories of the Crypto & Investing tab (`/api/articles?view=markets`)
+  and of the AI tab (`view=tech`), each headed by its unread count. A story opens in the reader pop-up and is
+  marked read; a column's heading opens its tab, so this card has no **Open →**.
 - **Thai gold vs world gold** works out world gold's price for one baht-weight of bar gold (15.244 g of 96.5%
   gold, so 0.47295 troy ounces of fine gold) from the **association's own** spot price and baht rate in its
   newest round that has both, and takes it from the middle of the association's bar buy and sell. The answer is

@@ -1,12 +1,13 @@
 // News Forum Summary page: today's figures from the market pages on one screen (Gold TH Price and how it
 // compares with world gold, market prices, the Crypto Fear & Greed Index, FedWatch, BTC ETF) and the newest
-// headlines. It reads the same /api/... answers as those pages.
+// Crypto & Investing and AI headlines. It reads the same /api/... answers as those pages.
 // Loaded after strip-data.js, strip.js, goldth.js, feargreed.js, fedwatch.js and etf.js, whose formatters it
 // reuses, and before prices.js (which lists it as a page), reader.js and app.js; uses app.js's $, el, api,
 // timeAgo and selectTab and reader.js's openReader at run time. All text goes in with textContent, never innerHTML.
 const SUMMARY_RELOAD_MS = 5 * 60 * 1000;   // the gold page re-checks this often too
 const SUMMARY_PRICES_MS = 60 * 1000;       // prices: the server reuses Binance / Yahoo answers for 60 s
-const SUMMARY_HEADLINES = 6;
+const SUMMARY_HEADLINES = 4;            // a column
+const SUMMARY_NEWS = [["markets", "Crypto & Investing"], ["tech", "AI"]];   // news tabs: view, label
 const SUMMARY_CARDS = [
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
   { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
@@ -15,8 +16,8 @@ const SUMMARY_CARDS = [
   { id: "fng", view: "prices", page: "Crypto Prices", title: "Crypto Fear & Greed", url: "/api/feargreed", render: summaryFng },
   { id: "fed", view: "fedwatch", page: "FedWatch", title: "Fed funds rate", url: "/api/fedwatch", render: summaryFed },
   { id: "etf", view: "etf", page: "BTC ETF", title: "US spot Bitcoin ETFs", url: "/api/etf", render: summaryEtf },
-  { id: "news", view: "today", page: "Today", title: "Latest headlines", url: "/api/articles?view=today", fresh: true,
-    wide: true, render: summaryNews },
+  { id: "news", title: "Crypto & AI headlines", wide: true, render: summaryNews,   // each column opens its own tab
+    load: () => Promise.all(SUMMARY_NEWS.map(([view]) => api(`/api/articles?view=${view}`))) },
 ];
 let summaryTimer = null;
 
@@ -36,12 +37,8 @@ function mountSummary(force = false) {
 function summaryShell(c) {
   const card = el("article", `fw-card sum-card${c.wide ? " sum-wide" : ""}`);
   const head = el("div", "sum-head");
-  const open = el("button", "btn ghost sum-open", "Open →");
-  open.type = "button";
-  open.title = `Open the ${c.page} page`;
-  open.setAttribute("aria-label", `Open the ${c.page} page`);
-  open.addEventListener("click", () => { selectTab(c.view); scrollTo(0, 0); });
-  head.append(el("h3", "fw-heading", c.title), open);
+  head.append(el("h3", "fw-heading", c.title));
+  if (c.view) head.append(summaryOpen(c.view, c.page, "btn ghost sum-open", "Open →"));
   const body = el("div", "sum-body");
   body.id = `sum-${c.id}`;
   body.append(el("p", "muted", "Loading…"));
@@ -49,11 +46,20 @@ function summaryShell(c) {
   return card;
 }
 
+function summaryOpen(view, page, cls, text) {
+  const open = el("button", cls, text);
+  open.type = "button";
+  open.title = `Open the ${page} page`;
+  open.setAttribute("aria-label", `Open the ${page} page`);
+  open.addEventListener("click", () => { selectTab(view); scrollTo(0, 0); });
+  return open;
+}
+
 async function loadSummaryCard(c) {
   c.loadedAt = Date.now();
   let nodes;
-  try {   // market answers are shared with the data strip (strip.js); the news list is the server's own
-    nodes = c.render(await (c.fresh ? api(c.url) : marketAnswer(c.url, c.every || SUMMARY_RELOAD_MS)));
+  try {   // market answers are shared with the data strip (strip.js); the news lists are the server's own
+    nodes = c.render(await (c.load ? c.load() : marketAnswer(c.url, c.every || SUMMARY_RELOAD_MS)));
   } catch (e) {
     nodes = [summaryError(e.message)];
     c.loadedAt = 0;   // try again on the next minute's check
@@ -147,22 +153,30 @@ function summaryMarkets(d) {
     + `from the previous close. Top moves leave out the prices above.${missing}`)];
 }
 
-function summaryNews(d) {
-  const list = d.articles.slice(0, SUMMARY_HEADLINES);
-  if (!list.length) return [sumNote("No stories from the last 24 hours yet. Refresh fetches the feeds.")];
-  const ul = el("ul", "sum-news");
-  ul.append(...list.map((a) => {
-    const b = el("button", `sum-story${a.is_read ? " read" : ""}`);
-    b.type = "button";
-    b.append(el("span", "sum-story-title", a.title), el("span", "muted", `${a.source} · ${timeAgo(a.published)}`));
-    b.addEventListener("click", () => { b.classList.add("read"); openReader(a); });
-    const li = el("li");
-    li.append(b);
-    return li;
-  }));
-  const unread = d.counts ? d.counts.today : null;
-  return [ul, sumNote(`The newest stories from every source${unread === null ? "" : `; ${unread} unread in the last 24 hours`}. `
-    + "Click one to read it here; Open → shows them all.")];
+// answers: one /api/articles answer per SUMMARY_NEWS tab, in that order
+function summaryNews(answers) {
+  const cols = SUMMARY_NEWS.map(([view, label], i) => {
+    const d = answers[i], col = el("section", "sum-news-col");
+    const unread = d.counts ? d.counts[view] || 0 : null;
+    col.append(summaryOpen(view, label, "sum-news-head", `${label}${unread ? ` · ${unread} unread` : ""} →`));
+    const list = d.articles.slice(0, SUMMARY_HEADLINES);
+    if (!list.length) { col.append(sumNote("No stories yet. Refresh fetches the feeds.")); return col; }
+    const ul = el("ul", "sum-news");
+    ul.append(...list.map((a) => {
+      const b = el("button", `sum-story${a.is_read ? " read" : ""}`);
+      b.type = "button";
+      b.append(el("span", "sum-story-title", a.title), el("span", "muted", `${a.source} · ${timeAgo(a.published)}`));
+      b.addEventListener("click", () => { b.classList.add("read"); openReader(a); });
+      const li = el("li");
+      li.append(b);
+      return li;
+    }));
+    col.append(ul);
+    return col;
+  });
+  const grid = el("div", "sum-news-cols");
+  grid.append(...cols);
+  return [grid, sumNote("The newest stories of each tab. Click one to read it here; a heading opens its tab.")];
 }
 
 function summaryFng(d) {

@@ -145,7 +145,12 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .sum-quotes li { display: contents; }
 .sum-quotes strong, .sum-quotes span:last-child { font-family: var(--mono); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 .sum-quotes .up { color: var(--up); } .sum-quotes .dn { color: var(--down); }
-.sum-news { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+.sum-news-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.sum-news-col { min-width: 0; }
+.sum-news-head { padding: 0; margin: 0 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px;
+                 font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.sum-news-head:hover, .sum-news-head:focus-visible { color: var(--ink); }
+.sum-news { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .sum-story { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 7px 8px; margin: 0 -8px; border: 0; border-radius: 6px;
              background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .sum-story:hover, .sum-story:focus-visible { background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -157,7 +162,7 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 /* ---- phone: two tiles a row; wide tables scroll inside their panel with the first column fixed ---- */
 @media (max-width: 899px) {
   .sum-cards { grid-template-columns: minmax(0, 1fr); }
-  .sum-news { grid-template-columns: minmax(0, 1fr); }
+  .sum-news-cols { grid-template-columns: minmax(0, 1fr); }
   .sum-links { display: flex; }
   .etf-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .etf-stat strong { font-size: 18px; }
