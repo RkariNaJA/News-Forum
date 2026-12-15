@@ -336,4 +336,4 @@
 - **2026-12-15**: My holdings can take what you paid: an optional total in baht per asset (new `paid` column, added to
   old databases at start). Rows with it show the gain or loss since bought, in baht and %, and the total adds those up
   ("3 of 4 holdings" when not all have one). Updating an amount without paid keeps the old figure. Summary screenshot
-  retaken with made-up amounts. Assets `?v=50`.
+  retaken with made-up amounts. The Since bought header lines up with its numbers (px column widths). Assets `?v=51`.
