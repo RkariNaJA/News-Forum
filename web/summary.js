@@ -10,7 +10,7 @@ const SUMMARY_HEADLINES = 4;            // a column
 const SUMMARY_NEWS = [["markets", "Crypto & Investing"], ["tech", "AI"]];   // news tabs: view, label
 const SUMMARY_CARDS = [
   { id: "holdings", title: "My holdings", wide: true, every: SUMMARY_PRICES_MS, load: loadHoldings,   // holdings.js
-    render: summaryHoldings },
+    render: summaryHoldings, foldable: true },   // the arrow folds it down to its Total value line
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
   { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
   { id: "dxy", view: "currency", page: "Currency to THB", title: "US Dollar Index (DXY)", url: "/api/quotes",
@@ -41,11 +41,37 @@ function summaryShell(c) {
   const head = el("div", "sum-head");
   head.append(el("h3", "fw-heading", c.title));
   if (c.view) head.append(summaryOpen(c.view, c.page, "btn ghost sum-open", "Open →"));
+  if (c.foldable) head.append(summaryFold(card, c));
   const body = el("div", "sum-body");
   body.id = `sum-${c.id}`;
   body.append(el("p", "muted", "Loading…"));
   card.append(head, body);
   return card;
+}
+
+// The arrow of a foldable card: folded, the card keeps only its first figure (css/pages.css .sum-card.folded).
+// Kept per browser, as "sum-fold-<id>"; the class is on the card, so the minute's redraw keeps it.
+function summaryFold(card, c) {
+  const key = `sum-fold-${c.id}`;
+  const b = el("button", "btn icon sum-fold");
+  b.type = "button";
+  const icon = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2",
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(svg("path", { d: "M6 9l6 6 6-6" }));
+  b.append(icon);
+  const set = (folded) => {
+    card.classList.toggle("folded", folded);
+    b.setAttribute("aria-expanded", String(!folded));
+    b.title = folded ? `Show all of ${c.title}` : `Minimise ${c.title}`;
+    b.setAttribute("aria-label", b.title);
+  };
+  set(store(key) === "1");
+  b.addEventListener("click", () => {
+    const folded = !card.classList.contains("folded");
+    store(key, folded ? "1" : "0");
+    set(folded);
+  });
+  return b;
 }
 
 function summaryOpen(view, page, cls, text) {

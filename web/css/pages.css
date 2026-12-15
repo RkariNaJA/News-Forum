@@ -139,6 +139,10 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .sum-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sum-cards .fw-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .sum-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+/* a foldable card's arrow (summary.js summaryFold); folded, only the first figure stays */
+.sum-fold svg { width: 18px; height: 18px; transition: transform .15s; }
+.sum-card.folded .sum-fold svg { transform: rotate(-90deg); }
+.sum-card.folded .hold-view > :not(.sum-big), .sum-card.folded .hold-form { display: none; }
 .sum-open { padding: 4px 10px; font-size: 13px; }
 .sum-big { display: flex; flex-direction: column; gap: 2px; }
 .sum-big-line { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }

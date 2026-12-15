@@ -348,3 +348,5 @@
   the price chips; it opens Summary. New chip rules for TRON, Avalanche, Optimism and Arbitrum (Avalanche and Tron
   only with a crypto word, Optimism only as a network name). My holdings has an eye next to Total value that hides
   every baht figure and amount on the card, remembered per browser. Assets `?v=54`.
+- **2026-12-15**: My holdings has an arrow at its top right that minimises the card to its Total value line,
+  remembered per browser. Assets `?v=55`.

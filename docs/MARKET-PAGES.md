@@ -214,6 +214,9 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   **Hiding the amounts:** the eye next to *Total value* turns every baht figure and amount on the card into `฿••••`
   and `••`; the percentages stay. It is kept per browser (localStorage `holdings-hidden`) and redraws the card from
   its last answer without fetching.
+  **Minimising:** the arrow at the card's top right (`summaryFold` in summary.js, for a card with `foldable`) folds it
+  down to the Total value line, hiding the since-bought line, the rows, the note and the form; kept per browser
+  (localStorage `sum-fold-holdings`), and the minute's redraw keeps it folded.
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the
