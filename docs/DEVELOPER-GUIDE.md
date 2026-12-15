@@ -508,7 +508,7 @@ Consolas and Georgia when offline. `tests/test_ui_css.py` checks the text colour
   some.
 - Caveats of the market pages (SoSoValue, FedWatch, TradingView's layout) are in
   [`MARKET-PAGES.md`](MARKET-PAGES.md#9-caveats).
-- The test-count badge in the README is static.
+- The "tests passing" badge in the README is fixed text, not a CI result: run the tests (§9) to know.
 
 ## 9. Tests
 
