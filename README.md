@@ -8,12 +8,12 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-344%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 344 passing">
+  <img src="https://img.shields.io/badge/tests-346%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 346 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
-World, business, crypto and investing, Asia and AI news from public RSS feeds, with live market pages
-on top. It runs only on `127.0.0.1`, keeps what you have read and saved in a local SQLite file, and
+It collects world, business, crypto and investing, Asia and AI news from public RSS feeds, and adds live
+market pages. It runs only on `127.0.0.1`, keeps what you have read and saved in a local SQLite file, and
 needs no account or paid service.
 
 <p align="center">
@@ -22,30 +22,34 @@ needs no account or paid service.
 
 ## What it does
 
-- **One list, no duplicates.** Every source in one list, one sidebar item per section; a story carried by two feeds shows once.
-- **Market figures on every page.** A bar along the top slides by with Thai gold, USD/THB, Fear & Greed, the BTC ETF
-  flow and the next Fed meeting (each with its date when it isn't today's), then every coin and stock on the price
-  pages (Binance and Yahoo, refreshed each minute). It pauses under the mouse or a finger; click one to open its page.
-- **Dark or light.** Dark by default; the sun / moon button switches to the light theme and remembers it. Dark is near-black with purple
-  and mint (#01010D, #6331FB, #88F9CD); light is warm cream with blue and orange (#E9E5D6, #2589D8, #FF783D). A faint diagonal grid sits behind
-  the panels in both.
-- **Room to read.** The button in front of the logo (or `[`) shrinks the left menu to a strip of icons.
-- **Made for the phone too.** Under 900px wide the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
-- **Remembers you.** Read stories fade, each section shows its unread count, and starred stories stay in **Saved**.
-- **Stays short.** Only today's and yesterday's stories are kept; it fetches again every 2 hours while open.
-- **Prices on the stories.** A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move;
-  click it for the day chart.
-- **One card per story.** When several outlets report the same event, it shows once, with "3 sources" and links to the others.
-- **Your holdings in baht.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value
-  and today's gain or loss, updated every minute. The amounts stay in the database on your PC.
-- **Listen.** ▶ on a card (or `l`) reads out its outlet, headline and key sentences in a natural voice made on your PC
-  (Piper, open source): private, free, offline. Without the voice file it uses the browser's own voice.
-- **Following.** Follow words like "Nvidia" or "Thailand": they are highlighted on every card, and the Following section collects their stories.
-- **Filters.** Search headlines, pick one source, or show only today's or yesterday's stories.
-- **Reader pop-up.** Click a card for the whole story without ads or banners, with its 1–3 key sentences
-  highlighted (picked on your PC, no AI).
-- **A broken feed doesn't break the page.** "25 sources OK" at the top right, or which ones are down and why.
-- **Keyboard-friendly.** `←` `→` sections, `j` `k` stories, `Enter` open, `s` save, `l` listen, `/` search, `?` for all.
+- Every source goes into one list, with one sidebar item per section. A story carried by two feeds shows once.
+- A bar along the top of every page slides through Thai gold, USD/THB, Fear & Greed, the BTC ETF flow and the next
+  Fed meeting (each dated when the figure isn't today's), then every coin and stock on the price pages. Prices come
+  from Binance and Yahoo and refresh each minute. The bar pauses under the mouse or a finger, and clicking an item
+  opens its page.
+- The page is dark by default, near-black with purple and mint (#01010D, #6331FB, #88F9CD). The sun / moon button
+  switches to a light theme of warm cream with blue and orange (#E9E5D6, #2589D8, #FF783D) and remembers your choice.
+  Both have a faint diagonal grid behind the panels.
+- The button in front of the logo (or `[`) shrinks the left menu to a strip of icons, leaving more room to read.
+- On a screen under 900px wide, such as a phone, the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
+- Read stories fade, each section shows its unread count, and starred stories stay in Saved.
+- It keeps only today's and yesterday's stories, and fetches again every 2 hours while open.
+- A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move. Click the chip for the day chart.
+- When several outlets report the same event, it gets one card that says "3 sources" and links to the others.
+- **My holdings.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value in baht and today's gain or loss,
+  updated every minute. The amounts stay in the database on your PC.
+- **Listen.** The ▶ button on a card (or `l`) reads out the outlet, the headline and the key sentences. The voice is Piper, an
+  open-source voice that runs on your PC, so listening is private and free and works without internet. Without the
+  voice file, it uses the browser's own voice.
+- **Following.** Follow words like "Nvidia" or "Thailand" and they are highlighted on every card, while the Following section
+  collects their stories.
+- You can search headlines, pick one source, or show only today's or yesterday's stories.
+- **Reader pop-up.** Click a card to read the whole story in a pop-up without ads or banners. Its 1 to 3 key sentences are highlighted;
+  your PC picks them itself, without AI.
+- If a feed breaks, the rest of the page still works. The top right says "25 sources OK", or lists which feeds are
+  down and why.
+- On the keyboard, `←` `→` change section, `j` `k` move between stories, `Enter` opens one, `s` saves, `l` listens,
+  `/` searches and `?` shows every key.
 
 | Section | Sources |
 |---|---|
@@ -99,8 +103,8 @@ optional settings in `.env` (the BTC ETF key, Telegram price messages), see the
 [developer guide](docs/DEVELOPER-GUIDE.md#1-setup). To add or remove a news source, edit
 [`feeds.json`](feeds.json) and restart.
 
-> **Needs internet** for the feeds and market data. **No login:** it listens only on `127.0.0.1`, so
-> other devices can't reach it, unless you add your own phone or PC through Tailscale (below).
+> It needs internet for the feeds and market data. There is no login because it listens only on `127.0.0.1`,
+> so other devices can't reach it unless you add your own phone or PC through Tailscale (below).
 
 ## Running on your phone
 
