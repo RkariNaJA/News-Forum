@@ -101,6 +101,10 @@ def create_app(feeds_path: Path, db_path: Path,
                          for i in grouped.get(a["id"], []) if i != a["id"] and i in rows]
         return articles
 
+    def tab_counts() -> dict[str, int]:
+        """Unread stories per tab, the same story at several outlets once (as the list folds it)."""
+        return store.counts(story_groups()[0])
+
     def stale_feeds(feeds: list[dict], force: bool) -> list[dict]:
         if force:
             return feeds
@@ -142,7 +146,7 @@ def create_app(feeds_path: Path, db_path: Path,
         if view not in VIEWS:
             raise HTTPException(400, f"view must be one of {', '.join(VIEWS)}")
         return {"view": view, "articles": with_others(store.list_articles(view, (q or "").strip() or None)),
-                "counts": store.counts()}
+                "counts": tab_counts()}
 
     @app.get("/api/topics")
     def list_topics():
@@ -156,7 +160,7 @@ def create_app(feeds_path: Path, db_path: Path,
         if len(store.topics()) >= topic_rules.MAX_TOPICS:
             raise HTTPException(400, f"You can follow up to {topic_rules.MAX_TOPICS} topics")
         store.add_topic(word)
-        return {"topics": store.topics(), "counts": store.counts()}
+        return {"topics": store.topics(), "counts": tab_counts()}
 
     @app.get("/api/holdings")
     def list_holdings():
@@ -178,24 +182,24 @@ def create_app(feeds_path: Path, db_path: Path,
     @app.post("/api/topics/remove")
     def unfollow_topic(body: TopicBody):
         store.remove_topic(" ".join(body.word.split()))
-        return {"topics": store.topics(), "counts": store.counts()}
+        return {"topics": store.topics(), "counts": tab_counts()}
 
     @app.get("/api/counts")
     def counts():
         """Unread counts per tab, without the stories (for the tab badges)."""
-        return store.counts()
+        return tab_counts()
 
     @app.post("/api/articles/{article_id}/read")
     def set_read(article_id: int, body: FlagBody):
         if not store.set_flag(article_id, "is_read", body.value):
             raise HTTPException(404, "article not found")
-        return {"ok": True, "counts": store.counts()}
+        return {"ok": True, "counts": tab_counts()}
 
     @app.post("/api/articles/{article_id}/saved")
     def set_saved(article_id: int, body: FlagBody):
         if not store.set_flag(article_id, "saved", body.value):
             raise HTTPException(404, "article not found")
-        return {"ok": True, "counts": store.counts()}
+        return {"ok": True, "counts": tab_counts()}
 
     @app.get("/api/articles/{article_id}/detail")
     def detail(article_id: int, retry: bool = False):
@@ -244,7 +248,7 @@ def create_app(feeds_path: Path, db_path: Path,
 
     @app.post("/api/articles/read-all")
     def read_all(body: IdsBody):
-        return {"updated": store.mark_all_read(body.ids), "counts": store.counts()}
+        return {"updated": store.mark_all_read(body.ids), "counts": tab_counts()}
 
     @app.get("/api/status")
     def status():

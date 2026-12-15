@@ -290,16 +290,24 @@ class Store:
         with self._conn() as c:
             return {r["name"]: dict(r) for r in c.execute("SELECT * FROM feed_status")}
 
-    def counts(self, now: datetime | None = None) -> dict[str, int]:
-        """Unread counts per tab."""
+    def counts(self, grouped: dict[int, list[int]] | None = None, now: datetime | None = None) -> dict[str, int]:
+        """Unread stories per tab (saved: every saved one). grouped is clusters.groups(): the same story at several
+        outlets is one card in the list, so it counts once, and stays unread while any outlet's copy is."""
         since = ((now or _now()) - timedelta(hours=24)).isoformat()
+        grouped = grouped or {}
         with self._conn() as c:
-            out = {r["category"]: r["n"] for r in c.execute(
-                "SELECT category, COUNT(*) n FROM articles WHERE is_read=0 GROUP BY category")}
-            out["today"] = c.execute(
-                "SELECT COUNT(*) FROM articles WHERE is_read=0 AND published >= ?", (since,)
-            ).fetchone()[0]
-            out["saved"] = c.execute("SELECT COUNT(*) FROM articles WHERE saved=1").fetchone()[0]
-            unread = c.execute("SELECT title, summary FROM articles WHERE is_read=0").fetchall()
-        out["following"] = len(self._following(unread))
+            unread = c.execute("SELECT id, category, published, title, summary FROM articles WHERE is_read=0"
+                               ).fetchall()
+            saved = [r["id"] for r in c.execute("SELECT id FROM articles WHERE saved=1")]
+
+        def stories(ids) -> int:
+            return len({grouped[i][0] if i in grouped else i for i in ids})
+
+        by_tab: dict[str, list[int]] = {}
+        for r in unread:
+            by_tab.setdefault(r["category"], []).append(r["id"])
+        out = {tab: stories(ids) for tab, ids in by_tab.items()}
+        out["today"] = stories(r["id"] for r in unread if r["published"] >= since)
+        out["saved"] = stories(saved)
+        out["following"] = stories(r["id"] for r in self._following(unread))
         return out

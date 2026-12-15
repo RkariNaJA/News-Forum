@@ -330,3 +330,6 @@
   were robotic): Piper (`piper-tts` 1.9.1, open source, offline) in new `news/voice.py`, voice `en_US-lessac-medium`
   in `data/voices/` (git-ignored; `NEWS_VOICE` picks another). `GET /api/voice`, `GET /api/articles/{id}/listen` (a
   WAV; the last 30 kept). The page plays it, and falls back to the browser's voice without it. Assets `?v=49`.
+- **2026-12-15**: Tab counts match the cards. A story carried by several outlets is one card, and the unread
+  number next to each section now counts it once too (it stays unread while any outlet's copy is). Before,
+  each outlet's copy counted, so World could say 308 over 278 cards.

@@ -295,3 +295,26 @@ def test_version_ignores_files_that_are_not_python(tmp_path):
     client, code = version_client(tmp_path)
     (code / "notes.txt").write_text("hi\n", encoding="utf-8")
     assert client.get("/api/version").json()["stale"] is False
+
+
+def test_counts_fold_the_same_story_from_two_outlets(tmp_path):
+    feeds = tmp_path / "feeds.json"
+    feeds.write_text(json.dumps({"feeds": [{"name": "One", "url": "https://one/rss", "category": "world"},
+                                           {"name": "Two", "url": "https://two/rss", "category": "world"}]}),
+                     encoding="utf-8")
+    now = datetime.now(timezone.utc).isoformat()
+
+    def item(src, n, title):
+        return {"link": f"https://{src}/{n}", "title": title, "summary": "", "source": src,
+                "category": "world", "image": None, "published": now}
+
+    def fake_fetch(todo):
+        return {"One": ([item("One", 1, "Earthquake strikes northern Japan coast"),
+                         item("One", 2, "Markets rally on rate hopes")], None),
+                "Two": ([item("Two", 1, "Earthquake strikes Japan's northern coast, dozens hurt")], None)}
+
+    client = local_client(create_app(feeds, tmp_path / "news.db", fetcher=fake_fetch))
+    client.post("/api/refresh")
+    data = client.get("/api/articles?view=world").json()
+    assert len(data["articles"]) == 3 and data["counts"]["world"] == 2 and data["counts"]["today"] == 2
+    assert client.get("/api/counts").json()["world"] == 2

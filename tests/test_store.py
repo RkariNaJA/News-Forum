@@ -55,6 +55,24 @@ def test_flags_and_counts(store):
         store.set_flag(ids[0], "title", True)
 
 
+def test_counts_count_a_story_carried_by_several_outlets_once(store):
+    store.add_articles([art("https://a/1", "world", 3), art("https://a/2", "asia", 2),
+                        art("https://a/3", "world", 1)], now=NOW)
+    one, two, three = (a["id"] for a in sorted(store.list_articles("today", now=NOW), key=lambda a: a["link"]))
+    grouped = {one: [two, one], two: [two, one]}            # clusters.groups(): the same story, newest first
+    assert store.counts(now=NOW)["today"] == 3              # without groups every outlet's copy counts
+    c = store.counts(grouped, now=NOW)
+    assert (c["today"], c["world"], c["asia"]) == (2, 2, 1)   # one card per story, as the list shows it
+    store.set_flag(two, "is_read", True)
+    c = store.counts(grouped, now=NOW)
+    assert (c["today"], c["world"], c.get("asia", 0)) == (2, 2, 0)   # still unread at the other outlet
+    store.set_flag(one, "is_read", True)
+    assert store.counts(grouped, now=NOW)["today"] == 1
+    store.set_flag(one, "saved", True)
+    store.set_flag(two, "saved", True)
+    assert store.counts(grouped, now=NOW)["saved"] == 1
+
+
 def test_prune_keeps_saved_articles(store):
     store.add_articles([art("https://old/1", hours_ago=24 * 40), art("https://old/2", hours_ago=24 * 40),
                         art("https://new/1")], now=NOW)
