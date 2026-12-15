@@ -302,3 +302,6 @@
   market-picks code and its tests are gone. Assets `?v=43`.
 - **2026-12-15**: The chart under Currency to THB is now the **US Dollar Index** (`CAPITALCOM:DXY`, daily candles) instead of
   USD to THB (`TVC:DXY` is not available in the free widget); clicking a row still opens that pair's day chart. Assets `?v=44`.
+- **2026-12-15**: The story list (cards, filters, tab counts, read / saved flags) and Refresh with its 2-hour
+  auto-refresh moved from `app.js` to a new `web/news.js` (loaded after `reader.js`, before `status.js`), so
+  `app.js` is 215 lines instead of 425. No change in behaviour. Assets `?v=45`.

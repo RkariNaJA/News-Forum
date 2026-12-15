@@ -138,3 +138,14 @@ def test_feed_health_and_source_status_live_in_status_js():
     order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
     assert order.index("status") == order.index("app") - 1   # its functions are there before app.js wires them up
     assert len(app.splitlines()) < 450   # room under the 500-line limit again
+
+
+def test_story_list_and_refresh_live_in_news_js():
+    news = (ROOT / "web" / "news.js").read_text(encoding="utf-8")
+    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    for fn in ("function card(", "function render(", "async function load(", "async function refresh(",
+               "function autoRefreshIfDue("):
+        assert fn in news and fn not in app, fn
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    assert order.index("reader") < order.index("news") < order.index("status")   # before app.js's init() runs
+    assert len(app.splitlines()) < 250 and len(news.splitlines()) < 250

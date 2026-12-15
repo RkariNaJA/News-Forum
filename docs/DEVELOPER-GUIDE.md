@@ -366,17 +366,19 @@ Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, lo
 [`web/summary.js`](../web/summary.js) (the Summary page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/reader.js`](../web/reader.js) (the reader pop-up),
+[`web/news.js`](../web/news.js) (the story list, its filters and counts, read / saved flags and Refresh),
 [`web/status.js`](../web/status.js) (feed health, the Source status pop-up and the pop-ups' click-outside close),
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
 A script may use another's functions inside its own functions, but only at the top level if that script
-loads earlier: `app.js` runs `init()` as it loads, which calls `initReader()` and `closeOnBackdrop()`, so
-`reader.js` and `status.js` come first.
+loads earlier: `app.js` runs `init()` as it loads, which calls `initReader()`, `closeOnBackdrop()` and `refresh()`, so
+`reader.js`, `news.js` and `status.js` come first.
 Two more load first: `strip-data.js` (number/date formatting and the data strip's text, also a Node module for
 its tests) and `strip.js` (the sliding data strip, its prices and the shared market answers). `index.html` loads the scripts and
 the four stylesheets in `web/css/` with a version query (`?v=27`). **Raise that number whenever you
 change a JS or CSS file**, so a browser holding an older copy fetches the new one.
 
-[`web/app.js`](../web/app.js):
+[`web/app.js`](../web/app.js) (helpers, page switching, the shell, `init()`) and [`web/news.js`](../web/news.js) (cards, filters,
+counts, flags, Refresh and auto-refresh):
 
 - **Restart banner** (`#restart-alert`, `checkVersion`): asks `GET /api/version` at start, every minute and
   when the tab is shown again. `stale: true`, or a 404 (a server from before that endpoint), shows
@@ -586,7 +588,7 @@ News Forum/
 │   ├── store.py             ← SQLite (articles, feed status, reader cache)
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, status.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, reader.js, news.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/
