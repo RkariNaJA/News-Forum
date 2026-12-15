@@ -53,6 +53,12 @@ CREATE TABLE IF NOT EXISTS topics (
     word  TEXT PRIMARY KEY COLLATE NOCASE,
     added TEXT NOT NULL
 );
+-- What the user owns (news/holdings.py): one amount per asset, for Summary's My holdings card.
+CREATE TABLE IF NOT EXISTS holdings (
+    asset  TEXT PRIMARY KEY,
+    amount REAL NOT NULL,
+    added  TEXT NOT NULL
+);
 """
 
 # Columns added after the first release; created on old databases by _migrate().
@@ -171,7 +177,23 @@ class Store:
         with self._lock, self._conn() as c:
             return c.execute("DELETE FROM topics WHERE word = ?", (word,)).rowcount == 1
 
+    def set_holding(self, asset: str, amount: float, now: datetime | None = None) -> None:
+        """Own this amount of the asset (checked by holdings.py); a new amount keeps the asset's place in the list."""
+        with self._lock, self._conn() as c:
+            c.execute("INSERT INTO holdings (asset, amount, added) VALUES (?, ?, ?)"
+                      " ON CONFLICT(asset) DO UPDATE SET amount=excluded.amount",
+                      (asset, amount, (now or _now()).isoformat()))
+
+    def remove_holding(self, asset: str) -> bool:
+        with self._lock, self._conn() as c:
+            return c.execute("DELETE FROM holdings WHERE asset = ?", (asset,)).rowcount == 1
+
     # ---- reads --------------------------------------------------------
+    def holdings(self) -> list[dict]:
+        """[{asset, amount}], in the order first added."""
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT asset, amount FROM holdings ORDER BY added, rowid")]
+
     def topics(self) -> list[str]:
         """Followed topics, in the order they were added."""
         with self._conn() as c:

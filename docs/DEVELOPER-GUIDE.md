@@ -323,6 +323,9 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `GET /api/topics`               |                                                                               | `{topics: [word, ...]}`: the followed topics, oldest first
 | `POST /api/topics`              | `{"word": str}`                                                               | `{topics, counts}`; 400 if it is not 2 to 40 characters with a letter or digit, or 30 are followed already
 | `POST /api/topics/remove`       | `{"word": str}`                                                               | `{topics, counts}`
+| `GET /api/holdings`             |                                                                               | `{holdings: [{asset, amount}]}`: Summary's My holdings, oldest first
+| `POST /api/holdings`            | `{"asset": str, "amount": number}`                                            | `{holdings}`; sets that asset's amount. 400 unless the asset is in `news/holdings.py`'s list and the amount is above 0 (up to 1e9)
+| `POST /api/holdings/remove`     | `{"asset": str}`                                                              | `{holdings}`
 | `GET /api/counts`               |                                                                               | `{tab: unread}`: the tab badges on their own, without the stories                                                                                                                                                                                                                                                                                                                                                                            |
 | `GET /api/fedwatch`             |                                                                               | `{next: {date, label, sep, decision}, upcoming: [...], target: {low, high, effr, as_of}, odds: {meeting, outcomes: [{move_bp, low, high, prob}], rate_before, rate_after, anchor, contracts: [{symbol, price, time}]}, errors: {name: message}, cme_url}`; a part that failed is `null` and named in `errors` (calendar, rate or futures)                                                                                                    |
 | `GET /api/etf`                  |                                                                               | `{funds: [{ticker, name, exchange, date, fee, price, prem_dsc, net_inflow, cum_inflow, net_assets, value_traded}], totals: {date, net_inflow, value_traded, net_assets, cum_inflow}, history: [[date, net_inflow], ...], missing: [ticker], as_of, error, needs_key, key_env, env_file, key_url, source_url}`; fee and `prem_dsc` are ratios (0.0025 = 0.25 %), money in US dollars. With no key, `needs_key` is true and nothing is fetched |
@@ -366,6 +369,7 @@ Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, lo
 [`web/fedwatch.js`](../web/fedwatch.js) (the FedWatch page),
 [`web/feargreed.js`](../web/feargreed.js) (the Fear & Greed panel),
 [`web/goldth.js`](../web/goldth.js) (the Gold TH Price page),
+[`web/holdings.js`](../web/holdings.js) (Summary's My holdings card),
 [`web/summary.js`](../web/summary.js) (the Summary page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/reader.js`](../web/reader.js) (the reader pop-up),
@@ -603,14 +607,15 @@ News Forum/
 │   ├── goldth.py            ← Gold TH Price page: Thai gold prices (ทองคำราคา.com), cached
 │   ├── quotes.py            ← the sliding bar's crypto (Binance) and stock (Yahoo) prices, cached
 │   ├── feeds.py             ← fetch + parse
+│   ├── holdings.py          ← the assets My holdings can value, and the amount check
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words
-│   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics)
+│   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics, holdings)
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, summary.js, prices.js, story-data.js, reader.js, news.js, status.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, summary.js, prices.js, story-data.js, reader.js, news.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

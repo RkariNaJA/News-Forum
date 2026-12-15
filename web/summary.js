@@ -1,4 +1,4 @@
-// News Forum Summary page: today's figures from the market pages on one screen (Gold TH Price and how it
+// News Forum Summary page: your holdings in baht (holdings.js), today's figures from the market pages on one screen (Gold TH Price and how it
 // compares with world gold, the US Dollar Index, the Crypto Fear & Greed Index, FedWatch, BTC ETF) and the newest
 // Crypto & Investing and AI headlines. It reads the same /api/... answers as those pages.
 // Loaded after strip-data.js, strip.js, goldth.js, feargreed.js, fedwatch.js and etf.js, whose formatters it
@@ -9,6 +9,8 @@ const SUMMARY_PRICES_MS = 60 * 1000;       // DXY: the server reuses Yahoo's ans
 const SUMMARY_HEADLINES = 4;            // a column
 const SUMMARY_NEWS = [["markets", "Crypto & Investing"], ["tech", "AI"]];   // news tabs: view, label
 const SUMMARY_CARDS = [
+  { id: "holdings", title: "My holdings", wide: true, every: SUMMARY_PRICES_MS, load: loadHoldings,   // holdings.js
+    render: summaryHoldings },
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
   { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
   { id: "dxy", view: "currency", page: "Currency to THB", title: "US Dollar Index (DXY)", url: "/api/quotes",
@@ -64,7 +66,7 @@ async function loadSummaryCard(c) {
     nodes = [summaryError(e.message)];
     c.loadedAt = 0;   // try again on the next minute's check
   }
-  $(`#sum-${c.id}`).replaceChildren(...nodes);
+  if (nodes) $(`#sum-${c.id}`).replaceChildren(...nodes);   // null: the card drew itself in place (holdings.js)
 }
 
 // ---- building blocks: one big figure, a row of label / value pairs, a small note ----

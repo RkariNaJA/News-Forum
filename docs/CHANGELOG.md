@@ -318,3 +318,7 @@
   - **Following**: followed topics stored in a new `topics` table (`GET/POST /api/topics`, `POST /api/topics/remove`),
     a Following section (shortcut 8) with a topics bar, and the words highlighted on every card.
   Assets `?v=46`.
+- **2026-12-15**: **My holdings** on Summary, at the user's request: enter what you own (the 14 coins, the 15 US
+  stocks, Thai gold bar in baht-weight) and the first card shows its value in baht and today's gain or loss, every
+  minute. Coins and stocks at the gold association's baht rate, Thai gold at its buy-back price. Amounts in a new
+  `holdings` table (`/api/holdings`, `news/holdings.py`); valued in the page (`web/holdings.js`, Node-tested). Assets `?v=47`.

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
-from . import config, topics as topic_rules
+from . import config, holdings as holding_rules, topics as topic_rules
 from .clusters import groups
 from .etf import BtcEtf
 from .quotes import Quotes
@@ -46,6 +46,11 @@ class IdsBody(BaseModel):
 
 class TopicBody(BaseModel):
     word: str = Field(max_length=200)
+
+
+class HoldingBody(BaseModel):
+    asset: str = Field(max_length=20)
+    amount: float = 0
 
 
 def create_app(feeds_path: Path, db_path: Path,
@@ -150,6 +155,23 @@ def create_app(feeds_path: Path, db_path: Path,
             raise HTTPException(400, f"You can follow up to {topic_rules.MAX_TOPICS} topics")
         store.add_topic(word)
         return {"topics": store.topics(), "counts": store.counts()}
+
+    @app.get("/api/holdings")
+    def list_holdings():
+        return {"holdings": store.holdings()}
+
+    @app.post("/api/holdings")
+    def set_holding(body: HoldingBody):
+        amount = holding_rules.clean_amount(body.amount)
+        if body.asset not in holding_rules.ASSETS or amount is None:
+            raise HTTPException(400, "Pick an asset from the list and an amount above 0")
+        store.set_holding(body.asset, amount)
+        return {"holdings": store.holdings()}
+
+    @app.post("/api/holdings/remove")
+    def remove_holding(body: HoldingBody):
+        store.remove_holding(body.asset)
+        return {"holdings": store.holdings()}
 
     @app.post("/api/topics/remove")
     def unfollow_topic(body: TopicBody):

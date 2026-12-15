@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-329%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 329 passing">
+  <img src="https://img.shields.io/badge/tests-335%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 335 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -36,6 +36,8 @@ needs no account or paid service.
 - **Prices on the stories.** A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move;
   click it for the day chart.
 - **One card per story.** When several outlets report the same event, it shows once, with "3 sources" and links to the others.
+- **Your holdings in baht.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value
+  and today's gain or loss, updated every minute. The amounts stay in the database on your PC.
 - **Following.** Follow words like "Nvidia" or "Thailand": they are highlighted on every card, and the Following section collects their stories.
 - **Filters.** Search headlines, pick one source, or show only today's or yesterday's stories.
 - **Reader pop-up.** Click a card for the whole story without ads or banners, with its 1–3 key sentences
@@ -58,7 +60,7 @@ needs no account or paid service.
 
 | Page | What it shows | Data from |
 |---|---|---|
-| **Summary** | Today's figures from Gold TH Price (and how it compares with world gold), the US Dollar Index, Fear & Greed, FedWatch and BTC ETF, and the newest crypto and AI headlines, on one page | those pages' sources and the news feeds |
+| **Summary** | What you own in baht (My holdings), today's figures from Gold TH Price (and how it compares with world gold), the US Dollar Index, Fear & Greed, FedWatch and BTC ETF, and the newest crypto and AI headlines, on one page | those pages' sources, the news feeds, and the amounts you enter |
 | **BTC ETF** | US spot Bitcoin ETFs: flows, net assets and prices, with a daily net-inflow chart | SoSoValue (free key) |
 | **FedWatch** | Countdown to the next Fed rate decision and the market's odds for each outcome | Fed, NY Fed, CBOT futures |
 | **Crypto Prices** | 14 coins, plus the Crypto Fear & Greed Index and its history | TradingView, alternative.me |
