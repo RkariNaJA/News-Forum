@@ -179,15 +179,25 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .hold-row:last-child { border-bottom: 0; }
 .hold-row strong, .hold-row > span:not(.hold-name) { font-family: var(--mono); text-align: right; }
 .hold-name { min-width: 0; overflow-wrap: anywhere; }
+.hold-head { padding: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.hold-row.hold-head > span { font-family: inherit; }
+.hold-table.paid .hold-row { grid-template-columns: minmax(0, 1fr) 7.5em 8.5em 11.5em auto; }   /* columns line up */
+.hold-since { margin: 2px 0 10px; font-family: var(--mono); font-size: 13px; }
 .hold-form { flex: none; flex-wrap: wrap; align-items: center; }
 .hold-asset, .hold-amount { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; padding: 0 10px; }
 .hold-asset { flex: 1 1 200px; min-width: 0; }
 .hold-amount { width: 9em; }
+.hold-paid { width: 11em; }
 @media (max-width: 560px) {
   .hold-row { grid-template-columns: minmax(0, 1fr) auto auto; }
   .hold-row { row-gap: 2px; }
-  .hold-name { grid-row: 1 / span 2; }
   .hold-row > strong { grid-column: 2; grid-row: 1; }
   .hold-row > span:nth-child(3) { grid-column: 2; grid-row: 2; font-size: 12px; }
-  .hold-row > .topic-x { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .hold-table.paid .hold-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .hold-row > .topic-x { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+  .hold-name { grid-row: 1 / span 2; }
+  .hold-row > .hold-gain { grid-column: 1 / span 2; grid-row: 3; font-size: 12px; }
+  .hold-row > .hold-gain:empty { display: none; }
+  .hold-row > .hold-gain:not(:empty)::before { content: "since bought "; font-family: var(--sans); }
+  .hold-head { display: none; }
 }

@@ -53,11 +53,12 @@ CREATE TABLE IF NOT EXISTS topics (
     word  TEXT PRIMARY KEY COLLATE NOCASE,
     added TEXT NOT NULL
 );
--- What the user owns (news/holdings.py): one amount per asset, for Summary's My holdings card.
+-- What the user owns (news/holdings.py): one amount per asset, and the total baht paid (NULL: not given).
 CREATE TABLE IF NOT EXISTS holdings (
     asset  TEXT PRIMARY KEY,
     amount REAL NOT NULL,
-    added  TEXT NOT NULL
+    added  TEXT NOT NULL,
+    paid   REAL
 );
 """
 
@@ -92,6 +93,8 @@ class Store:
             for col, typ in EXTRA_COLUMNS.items():
                 if col not in have:
                     c.execute(f"ALTER TABLE articles ADD COLUMN {col} {typ}")
+            if "paid" not in {r["name"] for r in c.execute("PRAGMA table_info(holdings)")}:
+                c.execute("ALTER TABLE holdings ADD COLUMN paid REAL")
 
     @contextmanager
     def _conn(self):
@@ -177,12 +180,14 @@ class Store:
         with self._lock, self._conn() as c:
             return c.execute("DELETE FROM topics WHERE word = ?", (word,)).rowcount == 1
 
-    def set_holding(self, asset: str, amount: float, now: datetime | None = None) -> None:
-        """Own this amount of the asset (checked by holdings.py); a new amount keeps the asset's place in the list."""
+    def set_holding(self, asset: str, amount: float, paid: float | None = None, now: datetime | None = None) -> None:
+        """Own this amount of the asset (checked by holdings.py), for paid baht in total; None keeps the paid already
+        stored. A new amount keeps the asset's place in the list."""
         with self._lock, self._conn() as c:
-            c.execute("INSERT INTO holdings (asset, amount, added) VALUES (?, ?, ?)"
-                      " ON CONFLICT(asset) DO UPDATE SET amount=excluded.amount",
-                      (asset, amount, (now or _now()).isoformat()))
+            c.execute("INSERT INTO holdings (asset, amount, added, paid) VALUES (?, ?, ?, ?)"
+                      " ON CONFLICT(asset) DO UPDATE SET amount=excluded.amount,"
+                      " paid=COALESCE(excluded.paid, holdings.paid)",
+                      (asset, amount, (now or _now()).isoformat(), paid))
 
     def remove_holding(self, asset: str) -> bool:
         with self._lock, self._conn() as c:
@@ -190,9 +195,9 @@ class Store:
 
     # ---- reads --------------------------------------------------------
     def holdings(self) -> list[dict]:
-        """[{asset, amount}], in the order first added."""
+        """[{asset, amount, paid}] (paid: total baht, or None), in the order first added."""
         with self._conn() as c:
-            return [dict(r) for r in c.execute("SELECT asset, amount FROM holdings ORDER BY added, rowid")]
+            return [dict(r) for r in c.execute("SELECT asset, amount, paid FROM holdings ORDER BY added, rowid")]
 
     def topics(self) -> list[str]:
         """Followed topics, in the order they were added."""

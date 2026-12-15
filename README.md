@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-346%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 346 passing">
+  <img src="https://img.shields.io/badge/tests-350%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 350 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -37,7 +37,8 @@ needs no account or paid service.
 - A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move. Click the chip for the day chart.
 - When several outlets report the same event, it gets one card that says "3 sources" and links to the others.
 - **My holdings.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value in baht and today's gain or loss,
-  updated every minute. The amounts stay in the database on your PC.
+  updated every minute. Add what you paid in baht to see your gain or loss since you bought. The amounts stay in the
+  database on your PC.
 - **Listen.** The ▶ button on a card (or `l`) reads out the outlet, the headline and the key sentences. The voice is Piper, an
   open-source voice that runs on your PC, so listening is private and free and works without internet. Without the
   voice file, it uses the browser's own voice.
@@ -85,7 +86,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 | <img src="Pic/fedwatch.png" alt="FedWatch page: countdown to the next FOMC decision and rate odds" width="440"><br><sub><b>FedWatch</b></sub> | <img src="Pic/crypto-prices.png" alt="Crypto Prices: live price table for 14 coins" width="440"><br><sub><b>Crypto Prices</b></sub> |
 | <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold, crude oil, Nasdaq 100, S&amp;P 500 and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
 | <img src="Pic/gold-th-price.png" alt="Gold TH Price: Thai gold price cards and today's announcements" width="440"><br><sub><b>Gold TH Price</b></sub> | <img src="Pic/currency-to-thb.png" alt="Currency to THB: four rates and a US Dollar Index (DXY) chart" width="440"><br><sub><b>Currency to THB</b></sub> |
-| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: My holdings in baht with made-up amounts, then Thai gold, Thai gold against world gold, the US Dollar Index and Fear and Greed cards" width="440"><br><sub><b>Summary</b></sub> |
+| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: My holdings in baht with made-up amounts and what was paid, the gain since bought, then Thai gold, Thai gold against world gold, the US Dollar Index and Fear and Greed cards" width="440"><br><sub><b>Summary</b></sub> |
 | <img src="Pic/following.png" alt="Following: the topics Bitcoin, Nvidia and G20 highlighted in the stories, a G20 story carried by 3 sources, and an Nvidia price chip" width="440"><br><sub><b>Following</b> with price chips and a story from 3 sources</sub> | |
 
 ## Running it

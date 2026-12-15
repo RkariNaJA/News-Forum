@@ -39,3 +39,23 @@ test("a missing price leaves that row out of the total", () => {
   assert.equal(noRate.rows[0].value, null);
   assert.equal(noRate.pct, 0);
 });
+
+test("gain since bought per row and in total", () => {
+  const v = holdingsValue([{ asset: "BTC", amount: 0.05, paid: 70000 }, { asset: "NVDA", amount: 10, paid: null }],
+    quotes, goldth, T);
+  assert.deepEqual(v.rows.map((r) => [r.asset, r.paid, r.gain]), [["BTC", 70000, 6500], ["NVDA", null, null]]);
+  assert.equal(Math.round(v.rows[0].gainPct * 10000) / 10000, 9.2857);
+  assert.equal(v.rows[1].gainPct, null);
+  assert.deepEqual([v.gain, v.paidCount, v.count], [6500, 1, 2]);
+  assert.equal(Math.round(v.gainPct * 10000) / 10000, 9.2857);
+});
+
+test("no price right now means no gain, and the total gain leaves it out", () => {
+  const v = holdingsValue([{ asset: "BTC", amount: 1, paid: 1000000 }, { asset: "THGOLD", amount: 1, paid: 50000 }],
+    { error: "timeout" }, goldth, T);
+  assert.equal(v.rows[0].gain, null);
+  assert.deepEqual([v.gain, v.paidCount, v.count], [9250, 1, 2]);
+  assert.equal(Math.round(v.gainPct * 100) / 100, 18.5);
+  const none = holdingsValue([{ asset: "BTC", amount: 1 }], quotes, goldth, T);
+  assert.deepEqual([none.rows[0].paid, none.rows[0].gain, none.gain, none.gainPct, none.paidCount], [null, null, 0, 0, 0]);
+});

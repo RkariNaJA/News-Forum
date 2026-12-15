@@ -333,3 +333,7 @@
 - **2026-12-15**: Tab counts match the cards. A story carried by several outlets is one card, and the unread
   number next to each section now counts it once too (it stays unread while any outlet's copy is). Before,
   each outlet's copy counted, so World could say 308 over 278 cards.
+- **2026-12-15**: My holdings can take what you paid: an optional total in baht per asset (new `paid` column, added to
+  old databases at start). Rows with it show the gain or loss since bought, in baht and %, and the total adds those up
+  ("3 of 4 holdings" when not all have one). Updating an amount without paid keeps the old figure. Summary screenshot
+  retaken with made-up amounts. Assets `?v=50`.

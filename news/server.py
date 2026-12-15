@@ -52,6 +52,7 @@ class TopicBody(BaseModel):
 class HoldingBody(BaseModel):
     asset: str = Field(max_length=20)
     amount: float = 0
+    paid: float | None = None   # total baht; left out keeps the one stored
 
 
 def create_app(feeds_path: Path, db_path: Path,
@@ -171,7 +172,10 @@ def create_app(feeds_path: Path, db_path: Path,
         amount = holding_rules.clean_amount(body.amount)
         if body.asset not in holding_rules.ASSETS or amount is None:
             raise HTTPException(400, "Pick an asset from the list and an amount above 0")
-        store.set_holding(body.asset, amount)
+        paid = None if body.paid is None else holding_rules.clean_paid(body.paid)
+        if body.paid is not None and paid is None:
+            raise HTTPException(400, "Paid must be an amount in baht above 0")
+        store.set_holding(body.asset, amount, paid)
         return {"holdings": store.holdings()}
 
     @app.post("/api/holdings/remove")

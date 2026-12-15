@@ -196,15 +196,18 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
 ## 8. Summary
 
 - **My holdings** (`holdings.js`, the first card, full width): what you own, valued in baht every minute. The
-  amounts are the server's (`holdings` table; `GET /api/holdings`, `POST /api/holdings` `{asset, amount}` to set one,
+  amounts are the server's (`holdings` table; `GET /api/holdings`, `POST /api/holdings` `{asset, amount, paid?}` to set one,
   `POST /api/holdings/remove` `{asset}`); the assets are `news/holdings.py`'s `ASSETS`: Thai gold bar (`THGOLD`, in
   baht-weight), the 14 coins and the 15 US stocks, the same list as `HOLDING_ASSETS` in `holdings.js`
   (`tests/test_holdings.py` checks). `holdingsValue()` prices coins and stocks from `/api/quotes` times the gold
   association's newest baht rate (the top bar's USD/THB), and Thai gold at the bar's buy-back price; today's change is
   the quote's change (since 00:00 UTC for coins, the previous close for stocks) or the bar's `change_today` (0 before
   the day's first announcement). A row without a price shows "–" and is left out of the total. The card draws
-  itself in place, so its form keeps what you typed through the minute's refresh. Gain since you bought is not
-  tracked (no purchase prices are kept).
+  itself in place, so its form keeps what you typed through the minute's refresh. **Since bought:** an optional total
+  baht paid per asset (`paid`, NULL when not given; saving a new amount without it keeps the old one). Rows with it
+  get a *Since bought* column (value − paid, and % of paid), and the total gets a line adding those rows up, with
+  "N of M holdings" when not every row has one. A row without a price right now has no gain and stays out of that line.
+  The gain is in baht, so it includes the dollar's move against the baht.
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the

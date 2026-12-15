@@ -32,14 +32,15 @@ function bahtRate(goldth) {
   return r ? r.thb : null;
 }
 
-// holdings: [{asset, amount}]; quotes: /api/quotes (or {error}); goldth: /api/goldth (or {error});
+// holdings: [{asset, amount, paid}] (paid: total baht, or null); quotes: /api/quotes (or {error}); goldth: /api/goldth (or {error});
 // today: the Bangkok date (YYYY-MM-DD). Each row's value and today's change in baht, null where no price came back.
 // Coins and stocks: price × amount × the baht rate, and their change (since 00:00 UTC for coins, the previous close
 // for stocks) the same way. Thai gold: the bar's buy-back price (what a shop pays you) and its change since the
-// day's first announcement, 0 before today's first one.
+// day's first announcement, 0 before today's first one. Since bought: value − paid, and that as a % of paid, for the
+// rows with both; the total's gain adds up those rows (paidCount of count).
 function holdingsValue(holdings, quotes, goldth, today) {
   const rate = bahtRate(goldth), g = goldth && goldth.latest;
-  const rows = holdings.map(({ asset, amount }) => {
+  const rows = holdings.map(({ asset, amount, paid = null }) => {
     const a = HOLDING_ASSETS.find((x) => x.id === asset) || { id: asset, name: asset, group: "" };
     let value = null, change = null;
     if (a.group === "thgold") {
@@ -51,12 +52,17 @@ function holdingsValue(holdings, quotes, goldth, today) {
       const q = quotes && Array.isArray(quotes[a.group]) ? quotes[a.group].find((x) => x.symbol === a.id) : null;
       if (q && rate) { value = q.price * amount * rate; change = q.change * amount * rate; }
     }
-    return { asset: a.id, name: a.name, unit: a.unit || "", amount, value, change };
+    const gain = value !== null && paid ? value - paid : null;
+    return { asset: a.id, name: a.name, unit: a.unit || "", amount, value, change,
+      paid: paid || null, gain, gainPct: gain === null ? null : gain / paid * 100 };
   });
   const priced = rows.filter((r) => r.value !== null);
   const total = priced.reduce((s, r) => s + r.value, 0), change = priced.reduce((s, r) => s + r.change, 0);
   const before = total - change;
-  return { rows, total, change, pct: before > 0 ? change / before * 100 : 0, rate, missing: rows.length - priced.length };
+  const bought = rows.filter((r) => r.gain !== null);
+  const gain = bought.reduce((s, r) => s + r.gain, 0), paid = bought.reduce((s, r) => s + r.paid, 0);
+  return { rows, total, change, pct: before > 0 ? change / before * 100 : 0, rate, missing: rows.length - priced.length,
+    gain, gainPct: paid > 0 ? gain / paid * 100 : 0, paidCount: bought.length, count: rows.length };
 }
 
 if (typeof module === "object") module.exports = { HOLDING_ASSETS, bahtRate, holdingsValue };
@@ -71,6 +77,7 @@ async function loadHoldings() {
 
 const wholeBaht = (v) => `฿${fmtBaht(Math.round(v))}`;
 const fmtAmount = (v) => v.toLocaleString("en-US", { maximumFractionDigits: 8 });
+const signedPct = (v, digits) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}%`;
 
 // Drawn in place (returns null), so the form and anything half typed in it survive the minute's refresh
 function summaryHoldings(d) {
@@ -91,13 +98,26 @@ function holdingsView({ holdings, quotes, goldth }) {
   }
   const v = holdingsValue(holdings, quotes, goldth, bangkokDay());
   const cls = goldClass(Math.round(v.change));
-  const pct = `${v.pct > 0 ? "+" : v.pct < 0 ? "−" : ""}${Math.abs(v.pct).toFixed(2)}%`;
-  const out = [sumBig("Total value", wholeBaht(v.total), "", el("span", cls || "muted", `${signedBaht(Math.round(v.change))} (${pct}) today`))];
-  const table = el("div", "hold-table");
+  const out = [sumBig("Total value", wholeBaht(v.total), "",
+    el("span", cls || "muted", `${signedBaht(Math.round(v.change))} (${signedPct(v.pct, 2)}) today`))];
+  if (v.paidCount) {
+    out.push(el("p", `hold-since ${goldClass(Math.round(v.gain)) || "muted"}`,
+      `${signedBaht(Math.round(v.gain))} (${signedPct(v.gainPct, 2)}) since bought`
+      + (v.paidCount < v.count ? ` · ${v.paidCount} of ${v.count} holdings` : "")));
+  }
+  const anyPaid = v.rows.some((r) => r.paid);
+  const table = el("div", anyPaid ? "hold-table paid" : "hold-table");
+  if (anyPaid) {
+    const head = el("div", "hold-row hold-head");
+    head.append(el("span", "hold-name", ""), el("span", null, "Value"), el("span", null, "Today"),
+      el("span", null, "Since bought"), el("span"));
+    table.append(head);
+  }
   for (const r of v.rows) {
     const row = el("div", "hold-row");
     const name = el("span", "hold-name");
-    name.append(el("b", null, r.name), el("span", "muted", ` ${fmtAmount(r.amount)}${r.unit ? ` ${r.unit}` : ` ${r.asset}`}`));
+    name.append(el("b", null, r.name), el("span", "muted", ` ${fmtAmount(r.amount)}${r.unit ? ` ${r.unit}` : ` ${r.asset}`}`
+      + (r.paid ? ` · paid ${wholeBaht(r.paid)}` : "")));
     const x = el("button", "topic-x", "×");
     x.type = "button";
     x.title = `Remove ${r.name}`;
@@ -106,14 +126,24 @@ function holdingsView({ holdings, quotes, goldth }) {
     row.append(name,
       el("strong", null, r.value === null ? "–" : wholeBaht(r.value)),
       el("span", r.change === null ? "muted" : goldClass(Math.round(r.change)) || "muted", r.change === null ? "no price" : signedBaht(Math.round(r.change))),
+      ...(anyPaid ? [sinceCell(r)] : []),
       x);
     table.append(row);
   }
   out.push(table);
   out.push(sumNote((v.rate ? `Coins and stocks at the gold association's ${v.rate.toFixed(2)} baht per dollar; ` : "No baht rate yet, so coins and stocks show no value; ")
     + "Thai gold at its buy-back price. Today: coins since 07:00, stocks since the previous US close, gold since the day's first price."
-    + (v.missing ? ` ${v.missing} without a price right now; the total leaves ${v.missing === 1 ? "it" : "them"} out.` : "")));
+    + (v.missing ? ` ${v.missing} without a price right now; the total leaves ${v.missing === 1 ? "it" : "them"} out.` : "")
+    + (anyPaid ? " Since bought: what it is worth now minus what you paid." : "")));
   return out;
+}
+
+// A row's gain since bought, for the column shown once any row has a paid figure; empty for a row without one
+function sinceCell(r) {
+  if (!r.paid) return el("span", "hold-gain muted", "");
+  if (r.gain === null) return el("span", "hold-gain muted", "–");
+  return el("span", `hold-gain ${goldClass(Math.round(r.gain)) || "muted"}`,
+    `${signedBaht(Math.round(r.gain))} (${signedPct(r.gainPct, 1)})`);
 }
 
 function holdingForm() {
@@ -133,19 +163,24 @@ function holdingForm() {
   const amount = el("input", "hold-amount");
   Object.assign(amount, { type: "number", min: "0", step: "any", placeholder: "Amount", required: true });
   amount.setAttribute("aria-label", "Amount you own");
+  const paid = el("input", "hold-amount hold-paid");
+  Object.assign(paid, { type: "number", min: "0", step: "any", placeholder: "Paid ฿ (optional)" });
+  paid.setAttribute("aria-label", "Total paid in baht (optional; left empty keeps what you entered before)");
   const save = el("button", "btn", "Save");
   save.type = "submit";
   const msg = el("p", "topic-msg hold-msg");
   msg.setAttribute("role", "status");
-  form.append(pick, amount, save, msg);
+  form.append(pick, amount, paid, save, msg);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (await changeHolding("/api/holdings", { asset: pick.value, amount: Number(amount.value) })) amount.value = "";
+    const body = { asset: pick.value, amount: Number(amount.value) };
+    if (paid.value !== "") body.paid = Number(paid.value);
+    if (await changeHolding("/api/holdings", body)) { amount.value = ""; paid.value = ""; }
   });
   return form;
 }
 
-// Save or remove one, then redraw the card; the same asset again replaces its amount
+// Save or remove one, then redraw the card; the same asset again replaces its amount (and its paid, when given)
 async function changeHolding(path, body) {
   const msg = $("#sum-holdings .hold-msg");
   try {

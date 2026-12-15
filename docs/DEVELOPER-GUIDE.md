@@ -329,8 +329,8 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `GET /api/topics`               |                                                                               | `{topics: [word, ...]}`: the followed topics, oldest first
 | `POST /api/topics`              | `{"word": str}`                                                               | `{topics, counts}`; 400 if it is not 2 to 40 characters with a letter or digit, or 30 are followed already
 | `POST /api/topics/remove`       | `{"word": str}`                                                               | `{topics, counts}`
-| `GET /api/holdings`             |                                                                               | `{holdings: [{asset, amount}]}`: Summary's My holdings, oldest first
-| `POST /api/holdings`            | `{"asset": str, "amount": number}`                                            | `{holdings}`; sets that asset's amount. 400 unless the asset is in `news/holdings.py`'s list and the amount is above 0 (up to 1e9)
+| `GET /api/holdings`             |                                                                               | `{holdings: [{asset, amount, paid}]}`: Summary's My holdings, oldest first; `paid` is the total baht paid, or null
+| `POST /api/holdings`            | `{"asset": str, "amount": number, "paid"?: number}`                           | `{holdings}`; sets that asset's amount, and its paid when given (left out keeps the stored one). 400 unless the asset is in `news/holdings.py`'s list, the amount is above 0 (up to 1e9) and paid, if given, is above 0 (up to 1e12)
 | `POST /api/holdings/remove`     | `{"asset": str}`                                                              | `{holdings}`
 | `GET /api/voice`                |                                                                               | `{ready, voice}`: whether Listen's natural voice (Piper, `data/voices/`) can be used, and its name
 | `GET /api/articles/{id}/listen` |                                                                               | `audio/wav`: the outlet, headline and key sentences spoken by that voice; 503 (with the reason) when it can't, 404 for an unknown id
@@ -626,7 +626,7 @@ News Forum/
 │   ├── goldth.py            ← Gold TH Price page: Thai gold prices (ทองคำราคา.com), cached
 │   ├── quotes.py            ← the sliding bar's crypto (Binance) and stock (Yahoo) prices, cached
 │   ├── feeds.py             ← fetch + parse
-│   ├── holdings.py          ← the assets My holdings can value, and the amount check
+│   ├── holdings.py          ← the assets My holdings can value, and the amount and paid checks
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words
