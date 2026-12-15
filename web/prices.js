@@ -39,12 +39,12 @@ const PRICE_PAGES = {
     link: "https://www.tradingview.com/symbols/USDTHB/",
     detail: "in Thai baht for one unit of each currency (FX_IDC: interbank rates, not a bank's buying or selling rates). "
       + "The yen is per 1 yen; Thai banks quote it per 100 yen, so multiply by 100 to compare. "
-      + "Change is since the previous daily close. The chart below is USD to THB on daily candles; change the interval in its toolbar.",
+      + "Change is since the previous daily close. The chart below is the US Dollar Index (DXY) on daily candles; change the interval in its toolbar.",
     symbols: [
       ["FX_IDC:USDTHB", "USD to THB (Dollar)"], ["FX_IDC:JPYTHB", "JPY to THB (Yen)"],
       ["FX_IDC:EURTHB", "EUR to THB (Euro)"], ["FX_IDC:GBPTHB", "GBP to THB (Pound)"],
     ],
-    chart: "FX_IDC:USDTHB",
+    chart: "CAPITALCOM:DXY",   // the US Dollar Index; TVC:DXY and ICEUS:DX1! show "not available" in the free widget
   },
 };
 let pricesShown = null;   // "view/theme" of the widget on screen; it live-updates by itself

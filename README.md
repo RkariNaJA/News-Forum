@@ -59,7 +59,7 @@ needs no account or paid service.
 | **Crypto Prices** | 14 coins, plus the Crypto Fear & Greed Index and its history | TradingView, alternative.me |
 | **Stock Prices** | Gold (XAU/USD), crude oil (WTI), Nasdaq 100, S&P 500 and 15 US tech stocks | TradingView |
 | **Gold TH Price** | Thai gold bar and ornament prices and every announcement today | ทองคำราคา.com |
-| **Currency to THB** | USD, JPY, EUR and GBP to Thai baht, with a USD to THB chart | TradingView |
+| **Currency to THB** | USD, JPY, EUR and GBP to Thai baht, with a US Dollar Index (DXY) chart | TradingView |
 | **Economic Calendar** | Upcoming economic events and data releases: actual, forecast and previous figures | TradingView |
 
 Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](docs/MARKET-PAGES.md).

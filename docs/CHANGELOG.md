@@ -300,3 +300,5 @@
 - **2026-12-14**: Summary's Markets card is now **US Dollar Index (DXY)** only: the index, its change since the previous
   close in percent and points (green up, red down), refreshed every minute; Open → goes to Currency to THB. The
   market-picks code and its tests are gone. Assets `?v=43`.
+- **2026-12-15**: The chart under Currency to THB is now the **US Dollar Index** (`CAPITALCOM:DXY`, daily candles) instead of
+  USD to THB (`TVC:DXY` is not available in the free widget); clicking a row still opens that pair's day chart. Assets `?v=44`.

@@ -63,8 +63,9 @@ itself; the others embed TradingView's widget in `#prices`.
 - **Currency to THB** (`view = "currency"`) is the same kind of
   page with four rows: `FX_IDC:USDTHB`, `JPYTHB`, `EURTHB` and `GBPTHB` (TradingView's default feed for
   these pairs, the interbank rate; `OANDA:USDTHB` also exists). The yen is per 1 yen (about 0.2 baht);
-  Thai banks quote per 100, which the page's note says. The entry also has `chart: "FX_IDC:USDTHB"`, so
-  `mountPrices` puts the USD to THB *Advanced Chart*
+  Thai banks quote per 100, which the page's note says. The entry also has `chart: "CAPITALCOM:DXY"` (Capital.com's
+  US Dollar Index; `TVC:DXY` and `ICEUS:DX1!` say "This symbol isn't available here" in the free widget, checked 2026-12-15), so
+  `mountPrices` puts the US Dollar Index (DXY) *Advanced Chart*
   (daily candles, built by `chartWidget()`, the same function the day-chart pop-up uses) in `#prices-chart`
   under the table. Other pages hide and empty `#prices-chart`. The FX change is since the previous daily
   close (the widget shows a *Prev* column).
