@@ -1,7 +1,7 @@
 // Price chips, topic highlights and folding (web/story-data.js), run with `node --test tests/js/` (tests/test_js.py).
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { storyAssets, assetQuote, topicRegex, topicParts, foldStories, storySources } = require("../../web/story-data.js");
+const { storyAssets, heldAssets, assetQuote, topicRegex, topicParts, foldStories, storySources } = require("../../web/story-data.js");
 
 const syms = (title) => storyAssets(title).map((a) => a.sym);
 
@@ -84,4 +84,26 @@ test("listen: a photo credit at the end of a sentence is not read out", () => {
   const { listenParts } = require("../../web/story-data.js");
   assert.deepEqual(listenParts({ source: "Nikkei Asia", title: "T" }, ["Unrest grows in the capital. © Getty Images"]),
     ["Nikkei Asia", "T", "Unrest grows in the capital."]);
+});
+
+test("the four coins that are also ordinary words count only next to a crypto word", () => {
+  assert.deepEqual(syms("Avalanche buries ski resort in the Alps"), []);
+  assert.deepEqual(syms("Avalanche token jumps as crypto rebounds"), ["AVAX"]);
+  assert.deepEqual(syms("Crypto funds pile into Avalanche"), ["AVAX"]);
+  assert.deepEqual(syms("AVAX slides 8%"), ["AVAX"]);
+  assert.deepEqual(syms("Optimism returns to markets"), []);
+  assert.deepEqual(syms("Optimism network upgrade lifts its token"), ["OP"]);
+  assert.deepEqual(syms("Arbitrum DAO votes on a new budget"), ["ARB"]);
+  assert.deepEqual(syms("Justin Sun's TRON adds a stablecoin"), ["TRX"]);
+  assert.deepEqual(syms("Tron: Ares tops the box office"), []);
+});
+
+test("held assets a headline names, all of them, in headline order", () => {
+  assert.deepEqual(heldAssets("Nvidia, Apple, Meta and Bitcoin rally", new Set(["BTC"])), ["BTC"]);   // 4th: no chip, still named
+  assert.deepEqual(heldAssets("Bitcoin and Nvidia slide", new Set(["NVDA", "BTC"])), ["BTC", "NVDA"]);
+  assert.deepEqual(heldAssets("Gold hits a record as the dollar slips", new Set(["THGOLD"])), ["Thai gold"]);
+  assert.deepEqual(heldAssets("Olympic gold medal for Thailand", new Set(["THGOLD"])), []);
+  assert.deepEqual(heldAssets("Bitcoin falls", new Set()), []);
+  assert.deepEqual(heldAssets("Bitcoin falls; BTC at $45K", new Set(["BTC"])), ["BTC"]);   // once
+  assert.deepEqual(heldAssets("The Fed holds; Wall Street slips", new Set(["BTC"])), []);
 });

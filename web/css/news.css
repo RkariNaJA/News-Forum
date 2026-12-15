@@ -182,6 +182,13 @@ kbd {
 .price-chip b { font-weight: 600; color: var(--ink); }
 .price-chip.up span { color: var(--up); } .price-chip.dn span { color: var(--down); }
 .price-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+/* the headline names something in My holdings (news.js heldBox) */
+.held-chip {
+  display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 8px; border: 1px solid var(--accent);
+  border-radius: 999px; background: var(--accent-soft); color: var(--ink-soft); font: 500 11px/1.5 var(--sans); cursor: pointer;
+}
+.held-chip b { font-weight: 600; color: var(--accent); }
+.held-chip:hover { background: color-mix(in srgb, var(--accent-soft) 60%, var(--accent) 25%); }
 
 /* ---- the same story at other outlets ---- */
 .also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 5px; font-size: 12px; color: var(--muted); }

@@ -434,6 +434,12 @@ counts, flags, Refresh and auto-refresh):
   chart (`openChart`); the Fed chip shows the next decision's date and opens FedWatch. Words that are often something
   else are matched in capitals only (Apple, Meta, Intel) or with exceptions (gold medal, palm oil, the Amazon
   rainforest). `tests/test_quotes.py` checks each chip's symbol against `quotes.py`.
+- **"For you" box.** `heldAssets(title, held)` in story-data.js names every asset in My holdings that the headline
+  matches with the chip rules (no 3-chip cap; the gold rule stands for Thai gold bars, `THGOLD`). `heldBox()` in
+  news.js puts `★ For you · you hold BTC, ETH` after the chips; a click opens Summary. news.js loads the held ids
+  from `GET /api/holdings` at start (`initHeld`), and holdings.js passes each save or remove's answer to `setHeld`,
+  which redraws the list. Avalanche and Tron count only with a crypto word in the same headline, Optimism only as a
+  network name ("Optimism network", "OP Mainnet").
 - **The same story at other outlets.** [`news/clusters.py`](../news/clusters.py) groups stories from different
   outlets, published within 36 h of each other, whose headlines share at least 3 words making up at least 40% of
   their words (small words and plurals aside); matches chain into one group. The server rebuilds the groups only

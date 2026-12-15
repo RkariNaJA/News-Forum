@@ -34,6 +34,8 @@ function card(a) {
   meta.append(el("span", "src", a.source), el("span", null, "·"), el("time", null, timeAgo(a.published)));
   meta.lastChild.dateTime = a.published;
   meta.append(...priceChips(a));
+  const held = heldBox(a);
+  if (held) meta.append(held);
 
   const h = el("h2", "headline");
   const link = topicText(el("a"), a.title);
@@ -196,6 +198,33 @@ function fillChip(b, asset) {
   b.replaceChildren(el("b", null, asset.sym), ...(value ? [el("span", null, value)] : []));
   b.title = tip;
   b.setAttribute("aria-label", tip);
+}
+
+// ---- "For you": the headline names something in My holdings (story-data.js heldAssets) ----
+let heldIds = new Set();   // asset ids in My holdings, from /api/holdings
+
+function heldBox(a) {
+  const names = heldAssets(a.title, heldIds);
+  if (!names.length) return null;
+  const b = el("button", "held-chip");
+  b.type = "button";
+  b.append(el("b", null, "★ For you"), el("span", null, `· you hold ${names.join(", ")}`));
+  b.title = `This story is about ${names.join(", ")}, which you hold. Click for My holdings on Summary`;
+  b.setAttribute("aria-label", b.title);
+  b.addEventListener("click", () => selectTab("summary"));
+  return b;
+}
+
+// holdings: [{asset}] as /api/holdings answers; redraws the list only when the set changed
+function setHeld(holdings) {
+  const next = new Set((holdings || []).map((h) => h.asset));
+  if (next.size === heldIds.size && [...next].every((id) => heldIds.has(id))) return;
+  heldIds = next;
+  render();
+}
+
+function initHeld() {
+  api("/api/holdings").then((r) => setHeld(r.holdings), (e) => console.error(e));
 }
 
 // Called by strip.js each time new prices arrive: the chips on screen follow them

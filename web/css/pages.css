@@ -192,6 +192,13 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .hold-table.paid .hold-row { grid-template-columns: minmax(0, 1fr) 104px 116px 160px 26px; }
 .hold-table.paid .hold-row > .topic-x { justify-self: end; }
 .hold-since { margin: 2px 0 10px; font-family: var(--mono); font-size: 13px; }
+.hold-eye {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 0 -4px 6px; padding: 0; border: 0;
+  border-radius: 6px; background: transparent; color: var(--muted); vertical-align: middle; cursor: pointer;
+}
+.hold-eye svg { width: 16px; height: 16px; }
+.hold-eye:hover { color: var(--ink); background: var(--accent-soft); }
+.hold-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .hold-form { flex: none; flex-wrap: wrap; align-items: center; }
 .hold-asset, .hold-amount { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; padding: 0 10px; }
 .hold-asset { flex: 1 1 200px; min-width: 0; }

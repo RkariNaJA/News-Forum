@@ -6,7 +6,10 @@
 // A headline's assets, in the order the quote answer (/api/quotes) names them: group "crypto" / "stocks" / "dxy"
 // and its label there; tv is the TradingView symbol the chart pop-up opens (DXY's is the one the free chart
 // widget shows, as on Currency to THB). Fed has no price: its chip shows the next meeting and opens FedWatch.
-// Words that are often something else are matched in capitals only (Apple, Meta, Intel) or with exceptions.
+// Words that are often something else are matched in capitals only (Apple, Meta, Intel) or with exceptions;
+// Avalanche and Tron only with a crypto word in the same headline (before or after), Optimism only as a network name.
+const CRYPTO_WORD = String.raw`\b(?:[Cc]rypto\w*|[Tt]okens?|[Cc]oins?|[Bb]lockchains?|DeFi|[Aa]ltcoins?|[Ss]tablecoins?|ETFs?)\b`;
+const withCrypto = (word) => new RegExp(String.raw`\b${word}\b(?=.*${CRYPTO_WORD})|(?<=${CRYPTO_WORD}.*)\b${word}\b`);
 const STORY_ASSETS = [
   { re: /\b(?:bitcoin|btc)\b/i, group: "crypto", sym: "BTC", tv: "BINANCE:BTCUSDT", name: "Bitcoin" },
   { re: /\b(?:ether|ethereum)\b/i, group: "crypto", sym: "ETH", tv: "BINANCE:ETHUSDT", name: "Ethereum" },
@@ -15,9 +18,13 @@ const STORY_ASSETS = [
   { re: /\b(?:XRP|Ripple)\b/, group: "crypto", sym: "XRP", tv: "BINANCE:XRPUSDT", name: "XRP" },
   { re: /\bdogecoin\b/i, group: "crypto", sym: "DOGE", tv: "BINANCE:DOGEUSDT", name: "Dogecoin" },
   { re: /\bcardano\b/i, group: "crypto", sym: "ADA", tv: "BINANCE:ADAUSDT", name: "Cardano" },
+  { re: new RegExp(String.raw`\b(?:TRON|TRX)\b|${withCrypto("Tron").source}`), group: "crypto", sym: "TRX", tv: "BINANCE:TRXUSDT", name: "TRON" },
   { re: /\blitecoin\b/i, group: "crypto", sym: "LTC", tv: "BINANCE:LTCUSDT", name: "Litecoin" },
+  { re: new RegExp(String.raw`\bAVAX\b|${withCrypto("Avalanche").source}`), group: "crypto", sym: "AVAX", tv: "BINANCE:AVAXUSDT", name: "Avalanche" },
   { re: /\bchainlink\b/i, group: "crypto", sym: "LINK", tv: "BINANCE:LINKUSDT", name: "Chainlink" },
   { re: /\bpolkadot\b/i, group: "crypto", sym: "DOT", tv: "BINANCE:DOTUSDT", name: "Polkadot" },
+  { re: /\b(?:Optimism(?= (?:network|[Mm]ainnet|Foundation|Collective|Superchain|token|blockchain))|OP Mainnet|Superchain)\b/, group: "crypto", sym: "OP", tv: "BINANCE:OPUSDT", name: "Optimism" },
+  { re: /\b(?:[Aa]rbitrum|ARB)\b/, group: "crypto", sym: "ARB", tv: "BINANCE:ARBUSDT", name: "Arbitrum" },
   { re: /\bgold\b(?! (?:medal|medals|medallist|coast|cup))/i, group: "stocks", sym: "Gold", tv: "OANDA:XAUUSD", name: "Gold (XAU/USD)" },
   { re: /(?<!(?:palm|olive|cooking|vegetable|essential|snake) )\b(?:oil|crude)\b/i, group: "stocks", sym: "Oil", tv: "TVC:USOIL", name: "Crude oil (WTI)" },
   { re: /\bnasdaq\b/i, group: "stocks", sym: "NDX", tv: "FOREXCOM:NSXUSD", name: "Nasdaq 100" },
@@ -50,6 +57,23 @@ function storyAssets(title) {
     if (m) found.push([m.index, a]);
   }
   return found.sort((x, y) => x[0] - y[0]).slice(0, MAX_CHIPS).map(([, a]) => a);
+}
+
+// ---- your holdings in a headline: the news card's "For you" box ----
+// held: the asset ids in My holdings (web/holdings.js HOLDING_ASSETS). They are the chips' syms, except Thai gold
+// bars, which the gold chip stands for. Every held asset the headline names, in its order, each once (no chip cap).
+const HELD_ID = { Gold: "THGOLD" };
+const HELD_LABEL = { THGOLD: "Thai gold" };
+
+function heldAssets(title, held) {
+  if (!held || !held.size) return [];
+  const found = [];
+  for (const a of STORY_ASSETS) {
+    const id = HELD_ID[a.sym] || a.sym;
+    const m = held.has(id) ? a.re.exec(title || "") : null;
+    if (m) found.push([m.index, HELD_LABEL[id] || id]);
+  }
+  return found.sort((x, y) => x[0] - y[0]).map(([, label]) => label);
 }
 
 // The asset's quote in an /api/quotes answer, or null
@@ -112,5 +136,5 @@ function listenParts(a, highlights) {
 }
 
 if (typeof module === "object") {
-  module.exports = { STORY_ASSETS, storyAssets, assetQuote, topicRegex, topicParts, foldStories, storySources, listenParts };
+  module.exports = { STORY_ASSETS, storyAssets, heldAssets, assetQuote, topicRegex, topicParts, foldStories, storySources, listenParts };
 }

@@ -211,6 +211,9 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   get a *Since bought* column (value − paid, and % of paid), and the total gets a line adding those rows up, with
   "N of M holdings" when not every row has one. A row without a price right now has no gain and stays out of that line.
   The gain is in baht, so it includes the dollar's move against the baht.
+  **Hiding the amounts:** the eye next to *Total value* turns every baht figure and amount on the card into `฿••••`
+  and `••`; the percentages stay. It is kept per browser (localStorage `holdings-hidden`) and redraws the card from
+  its last answer without fetching.
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the

@@ -37,8 +37,9 @@ needs no account or paid service.
 - A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move. Click the chip for the day chart.
 - When several outlets report the same event, it gets one card that says "3 sources" and links to the others.
 - **My holdings.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value in baht and today's gain or loss,
-  updated every minute. Add what you paid in baht to see your gain or loss since you bought. The amounts stay in the
-  database on your PC.
+  updated every minute. Add what you paid in baht to see your gain or loss since you bought. The eye next to the
+  total hides the amounts. News cards whose headline names something you hold get a "For you" box. The amounts stay
+  in the database on your PC.
 - **Listen.** The ▶ button on a card (or `l`) reads out the outlet, the headline and the key sentences. The voice is Piper, an
   open-source voice that runs on your PC, so listening is private and free and works without internet. Without the
   voice file, it uses the browser's own voice.

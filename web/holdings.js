@@ -79,8 +79,38 @@ const wholeBaht = (v) => `฿${fmtBaht(Math.round(v))}`;
 const fmtAmount = (v) => v.toLocaleString("en-US", { maximumFractionDigits: 8 });
 const signedPct = (v, digits) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}%`;
 
+// ---- hiding the amounts: the eye next to Total value. Every baht figure and amount on the card shows as ฿•••• / ••;
+// the percentages stay. Kept per browser, so the phone and the PC can differ. ----
+const HOLD_EYE = { show: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z", off: "M4 4l16 16" };
+let lastHoldings = null;   // the card's last answer, so the eye redraws it without fetching
+
+const holdingsHidden = () => store("holdings-hidden") === "1";
+const maskBaht = (s) => (holdingsHidden() ? s.replace(/฿[\d,.]+/g, "฿••••") : s);
+const maskAmount = (v) => (holdingsHidden() ? "••" : fmtAmount(v));
+
+function holdEye() {
+  const hidden = holdingsHidden();
+  const b = el("button", "hold-eye");
+  b.type = "button";
+  b.title = hidden ? "Show amounts" : "Hide amounts";
+  b.setAttribute("aria-label", b.title);
+  b.setAttribute("aria-pressed", String(hidden));
+  const icon = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2",
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+  icon.append(svg("path", { d: HOLD_EYE.show }), svg("circle", { cx: "12", cy: "12", r: "3" }));
+  if (hidden) icon.append(svg("path", { d: HOLD_EYE.off }));
+  b.append(icon);
+  b.addEventListener("click", () => {
+    store("holdings-hidden", hidden ? "0" : "1");
+    if (lastHoldings) summaryHoldings(lastHoldings);
+    $("#sum-holdings .hold-eye")?.focus();
+  });
+  return b;
+}
+
 // Drawn in place (returns null), so the form and anything half typed in it survive the minute's refresh
 function summaryHoldings(d) {
+  lastHoldings = d;
   const box = $("#sum-holdings");
   let view = box.querySelector(".hold-view");
   if (!view || !box.querySelector(".hold-form")) {
@@ -98,11 +128,12 @@ function holdingsView({ holdings, quotes, goldth }) {
   }
   const v = holdingsValue(holdings, quotes, goldth, bangkokDay());
   const cls = goldClass(Math.round(v.change));
-  const out = [sumBig("Total value", wholeBaht(v.total), "",
-    el("span", cls || "muted", `${signedBaht(Math.round(v.change))} (${signedPct(v.pct, 2)}) today`))];
+  const out = [sumBig("Total value", maskBaht(wholeBaht(v.total)), "",
+    el("span", cls || "muted", `${maskBaht(signedBaht(Math.round(v.change)))} (${signedPct(v.pct, 2)}) today`))];
+  out[0].querySelector(".fw-kicker").append(holdEye());
   if (v.paidCount) {
     out.push(el("p", `hold-since ${goldClass(Math.round(v.gain)) || "muted"}`,
-      `${signedBaht(Math.round(v.gain))} (${signedPct(v.gainPct, 2)}) since bought`
+      `${maskBaht(signedBaht(Math.round(v.gain)))} (${signedPct(v.gainPct, 2)}) since bought`
       + (v.paidCount < v.count ? ` · ${v.paidCount} of ${v.count} holdings` : "")));
   }
   const anyPaid = v.rows.some((r) => r.paid);
@@ -116,16 +147,16 @@ function holdingsView({ holdings, quotes, goldth }) {
   for (const r of v.rows) {
     const row = el("div", "hold-row");
     const name = el("span", "hold-name");
-    name.append(el("b", null, r.name), el("span", "muted", ` ${fmtAmount(r.amount)}${r.unit ? ` ${r.unit}` : ` ${r.asset}`}`
-      + (r.paid ? ` · paid ${wholeBaht(r.paid)}` : "")));
+    name.append(el("b", null, r.name), el("span", "muted", ` ${maskAmount(r.amount)}${r.unit ? ` ${r.unit}` : ` ${r.asset}`}`
+      + (r.paid ? ` · paid ${maskBaht(wholeBaht(r.paid))}` : "")));
     const x = el("button", "topic-x", "×");
     x.type = "button";
     x.title = `Remove ${r.name}`;
     x.setAttribute("aria-label", `Remove ${r.name}`);
     x.addEventListener("click", () => changeHolding("/api/holdings/remove", { asset: r.asset }));
     row.append(name,
-      el("strong", null, r.value === null ? "–" : wholeBaht(r.value)),
-      el("span", r.change === null ? "muted" : goldClass(Math.round(r.change)) || "muted", r.change === null ? "no price" : signedBaht(Math.round(r.change))),
+      el("strong", null, r.value === null ? "–" : maskBaht(wholeBaht(r.value))),
+      el("span", r.change === null ? "muted" : goldClass(Math.round(r.change)) || "muted", r.change === null ? "no price" : maskBaht(signedBaht(Math.round(r.change)))),
       ...(anyPaid ? [sinceCell(r)] : []),
       x);
     table.append(row);
@@ -143,7 +174,7 @@ function sinceCell(r) {
   if (!r.paid) return el("span", "hold-gain muted", "");
   if (r.gain === null) return el("span", "hold-gain muted", "–");
   return el("span", `hold-gain ${goldClass(Math.round(r.gain)) || "muted"}`,
-    `${signedBaht(Math.round(r.gain))} (${signedPct(r.gainPct, 1)})`);
+    `${maskBaht(signedBaht(Math.round(r.gain)))} (${signedPct(r.gainPct, 1)})`);
 }
 
 function holdingForm() {
@@ -184,7 +215,8 @@ function holdingForm() {
 async function changeHolding(path, body) {
   const msg = $("#sum-holdings .hold-msg");
   try {
-    await api(path, { method: "POST", body });
+    const r = await api(path, { method: "POST", body });
+    setHeld(r.holdings);   // news.js: the "For you" boxes on the news cards follow
     if (msg) msg.textContent = "";
     loadSummaryCard(SUMMARY_CARDS.find((c) => c.id === "holdings"));
     return true;

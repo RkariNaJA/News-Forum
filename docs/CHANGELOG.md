@@ -344,3 +344,7 @@
   (offline, a content blocker) or hasn't drawn its frame after 20 seconds, the box says so and links to the same
   thing on tradingview.com: the price table, the chart under Currency to THB, the day chart pop-up and the
   Economic Calendar. Opening the page again tries again. Assets `?v=53`.
+- **2026-12-15**: News cards whose headline names something in My holdings get a "★ For you · you hold BTC" box after
+  the price chips; it opens Summary. New chip rules for TRON, Avalanche, Optimism and Arbitrum (Avalanche and Tron
+  only with a crypto word, Optimism only as a network name). My holdings has an eye next to Total value that hides
+  every baht figure and amount on the card, remembered per browser. Assets `?v=54`.
