@@ -141,7 +141,10 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   (`--greed-strong` in, `--accent` out) and always carry a + or − sign, so colour is never the only cue.
   A fund with no figures this time is listed with dashes and named in the note above. A column with no
   figures for any fund is hidden (SoSoValue sent no premium / discount at all on 23 Nov 2026, so that
-  column is off until it does: class `no-prem` on the table). With no key, the
+  column is off until it does: class `no-prem` on the table). SoSoValue publishes the funds' figures for a day before
+  the all-fund total (on Tue 15 Dec 2026 the funds had Mon 14 Dec while the total still ended on Fri 11 Dec). When the
+  funds' newest day is after the totals' (`etfTotalsBehind()`, tested in `tests/js/etf.test.js`), a note under the
+  four cards (`#etf-lag`) says that day's total isn't out yet and the figures are the older day's. With no key, the
   `#etf-setup` card gives the steps, with the `.env` file's full path.
 - **Daily net inflow chart** (`#etf-flows-card`, between the totals and the table): one bar per trading
   day for all the funds together, from the `history` that `/api/etf` already carries (SoSoValue's

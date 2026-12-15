@@ -1,7 +1,7 @@
 // News Forum BTC ETF page: US spot Bitcoin ETFs (flows, net assets, price) from SoSoValue, via /api/etf.
 // Loaded before prices.js (which lists it as a page) and app.js; uses app.js's $, el and api and
 // feargreed.js's svg() at run time.
-// All text goes in with textContent, never innerHTML.
+// All text goes in with textContent, never innerHTML. etfTotalsBehind() is also a Node module (tests/js/etf.test.js).
 const ETF_RELOAD_MS = 10 * 60 * 1000;   // the server reuses SoSoValue's answer for 30 minutes anyway
 let etfData = null;
 let etfLoadedAt = 0;
@@ -13,6 +13,16 @@ const fmtPct = (r, sign = false) => r === null || r === undefined ? "–"
 const flowClass = (v) => (v > 0 ? "etf-in" : v < 0 ? "etf-out" : "");
 const etfDay = (iso) => iso
   ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "–";
+
+// SoSoValue publishes the funds' figures for a day before the all-fund total (seen on 15 Dec 2026: Monday's funds were
+// out on Tuesday morning Bangkok time, the total still ended on Friday). The funds' newest day when it is after the totals' day,
+// else null: the page then says the total is still to come, so the older date doesn't look stuck.
+function etfTotalsBehind(totals, funds) {
+  const newest = funds.map((f) => f.date).filter(Boolean).sort().pop();
+  return totals && totals.date && newest && newest > totals.date ? newest : null;
+}
+
+if (typeof module === "object") module.exports = { etfTotalsBehind };
 
 async function mountEtf(force = false) {
   if (!force && etfData && Date.now() - etfLoadedAt < ETF_RELOAD_MS) { renderEtf(); return; }
@@ -49,6 +59,11 @@ function renderEtf() {
   $("#etf-body").hidden = !d.funds.length;
   if (!d.funds.length) return;
   renderEtfTotals(d.totals);
+  const ahead = etfTotalsBehind(d.totals, d.funds);
+  $("#etf-lag").hidden = !ahead;
+  $("#etf-lag").textContent = ahead
+    ? `${fmtDay(ahead)}'s total isn't out yet, so these figures are from ${fmtDay(d.totals.date)}. The fund table below `
+      + `already has ${fmtDay(ahead)}; the total fills in by itself once SoSoValue publishes it.` : "";
   renderEtfFlows(d.history || []);
   $("#etf-rows").replaceChildren(...d.funds.map((f, i) => {
     const tr = el("tr");

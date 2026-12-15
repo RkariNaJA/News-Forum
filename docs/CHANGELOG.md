@@ -337,3 +337,6 @@
   old databases at start). Rows with it show the gain or loss since bought, in baht and %, and the total adds those up
   ("3 of 4 holdings" when not all have one). Updating an amount without paid keeps the old figure. Summary screenshot
   retaken with made-up amounts. The Since bought header lines up with its numbers (px column widths). Assets `?v=51`.
+- **2026-12-15**: BTC ETF: when SoSoValue already has a newer day's fund figures than its all-fund total (Tuesday
+  mornings: funds for Monday, total still Friday), a note under the totals says "14 Dec's total isn't out yet, so
+  these figures are from 11 Dec" and that it fills in by itself. Assets `?v=52`.
