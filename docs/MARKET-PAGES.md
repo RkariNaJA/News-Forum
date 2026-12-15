@@ -270,5 +270,10 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   height or header, clicks can land on the wrong row. The chart pop-up's title names the symbol, so this
   shows at once, and `pytest --live` ([developer guide §9](DEVELOPER-GUIDE.md#9-tests)) checks it directly; re-measure and update `QUOTE_ROW` in
   `prices.js`.
+- **A TradingView widget that can't load shows a note, not a blank box.** `tvWidget` in `prices.js` swaps in
+  `tvFallback` (a short note and an *Open on TradingView* link) when the widget's script fails or hasn't drawn its
+  iframe after `TV_WAIT` (20 s); opening the page again retries. A frame that loads but shows TradingView's own
+  error (a symbol "not available") is inside their iframe, so the page can't see it and shows it as it is.
+  `pytest --live` checks the note with TradingView blocked.
 - **The Economic Calendar is TradingView's widget as it is.** Its layout, filters and wording come from
   TradingView and can change without notice; the page only chooses the countries, importance and theme.

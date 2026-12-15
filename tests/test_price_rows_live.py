@@ -124,3 +124,39 @@ def test_clicking_a_row_opens_the_day_chart_not_a_tab(browser, app_url):
         page.wait_for_function("!document.querySelector('#chart-box iframe')", timeout=2000)
     finally:
         page.close()
+
+
+def blocked_page(browser, url, view):
+    """A page whose TradingView scripts are refused, as an offline phone or a content blocker would."""
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.route("https://s3.tradingview.com/**", lambda route: route.abort())
+    page.goto(url)
+    page.evaluate("(v) => selectTab(v)", view)
+    return page
+
+
+@pytest.mark.parametrize("view, box, link", [
+    ("prices", "#prices-widget", "https://www.tradingview.com/markets/cryptocurrencies/"),
+    ("currency", "#prices-chart", "https://www.tradingview.com/chart/?symbol=CAPITALCOM%3ADXY"),
+    ("calendar", "#calendar-widget", "https://www.tradingview.com/economic-calendar/"),
+])
+def test_a_widget_that_cannot_load_says_so_with_a_link(browser, app_url, view, box, link):
+    page = blocked_page(browser, app_url, view)
+    try:
+        note = page.wait_for_selector(f"{box} .tv-fallback", timeout=5000)
+        assert "didn't load" in note.text_content()
+        assert note.query_selector("a").get_attribute("href") == link
+        if box == "#prices-widget":
+            assert page.locator(".quote-row").count() == 0   # no invisible buttons over the note
+    finally:
+        page.close()
+
+
+def test_the_day_chart_that_cannot_load_links_to_its_symbol(browser, app_url):
+    page = blocked_page(browser, app_url, "stocks")
+    try:
+        page.evaluate("openChart('NASDAQ:NVDA', 'Nvidia')")
+        note = page.wait_for_selector("#chart-box .tv-fallback", timeout=5000)
+        assert note.query_selector("a").get_attribute("href") == "https://www.tradingview.com/chart/?symbol=NASDAQ%3ANVDA"
+    finally:
+        page.close()

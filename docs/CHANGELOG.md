@@ -340,3 +340,7 @@
 - **2026-12-15**: BTC ETF: when SoSoValue already has a newer day's fund figures than its all-fund total (Tuesday
   mornings: funds for Monday, total still Friday), a note under the totals says "14 Dec's total isn't out yet, so
   these figures are from 11 Dec" and that it fills in by itself. Assets `?v=52`.
+- **2026-12-15**: TradingView boxes no longer stay blank when the widget can't load. If its script is refused
+  (offline, a content blocker) or hasn't drawn its frame after 20 seconds, the box says so and links to the same
+  thing on tradingview.com: the price table, the chart under Currency to THB, the day chart pop-up and the
+  Economic Calendar. Opening the page again tries again. Assets `?v=53`.

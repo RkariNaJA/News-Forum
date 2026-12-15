@@ -64,19 +64,55 @@ function mountPrices(view) {
   pricesShown = `${view}/${theme}`;
   $("#prices-source").href = page.link;
   $("#prices-detail").textContent = page.detail;
-  const box = el("div", "tradingview-widget-container");
-  const script = document.createElement("script");
-  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js";
-  script.async = true;
-  script.textContent = JSON.stringify({
+  const box = tvWidget("", "market-quotes", {
     width: "100%", height: 36 * page.symbols.length + 110, locale: "en", colorTheme: theme, isTransparent: true,
     showSymbolLogo: true,
     symbolsGroups: [{ name: page.group, symbols: page.symbols.map(([name, displayName]) => ({ name, displayName })) }],
+  }, () => {
+    pricesShown = null;   // try again the next time the page is opened
+    $("#prices-widget").replaceChildren(tvFallback(`${page.group} prices`, page.link));
   });
-  box.append(el("div", "tradingview-widget-container__widget"), script);
   $("#prices-widget").replaceChildren(box, rowButtons(page));
   $("#prices-chart").hidden = !page.chart;
   $("#prices-chart").replaceChildren(...(page.chart ? [chartWidget(page.chart, theme)] : []));
+}
+
+// ---- TradingView's widgets, and what shows when one can't load ----
+// Each widget is a script from s3.tradingview.com that draws an iframe. When the script can't load
+// (offline, blocked by a content blocker) or hasn't drawn its frame after TV_WAIT ms, the box would stay
+// blank, so onFail swaps in a note with a link to the same thing on tradingview.com. A frame that loads
+// but shows TradingView's own error inside is theirs: this page can't see into it.
+const TV_WAIT = 20000;
+
+function tvWidget(cls, kind, config, onFail) {
+  const box = el("div", `tradingview-widget-container ${cls}`.trim());
+  const script = document.createElement("script");
+  script.src = `https://s3.tradingview.com/external-embedding/embed-widget-${kind}.js`;
+  script.async = true;
+  script.textContent = JSON.stringify(config);
+  let failed = false;
+  const fail = () => {
+    if (failed || !box.isConnected || box.querySelector("iframe")) return;   // gone, or drawn after all
+    failed = true;
+    onFail();
+  };
+  script.addEventListener("error", fail);
+  setTimeout(fail, TV_WAIT);
+  box.append(el("div", `tradingview-widget-container__widget ${cls}`.trim()), script);
+  return box;
+}
+
+function tvFallback(what, link) {
+  const note = el("div", "tv-fallback");
+  note.append(el("p", null, `TradingView's ${what} didn't load. It may be offline, or blocked on this device.`));
+  const a = el("a", "btn", "Open on TradingView ↗");
+  a.href = link; a.target = "_blank"; a.rel = "noopener noreferrer";
+  note.append(a);
+  return note;
+}
+
+function tvChartLink(symbol) {
+  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
 }
 
 // ---- Economic Calendar: TradingView's free "Economic Calendar" widget (the same data as
@@ -89,15 +125,13 @@ function mountCalendar() {
   const theme = currentTheme();
   if (calendarShown === theme) return;
   calendarShown = theme;
-  const box = el("div", "tradingview-widget-container calendar-widget");
-  const script = document.createElement("script");
-  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-events.js";
-  script.async = true;
-  script.textContent = JSON.stringify({
+  const box = tvWidget("calendar-widget", "events", {
     width: "100%", height: "100%", locale: "en", colorTheme: theme, isTransparent: true,
     importanceFilter: "-1,0,1", countryFilter: CALENDAR_COUNTRIES,
+  }, () => {
+    calendarShown = null;
+    $("#calendar-widget").replaceChildren(tvFallback("Economic Calendar", "https://www.tradingview.com/economic-calendar/"));
   });
-  box.append(el("div", "tradingview-widget-container__widget"), script);
   $("#calendar-widget").replaceChildren(box, calendarHeads());
 }
 
@@ -140,16 +174,14 @@ function openChart(symbol, name) {
 }
 
 function chartWidget(symbol, theme) {
-  const box = el("div", "tradingview-widget-container chart-widget");
-  const script = document.createElement("script");
-  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  script.async = true;
-  script.textContent = JSON.stringify({
+  const box = tvWidget("chart-widget", "advanced-chart", {
     autosize: true, symbol, interval: "D", timezone: "Etc/UTC", theme, style: "1",
     locale: "en", allow_symbol_change: false, hide_side_toolbar: true, save_image: false, calendar: false,
     support_host: "https://www.tradingview.com",
+  }, () => {
+    if (box.parentNode === $("#prices-chart")) pricesShown = null;
+    box.replaceWith(tvFallback("chart", tvChartLink(symbol)));
   });
-  box.append(el("div", "tradingview-widget-container__widget chart-widget"), script);
   return box;
 }
 
