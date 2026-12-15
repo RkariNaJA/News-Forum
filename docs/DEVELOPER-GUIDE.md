@@ -13,9 +13,15 @@ Requirements: Windows with the `py` launcher and Python 3.13, and internet acces
 
 ```bat
 cd "News Forum"
-py -3.13 -m pip install -r requirements.txt     :: exact pinned versions of fastapi, uvicorn, httpx, feedparser, trafilatura, pytest
+py -3.13 -m pip install -r requirements.txt     :: exact pinned versions of fastapi, uvicorn, httpx, feedparser, trafilatura, piper-tts, pytest
+py -3.13 -m piper.download_voices --download-dir data/voices en_US-lessac-medium   :: Listen's voice, ~60 MB, once
 "Start News Forum.bat"                          :: = py -3.13 -m news
 ```
+
+Listen's natural voice ([`news/voice.py`](../news/voice.py)) is Piper, run on this PC. The voice file stays in
+`data/voices/` (git-ignored). To use another voice, download it the same way (for example `en_US-ryan-medium`, a man,
+or `en_GB-alba-medium`, British) and put `NEWS_VOICE=en_US-ryan-medium` in `.env`, then restart. Without Piper or the
+file, `/api/voice` says not ready and Listen uses the browser's own voice.
 
 `python -m news` ([`news/__main__.py`](../news/__main__.py)) builds the app, opens the browser
 after one second and runs uvicorn on `127.0.0.1:8770`. To skip the browser, pass `--no-browser` or
@@ -326,6 +332,8 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `GET /api/holdings`             |                                                                               | `{holdings: [{asset, amount}]}`: Summary's My holdings, oldest first
 | `POST /api/holdings`            | `{"asset": str, "amount": number}`                                            | `{holdings}`; sets that asset's amount. 400 unless the asset is in `news/holdings.py`'s list and the amount is above 0 (up to 1e9)
 | `POST /api/holdings/remove`     | `{"asset": str}`                                                              | `{holdings}`
+| `GET /api/voice`                |                                                                               | `{ready, voice}`: whether Listen's natural voice (Piper, `data/voices/`) can be used, and its name
+| `GET /api/articles/{id}/listen` |                                                                               | `audio/wav`: the outlet, headline and key sentences spoken by that voice; 503 (with the reason) when it can't, 404 for an unknown id
 | `GET /api/counts`               |                                                                               | `{tab: unread}`: the tab badges on their own, without the stories                                                                                                                                                                                                                                                                                                                                                                            |
 | `GET /api/fedwatch`             |                                                                               | `{next: {date, label, sep, decision}, upcoming: [...], target: {low, high, effr, as_of}, odds: {meeting, outcomes: [{move_bp, low, high, prob}], rate_before, rate_after, anchor, contracts: [{symbol, price, time}]}, errors: {name: message}, cme_url}`; a part that failed is `null` and named in `errors` (calendar, rate or futures)                                                                                                    |
 | `GET /api/etf`                  |                                                                               | `{funds: [{ticker, name, exchange, date, fee, price, prem_dsc, net_inflow, cum_inflow, net_assets, value_traded}], totals: {date, net_inflow, value_traded, net_assets, cum_inflow}, history: [[date, net_inflow], ...], missing: [ticker], as_of, error, needs_key, key_env, env_file, key_url, source_url}`; fee and `prem_dsc` are ratios (0.0025 = 0.25 %), money in US dollars. With no key, `needs_key` is true and nothing is fetched |
@@ -374,6 +382,7 @@ Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, lo
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/reader.js`](../web/reader.js) (the reader pop-up),
 [`web/news.js`](../web/news.js) (the story list, its filters and counts, read / saved flags and Refresh),
+[`web/listen.js`](../web/listen.js) (Listen: a story's headline and key sentences read out),
 [`web/status.js`](../web/status.js) (feed health, the Source status pop-up and the pop-ups' click-outside close),
 [`web/app.js`](../web/app.js) (everything else) and [`web/keys.js`](../web/keys.js) (keyboard shortcuts).
 A script may use another's functions inside its own functions, but only at the top level if that script
@@ -435,6 +444,16 @@ counts, flags, Refresh and auto-refresh):
   characters). A topic matches a whole word or phrase in any case, in the headline or the blurb ([`news/topics.py`](../news/topics.py),
   and `topicRegex()` in story-data.js the same way); the **Following** section (shortcut 8) lists those stories, with
   the topics bar (`#topics-bar`) to add and remove them, and every card highlights the words (`mark.topic-hit`).
+- **Listen.** A ▶ button on each card (`listenButton` in [`web/listen.js`](../web/listen.js)), one in the reader
+  (`#reader-listen`) and the `l` key read out the outlet, the headline and the story's key sentences (the reader's
+  `highlights`; without any, the blurb; a trailing photo credit dropped: `listen_parts` in news/voice.py and
+  `listenParts` in story-data.js). When `GET /api/voice` says ready, one shared `Audio` plays
+  `GET /api/articles/{id}/listen`, a WAV the server makes with Piper (0.35 s between parts; the last 30 kept in
+  memory; the first after a restart takes a few seconds while the voice loads). `play()` starts inside the tap, as
+  Safari on the iPhone requires. Otherwise, or on a 503, the browser's `speechSynthesis` speaks one utterance per part
+  in an English voice. Nothing leaves the PC either way. One story at a time; Stop (or another story) cancels it; the last part ending marks the story read,
+  a stop does not. A token makes a late answer or a cancelled sentence do nothing. Without speech support the buttons
+  are hidden. On the iPhone, Safari stops speaking when the screen locks. Design: `docs/superpowers/specs/2026-12-15-listen-design.md`.
 - **Filters.** The toolbar's search asks the server (`?q=`); the source (`#source`) and day (`#day`: All days /
   Today / Yesterday) dropdowns filter the loaded list in the page (`visible()`), the day by the same local-midnight
   rule as the day headings (`dayLabel`). *Mark all as read* marks only the stories shown.
@@ -612,10 +631,11 @@ News Forum/
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words
 │   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics, holdings)
+│   ├── voice.py             ← Listen's natural voice (Piper on this PC): the story's summary as a WAV
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, summary.js, prices.js, story-data.js, reader.js, news.js, status.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

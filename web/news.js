@@ -54,7 +54,7 @@ function card(a) {
   const read = iconButton("readmark", a.is_read ? ICONS.unread : ICONS.read, a.is_read ? "Unread" : "Read",
     a.is_read ? "Mark as unread (m)" : "Mark as read (m)");
   read.addEventListener("click", () => setFlag(a, "read", !a.is_read));
-  actions.append(star, read);
+  actions.append(star, read, listenButton(a));   // listen.js
   meta.append(actions);   // at the right end of the source / time line
   c.append(body);
 

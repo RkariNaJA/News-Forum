@@ -1,5 +1,6 @@
 // News Forum story extras that need no page: which prices a headline mentions (the price chips), the words a
-// followed topic matches (the highlights) and folding the same story from several outlets into one card.
+// followed topic matches (the highlights), folding the same story from several outlets into one card, and what
+// Listen says.
 // Loaded before news.js; also a Node module for tests/js/story-data.test.js. No DOM here.
 
 // A headline's assets, in the order the quote answer (/api/quotes) names them: group "crypto" / "stocks" / "dxy"
@@ -102,6 +103,14 @@ function storySources(a) {
   return [...new Set([a.source, ...(a.also || []).map((o) => o.source)])];
 }
 
+// ---- Listen: what is spoken for a story (listen.js says it) ----
+// The outlet, the headline, then the story's key sentences (the reader's highlights); without any, the feed's blurb.
+// A photo credit caught at the end of a sentence ("… instability. © Getty Images") is not read out.
+function listenParts(a, highlights) {
+  const body = highlights && highlights.length ? highlights : [a.summary];
+  return [a.source, a.title, ...body].map((x) => String(x ?? "").replace(/\s*©[^.!?]*$/, "").trim()).filter(Boolean);
+}
+
 if (typeof module === "object") {
-  module.exports = { STORY_ASSETS, storyAssets, assetQuote, topicRegex, topicParts, foldStories, storySources };
+  module.exports = { STORY_ASSETS, storyAssets, assetQuote, topicRegex, topicParts, foldStories, storySources, listenParts };
 }

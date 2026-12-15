@@ -50,6 +50,7 @@ function moveTab(step) {
 function readerKey(key) {
   if (key === "s") { $("#reader-save").click(); return true; }
   if (key === "o") { openOnSite(readerArticle); return true; }
+  if (key === "l") { toggleListen(readerArticle); return true; }
   if (key !== "j" && key !== "k") return false;
   // Walk the full list, not visible(): with "Hide read" on, the open story is already hidden.
   const list = state.articles.filter((a) => !state.source || a.source === state.source);
@@ -81,6 +82,7 @@ function onKey(e) {
     s: () => onNews && c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "saved", !a.saved); }),
     m: () => onNews && c && keepFocus(c, () => { const a = articleOf(c); setFlag(a, "read", !a.is_read); }),
     o: () => onNews && c && openOnSite(articleOf(c)),
+    l: () => onNews && c && toggleListen(articleOf(c)),   // listen.js
     "/": () => onNews && $("#search").focus(),
     r: () => refresh(true),
     "[": () => !PHONE.matches && setSideHidden(!$(".app").classList.contains("side-collapsed")),

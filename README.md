@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-335%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 335 passing">
+  <img src="https://img.shields.io/badge/tests-344%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 344 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -38,12 +38,14 @@ needs no account or paid service.
 - **One card per story.** When several outlets report the same event, it shows once, with "3 sources" and links to the others.
 - **Your holdings in baht.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value
   and today's gain or loss, updated every minute. The amounts stay in the database on your PC.
+- **Listen.** ▶ on a card (or `l`) reads out its outlet, headline and key sentences in a natural voice made on your PC
+  (Piper, open source): private, free, offline. Without the voice file it uses the browser's own voice.
 - **Following.** Follow words like "Nvidia" or "Thailand": they are highlighted on every card, and the Following section collects their stories.
 - **Filters.** Search headlines, pick one source, or show only today's or yesterday's stories.
 - **Reader pop-up.** Click a card for the whole story without ads or banners, with its 1–3 key sentences
   highlighted (picked on your PC, no AI).
 - **A broken feed doesn't break the page.** "25 sources OK" at the top right, or which ones are down and why.
-- **Keyboard-friendly.** `←` `→` sections, `j` `k` stories, `Enter` open, `s` save, `/` search, `?` for all.
+- **Keyboard-friendly.** `←` `→` sections, `j` `k` stories, `Enter` open, `s` save, `l` listen, `/` search, `?` for all.
 
 | Section | Sources |
 |---|---|
@@ -86,8 +88,11 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 
 ```bat
 py -3.13 -m pip install -r requirements.txt
+py -3.13 -m piper.download_voices --download-dir data/voices en_US-lessac-medium
 "Start News Forum.bat"
 ```
+
+The second line downloads Listen's natural voice (about 60 MB, once); skip it and Listen uses the browser's voice.
 
 This opens <http://127.0.0.1:8770>. To start it at Windows login without a window, and for the
 optional settings in `.env` (the BTC ETF key, Telegram price messages), see the

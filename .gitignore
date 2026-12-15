@@ -10,3 +10,4 @@ __pycache__/
 .playwright-mcp/
 .claude-flow/
 data/pic/
+data/voices/

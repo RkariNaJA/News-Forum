@@ -65,3 +65,23 @@ test("the same story from other outlets folds into the first card shown", () => 
   assert.deepEqual(storySources(list[0]), ["CNA", "NPR", "BBC Asia"]);
   assert.deepEqual(storySources({ source: "NPR", also: [{ source: "NPR" }, { source: "DW" }] }), ["NPR", "DW"]);
 });
+
+test("listen: outlet, headline, then the key sentences", () => {
+  const { listenParts } = require("../../web/story-data.js");
+  const a = { source: "BBC World", title: "Quake hits China", summary: "A blurb." };
+  assert.deepEqual(listenParts(a, ["First key sentence.", "Second one."]),
+    ["BBC World", "Quake hits China", "First key sentence.", "Second one."]);
+});
+
+test("listen: no key sentence falls back to the blurb, then to nothing", () => {
+  const { listenParts } = require("../../web/story-data.js");
+  assert.deepEqual(listenParts({ source: "CNA", title: "Short", summary: "Only a blurb." }, []),
+    ["CNA", "Short", "Only a blurb."]);
+  assert.deepEqual(listenParts({ source: "CNA", title: "Short", summary: "" }, undefined), ["CNA", "Short"]);
+});
+
+test("listen: a photo credit at the end of a sentence is not read out", () => {
+  const { listenParts } = require("../../web/story-data.js");
+  assert.deepEqual(listenParts({ source: "Nikkei Asia", title: "T" }, ["Unrest grows in the capital. © Getty Images"]),
+    ["Nikkei Asia", "T", "Unrest grows in the capital."]);
+});

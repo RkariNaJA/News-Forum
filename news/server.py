@@ -9,7 +9,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
@@ -25,6 +25,7 @@ from .feeds import fetch_all, load_feeds
 from .highlights import Corpus, key_sentences
 from .reader import ReaderError, read_article, same_text
 from .store import Store, keep_cutoff
+from .voice import Voice, VoiceError, listen_parts
 
 VIEWS = ("today", "saved", "following") + config.CATEGORIES
 CODE_DIR = Path(__file__).resolve().parent   # the news package: editing its .py files needs a restart
@@ -58,7 +59,7 @@ def create_app(feeds_path: Path, db_path: Path,
                reader: Callable[[str], dict] = read_article, fedwatch: FedWatch | None = None,
                feargreed: FearGreed | None = None, etf: BtcEtf | None = None,
                goldth: GoldTh | None = None, quotes: Quotes | None = None,
-               code_dir: Path = CODE_DIR) -> FastAPI:
+               code_dir: Path = CODE_DIR, voice: Voice | None = None) -> FastAPI:
     app = FastAPI(title="News Forum")
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     started_stamp = code_stamp(code_dir)
@@ -68,6 +69,7 @@ def create_app(feeds_path: Path, db_path: Path,
     etf = etf or BtcEtf()
     goldth = goldth or GoldTh()
     quotes = quotes or Quotes()
+    voice = voice or Voice()
     refresh_lock = threading.Lock()
     corpus_cache: dict = {"state": None, "corpus": None}
     corpus_lock = threading.Lock()
@@ -198,6 +200,24 @@ def create_app(feeds_path: Path, db_path: Path,
     @app.get("/api/articles/{article_id}/detail")
     def detail(article_id: int, retry: bool = False):
         """Everything for the reader pop-up. The article page is fetched once, then cached."""
+        return article_detail(article_id, retry)
+
+    @app.get("/api/voice")
+    def voice_status():
+        """Whether Listen can use the natural voice on this PC (news/voice.py), and which one."""
+        return {"ready": voice.ready(), "voice": voice.name}
+
+    @app.get("/api/articles/{article_id}/listen")
+    def listen(article_id: int):
+        """The story's outlet, headline and key sentences, spoken by the natural voice, as a WAV."""
+        d = article_detail(article_id)
+        try:
+            data = voice.wav((article_id, voice.name), listen_parts(d["article"], d["highlights"]))
+        except VoiceError as exc:
+            raise HTTPException(503, str(exc)) from None
+        return Response(data, media_type="audio/wav", headers={"Cache-Control": "private, max-age=3600"})
+
+    def article_detail(article_id: int, retry: bool = False) -> dict:
         art = store.get_article(article_id)
         if art is None:
             raise HTTPException(404, "article not found")

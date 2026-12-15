@@ -8,5 +8,6 @@ httpx2==2.18.1          # used by Starlette's test client; without it the tests 
 anyio==4.16.0           # installed by starlette and httpx; pinned because older ones warn under pytest 9.2
 feedparser==6.0.14
 trafilatura==2.4.0
+piper-tts==1.9.1        # Listen's natural voice on this PC; the voice file goes in data/voices/ (see news/voice.py)
 pytest==9.2.0
 tzdata==2026.6

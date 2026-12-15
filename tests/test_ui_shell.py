@@ -149,3 +149,13 @@ def test_story_list_and_refresh_live_in_news_js():
     order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
     assert order.index("reader") < order.index("news") < order.index("status")   # before app.js's init() runs
     assert len(app.splitlines()) < 450 and len(news.splitlines()) < 450   # under the 500-line limit
+
+
+def test_listen_is_wired():
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    assert order.index("news") < order.index("listen") < order.index("app")   # after card(), before init()
+    assert 'id="reader-listen"' in inside(html(), '<dialog id="reader"', "</dialog>")
+    assert "<kbd>l</kbd>" in inside(html(), 'id="keys-dialog"', "</dialog>")
+    assert re.search(r"\bl: \(\) =>", (ROOT / "web" / "keys.js").read_text(encoding="utf-8"))
+    news = (ROOT / "web" / "news.js").read_text(encoding="utf-8")
+    assert "listenButton(a)" in news

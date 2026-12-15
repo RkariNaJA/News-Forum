@@ -72,6 +72,7 @@ async function openReader(a, retry = false) {
   if (href) open.href = href; else open.removeAttribute("href");
   open.textContent = `Read on ${a.source} ↗`;
   setReaderSave();
+  if (typeof syncListen === "function") syncListen();   // listen.js: this story's Listen state
   if (!dlg.open) dlg.showModal();
   dlg.querySelector(".reader-body").scrollTop = 0;
   if (!a.is_read) setFlag(a, "read", true);

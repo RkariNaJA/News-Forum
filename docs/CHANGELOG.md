@@ -322,3 +322,11 @@
   stocks, Thai gold bar in baht-weight) and the first card shows its value in baht and today's gain or loss, every
   minute. Coins and stocks at the gold association's baht rate, Thai gold at its buy-back price. Amounts in a new
   `holdings` table (`/api/holdings`, `news/holdings.py`); valued in the page (`web/holdings.js`, Node-tested). Assets `?v=47`.
+- **2026-12-15**: **Listen**, at the user's request: a ▶ button on each card and in the reader pop-up (and `l`) reads
+  out the outlet, the headline and the story's key sentences with the browser's own voice: private, free, works
+  offline. One story at a time; finishing marks it read. New `web/listen.js`; `listenParts` in `web/story-data.js`.
+  Assets `?v=48`.
+- **2026-12-15**: Listen speaks with a **natural voice made on this PC** (the browser's Windows voices, David and Zira,
+  were robotic): Piper (`piper-tts` 1.9.1, open source, offline) in new `news/voice.py`, voice `en_US-lessac-medium`
+  in `data/voices/` (git-ignored; `NEWS_VOICE` picks another). `GET /api/voice`, `GET /api/articles/{id}/listen` (a
+  WAV; the last 30 kept). The page plays it, and falls back to the browser's voice without it. Assets `?v=49`.
