@@ -181,7 +181,10 @@ dialog.chart-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
 .hold-name { min-width: 0; overflow-wrap: anywhere; }
 .hold-head { padding: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .hold-row.hold-head > span { font-family: inherit; }
-.hold-table.paid .hold-row { grid-template-columns: minmax(0, 1fr) 7.5em 8.5em 11.5em auto; }   /* columns line up */
+/* With a Since bought column there is a header row: fixed widths in px (the header's smaller text would shrink em
+   widths) and a fixed × column (the header has no button), so the header sits over its numbers */
+.hold-table.paid .hold-row { grid-template-columns: minmax(0, 1fr) 104px 116px 160px 26px; }
+.hold-table.paid .hold-row > .topic-x { justify-self: end; }
 .hold-since { margin: 2px 0 10px; font-family: var(--mono); font-size: 13px; }
 .hold-form { flex: none; flex-wrap: wrap; align-items: center; }
 .hold-asset, .hold-amount { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; padding: 0 10px; }
