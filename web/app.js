@@ -1,7 +1,7 @@
 // News Forum front end. All article text is inserted with textContent (never innerHTML).
 const $ = (s) => document.querySelector(s);
-const state = { view: "today", articles: [], source: "", day: "", hideRead: false, q: "" };
-const NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"];   // sidebar order = shortcuts 1-7
+const state = { view: "today", articles: [], source: "", day: "", hideRead: false, q: "", topics: [] };
+const NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved", "following"];   // sidebar order = shortcuts 1-8
 const PHONE = matchMedia("(max-width: 899px)");
 const CATEGORY_LABEL = {
   world: "World", business: "Business", markets: "Crypto & Investing", asia: "Asia", tech: "AI",
@@ -73,7 +73,7 @@ function markCurrent(nodes, isCurrent) {
 // Page history: each page opened is a browser history entry (#view), so the back arrow, the browser's Back
 // button and the iPhone's swipe-back all step back through the pages. navIndex counts entries this visit.
 let navIndex = 0;
-const isView = (v) => ["today", "saved", ...Object.keys(PRICE_PAGES), ...Object.keys(CATEGORY_LABEL)].includes(v);
+const isView = (v) => [...NEWS_VIEWS, ...Object.keys(PRICE_PAGES)].includes(v);
 
 function selectTab(view, { fromHistory = false, replace = false } = {}) {
   if (!fromHistory) {
@@ -96,6 +96,7 @@ function selectTab(view, { fromHistory = false, replace = false } = {}) {
   $("#news-chips").hidden = prices || view === "saved";
   $(".chips:not([hidden]) [aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" });
   for (const id of [".news-layout", ".toolbar"]) $(id).hidden = prices;
+  $("#topics-bar").hidden = view !== "following";
   if (prices) $("#empty").hidden = true;
   $("#prices").hidden = !prices || Boolean(PRICE_PAGES[view].section);
   for (const [v, page] of Object.entries(PRICE_PAGES)) if (page.section) $(page.section).hidden = v !== view;
@@ -188,6 +189,7 @@ function init() {
   closeOnBackdrop($("#status-dialog"));
   closeOnBackdrop($("#keys-dialog"));
   initReader();
+  initTopics();
   setInterval(() => { showUpdated(); autoRefreshIfDue(); checkVersion(); }, 60000);   // checked each minute, so it catches up after sleep
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRefreshIfDue(); checkVersion(); } });
   $("#new-bar-show").addEventListener("click", async () => {

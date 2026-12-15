@@ -14,7 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
-from . import config
+from . import config, topics as topic_rules
+from .clusters import groups
 from .etf import BtcEtf
 from .quotes import Quotes
 from .feargreed import FearGreed
@@ -25,7 +26,7 @@ from .highlights import Corpus, key_sentences
 from .reader import ReaderError, read_article, same_text
 from .store import Store, keep_cutoff
 
-VIEWS = ("today", "saved") + config.CATEGORIES
+VIEWS = ("today", "saved", "following") + config.CATEGORIES
 CODE_DIR = Path(__file__).resolve().parent   # the news package: editing its .py files needs a restart
 
 
@@ -41,6 +42,10 @@ class FlagBody(BaseModel):
 
 class IdsBody(BaseModel):
     ids: list[int] = Field(default_factory=list, max_length=1000)
+
+
+class TopicBody(BaseModel):
+    word: str = Field(max_length=200)
 
 
 def create_app(feeds_path: Path, db_path: Path,
@@ -61,6 +66,7 @@ def create_app(feeds_path: Path, db_path: Path,
     refresh_lock = threading.Lock()
     corpus_cache: dict = {"state": None, "corpus": None}
     corpus_lock = threading.Lock()
+    groups_cache: dict = {"state": None, "groups": {}, "rows": {}}
 
     def corpus() -> Corpus:
         """Document frequencies over all stored stories; rebuilt only when the stories change."""
@@ -70,6 +76,23 @@ def create_app(feeds_path: Path, db_path: Path,
                 corpus_cache["corpus"] = Corpus(store.corpus_texts())
                 corpus_cache["state"] = state
             return corpus_cache["corpus"]
+
+    def story_groups() -> tuple[dict, dict]:
+        """(id -> ids of the same story at other outlets too, id -> row); rebuilt only when the stories change."""
+        with corpus_lock:
+            state = store.corpus_state()
+            if groups_cache["state"] != state:
+                rows = store.story_rows()
+                groups_cache.update(state=state, groups=groups(rows), rows={r["id"]: r for r in rows})
+            return groups_cache["groups"], groups_cache["rows"]
+
+    def with_others(articles: list[dict]) -> list[dict]:
+        """Each story gets 'also': the same story at other outlets (id, source, title, link), newest first."""
+        grouped, rows = story_groups()
+        for a in articles:
+            a["also"] = [{k: rows[i][k] for k in ("id", "source", "title", "link")}
+                         for i in grouped.get(a["id"], []) if i != a["id"] and i in rows]
+        return articles
 
     def stale_feeds(feeds: list[dict], force: bool) -> list[dict]:
         if force:
@@ -111,8 +134,27 @@ def create_app(feeds_path: Path, db_path: Path,
     def articles(view: str = "today", q: str | None = Query(None, max_length=100)):
         if view not in VIEWS:
             raise HTTPException(400, f"view must be one of {', '.join(VIEWS)}")
-        return {"view": view, "articles": store.list_articles(view, (q or "").strip() or None),
+        return {"view": view, "articles": with_others(store.list_articles(view, (q or "").strip() or None)),
                 "counts": store.counts()}
+
+    @app.get("/api/topics")
+    def list_topics():
+        return {"topics": store.topics()}
+
+    @app.post("/api/topics")
+    def follow_topic(body: TopicBody):
+        word = topic_rules.clean(body.word)
+        if word is None:
+            raise HTTPException(400, f"A topic is {topic_rules.MIN_LEN} to {topic_rules.MAX_LEN} characters, with a letter or digit")
+        if len(store.topics()) >= topic_rules.MAX_TOPICS:
+            raise HTTPException(400, f"You can follow up to {topic_rules.MAX_TOPICS} topics")
+        store.add_topic(word)
+        return {"topics": store.topics(), "counts": store.counts()}
+
+    @app.post("/api/topics/remove")
+    def unfollow_topic(body: TopicBody):
+        store.remove_topic(" ".join(body.word.split()))
+        return {"topics": store.topics(), "counts": store.counts()}
 
     @app.get("/api/counts")
     def counts():

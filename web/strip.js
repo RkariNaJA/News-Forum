@@ -178,6 +178,7 @@ function renderStrip() {
   }
   const glance = $("#glance-list");
   if (glance) { renderGlance(glance); renderGlanceFlows(); }
+  if (typeof updatePriceChips === "function") updatePriceChips();   // news.js: the cards' price chips
 }
 
 function loadStrip() {

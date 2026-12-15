@@ -308,3 +308,13 @@
 - **2026-12-15**: Dependencies updated at the user's request: uvicorn 0.57.0, httpx2 2.18.1 (and, installed by
   trafilatura, lxml 6.2.1 and lxml_html_clean 0.4.7). FastAPI stays on 0.141.1 (see `requirements.txt`). All tests,
   the live ones too, pass with no warnings.
+- **2026-12-15**: Three news features, at the user's request:
+  - **Price chips**: a headline naming something the app prices (coins, gold, oil, Nasdaq 100, S&P 500, the US tech
+    stocks, the US Dollar Index) or the Fed gets up to 3 chips with today's change; a click opens the day chart (the
+    Fed's opens FedWatch). New `web/story-data.js` (Node-tested).
+  - **One card per story**: new `news/clusters.py` matches the same event at different outlets by headline words
+    (3+ shared, 40%+ overlap, within 36 h; 27 groups among 532 stories on the day). `/api/articles` gives each story
+    `also`; the page folds the copies into the first card, with "N sources · also …" links. Reading it reads the copies.
+  - **Following**: followed topics stored in a new `topics` table (`GET/POST /api/topics`, `POST /api/topics/remove`),
+    a Following section (shortcut 8) with a topics bar, and the words highlighted on every card.
+  Assets `?v=46`.

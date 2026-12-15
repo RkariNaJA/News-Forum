@@ -173,3 +173,30 @@ kbd {
   box-shadow: inset 3px 0 var(--accent); color: var(--ink); font-size: 13px;
 }
 .new-bar[hidden] { display: none; }
+
+/* ---- price chips: today's move of what a headline names (news.js) ---- */
+.price-chip {
+  display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 7px; border: 1px solid var(--rule);
+  border-radius: 999px; background: transparent; color: var(--ink-soft); font: 500 11px/1.5 var(--mono); cursor: pointer;
+}
+.price-chip b { font-weight: 600; color: var(--ink); }
+.price-chip.up span { color: var(--up); } .price-chip.dn span { color: var(--down); }
+.price-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---- the same story at other outlets ---- */
+.also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 5px; font-size: 12px; color: var(--muted); }
+.also a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.also a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.sources-badge { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--accent-2); }
+
+/* ---- followed topics ---- */
+mark.topic-hit { background: color-mix(in srgb, var(--accent-2) 28%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.topics-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0 0 12px; }
+.topic-form { display: flex; gap: 8px; flex: 0 1 360px; min-width: 0; }
+#topic-input { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; }
+.topic-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 12.5px; }
+.topic-x { border: 0; background: none; color: var(--muted); font-size: 15px; line-height: 1; padding: 0 5px; cursor: pointer; border-radius: 999px; }
+.topic-x:hover { color: var(--down); }
+.topic-msg { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--down); }
+.topic-msg:empty { display: none; }

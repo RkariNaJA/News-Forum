@@ -210,3 +210,17 @@ def test_gold_falls_back_to_yahoo_futures_when_paxg_fails():
     assert gold["symbol"] == "Gold" and gold["price"] == 110.0 and "futures" in gold["name"]
     assert "Gold" not in out["failed"]
 
+
+
+def test_story_price_chips_use_the_symbols_priced_here():
+    """web/story-data.js: each chip's label is a quote this module returns, and its chart is that row's chart."""
+    js = (ROOT / "web" / "story-data.js").read_text(encoding="utf-8")
+    chips = re.findall(r'group: "(crypto|stocks|dxy)", sym: "([^"]+)", tv: "([^"]+)"', js)
+    assert len(chips) >= 30
+    labels = {"crypto": {label: tv for tv, label in CRYPTO},
+              "stocks": {label: tv for tv, _, label in STOCKS}}
+    for group, sym, tv in chips:
+        if group == "dxy":
+            assert (sym, tv) == ("DXY", "CAPITALCOM:DXY")   # the chart Currency to THB shows; TVC:DXY won't draw
+        else:
+            assert labels[group].get(sym) == tv, (group, sym, tv)

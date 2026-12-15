@@ -8,7 +8,7 @@ from pathlib import Path
 from test_market_pages_listed import price_pages
 
 ROOT = Path(__file__).resolve().parent.parent
-NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved"]
+NEWS_VIEWS = ["today", "world", "business", "markets", "asia", "tech", "saved", "following"]
 
 
 def html() -> str:
@@ -89,7 +89,7 @@ def test_every_menu_item_has_an_icon_and_a_name_tooltip():
     # a shrunk menu shows only the icons, so each needs one, and a title naming it
     side = inside(html(), '<aside id="side"', "</aside>")
     buttons = re.findall(r"<button[^>]*(?:data-view|side-link)[^>]*>.*?</button>", side, re.S)
-    assert len(buttons) == 17, len(buttons)   # 8 market pages, 7 news sections, Source status, shortcuts
+    assert len(buttons) == 18, len(buttons)   # 8 market pages, 8 news sections, Source status, shortcuts
     for b in buttons:
         assert "<svg" in b and 'class="nav-ic"' in b, b[:80]
         assert re.search(r'title="[^"]+"', b), b[:80]
@@ -148,4 +148,4 @@ def test_story_list_and_refresh_live_in_news_js():
         assert fn in news and fn not in app, fn
     order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
     assert order.index("reader") < order.index("news") < order.index("status")   # before app.js's init() runs
-    assert len(app.splitlines()) < 250 and len(news.splitlines()) < 250
+    assert len(app.splitlines()) < 450 and len(news.splitlines()) < 450   # under the 500-line limit

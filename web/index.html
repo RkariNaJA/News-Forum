@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/base.css?v=45">
-  <link rel="stylesheet" href="/static/css/shell.css?v=45">
-  <link rel="stylesheet" href="/static/css/news.css?v=45">
-  <link rel="stylesheet" href="/static/css/pages.css?v=45">
+  <link rel="stylesheet" href="/static/css/base.css?v=46">
+  <link rel="stylesheet" href="/static/css/shell.css?v=46">
+  <link rel="stylesheet" href="/static/css/news.css?v=46">
+  <link rel="stylesheet" href="/static/css/pages.css?v=46">
   <script>/* the saved theme before the first paint, so a light-theme user sees no dark flash */
     try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
   <meta name="referrer" content="no-referrer">
@@ -45,6 +45,7 @@
       <button type="button" data-view="asia" title="Asia"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="nav-label">Asia</span> <span class="count"></span></button>
       <button type="button" data-view="tech" title="AI"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8L18 21l-.8-2.4-2-.8 2-.8z"/></svg><span class="nav-label">AI</span> <span class="count"></span></button>
       <button type="button" data-view="saved" title="Saved"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg><span class="nav-label">Saved</span> <span class="count"></span></button>
+      <button type="button" data-view="following" title="Stories that mention the topics you follow"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/></svg><span class="nav-label">Following</span> <span class="count"></span></button>
     </nav>
     <div class="side-foot">
       <button id="show-status" class="side-link" type="button" title="Which news sources are working"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="nav-label">Source status</span></button>
@@ -88,6 +89,7 @@
     <button type="button" data-view="markets">Crypto &amp; Investing <span class="count"></span></button>
     <button type="button" data-view="asia">Asia <span class="count"></span></button>
     <button type="button" data-view="tech">AI <span class="count"></span></button>
+    <button type="button" data-view="following">Following <span class="count"></span></button>
   </div>
 
   <div class="toolbar">
@@ -96,6 +98,14 @@
     <select id="day" aria-label="Filter by day"><option value="">All days</option><option value="today">Today</option><option value="yesterday">Yesterday</option></select>
     <label class="check"><input id="hide-read" type="checkbox"> Hide read</label>
     <button id="read-all" class="btn ghost" type="button">Mark all as read</button>
+  </div>
+  <div id="topics-bar" class="topics-bar" hidden>
+    <form id="topic-form" class="topic-form">
+      <input id="topic-input" type="text" maxlength="40" placeholder="Follow a word or name, like Nvidia" aria-label="A topic to follow" autocomplete="off">
+      <button class="btn" type="submit">Follow</button>
+    </form>
+    <div id="topic-list" class="topic-list" aria-label="Topics you follow"></div>
+    <p id="topic-msg" class="topic-msg" role="status"></p>
   </div>
 
   <div id="restart-alert" class="alert restart-alert" role="status" hidden><b>Restart News Forum.</b> Its code was
@@ -282,7 +292,7 @@
     <h2>Keyboard shortcuts</h2>
     <table class="keys-table"><tbody>
       <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Previous / next section</td></tr>
-      <tr><td><kbd>1</kbd> &ndash; <kbd>7</kbd></td><td>Jump to a section (Today &hellip; Saved)</td></tr>
+      <tr><td><kbd>1</kbd> &ndash; <kbd>8</kbd></td><td>Jump to a section (Today &hellip; Following)</td></tr>
       <tr><td><kbd>j</kbd> <kbd>k</kbd> or <kbd>&darr;</kbd> <kbd>&uarr;</kbd></td><td>Next / previous story</td></tr>
       <tr><td><kbd>Enter</kbd></td><td>Open the story in the reader</td></tr>
       <tr><td><kbd>o</kbd></td><td>Open the story on its website</td></tr>
@@ -320,18 +330,19 @@
     </div>
   </dialog>
 
-  <script src="/static/strip-data.js?v=45"></script>
-  <script src="/static/strip.js?v=45"></script>
-  <script src="/static/etf.js?v=45"></script>
-  <script src="/static/fedwatch.js?v=45"></script>
-  <script src="/static/feargreed.js?v=45"></script>
-  <script src="/static/goldth.js?v=45"></script>
-  <script src="/static/summary.js?v=45"></script>
-  <script src="/static/prices.js?v=45"></script>
-  <script src="/static/reader.js?v=45"></script>
-  <script src="/static/news.js?v=45"></script>
-  <script src="/static/status.js?v=45"></script>
-  <script src="/static/app.js?v=45"></script>
-  <script src="/static/keys.js?v=45"></script>
+  <script src="/static/strip-data.js?v=46"></script>
+  <script src="/static/strip.js?v=46"></script>
+  <script src="/static/etf.js?v=46"></script>
+  <script src="/static/fedwatch.js?v=46"></script>
+  <script src="/static/feargreed.js?v=46"></script>
+  <script src="/static/goldth.js?v=46"></script>
+  <script src="/static/summary.js?v=46"></script>
+  <script src="/static/prices.js?v=46"></script>
+  <script src="/static/story-data.js?v=46"></script>
+  <script src="/static/reader.js?v=46"></script>
+  <script src="/static/news.js?v=46"></script>
+  <script src="/static/status.js?v=46"></script>
+  <script src="/static/app.js?v=46"></script>
+  <script src="/static/keys.js?v=46"></script>
 </body>
 </html>

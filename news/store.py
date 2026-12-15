@@ -8,6 +8,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .topics import pattern, plain
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS articles (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +47,11 @@ CREATE TABLE IF NOT EXISTS reader_cache (
 CREATE TABLE IF NOT EXISTS pruned_links (
     link   TEXT PRIMARY KEY,
     pruned TEXT NOT NULL
+);
+-- Followed topics (news/topics.py), shared by every browser that opens this server.
+CREATE TABLE IF NOT EXISTS topics (
+    word  TEXT PRIMARY KEY COLLATE NOCASE,
+    added TEXT NOT NULL
 );
 """
 
@@ -153,12 +160,39 @@ class Store:
                 (feed["name"], feed["url"], feed["category"], ts,
                  None if error else ts, error, count))
 
+    def add_topic(self, word: str, now: datetime | None = None) -> bool:
+        """Follow a topic (already cleaned by topics.clean). False if it is followed already, in any case."""
+        with self._lock, self._conn() as c:
+            cur = c.execute("INSERT OR IGNORE INTO topics (word, added) VALUES (?, ?)",
+                            (word, (now or _now()).isoformat()))
+            return cur.rowcount == 1
+
+    def remove_topic(self, word: str) -> bool:
+        with self._lock, self._conn() as c:
+            return c.execute("DELETE FROM topics WHERE word = ?", (word,)).rowcount == 1
+
     # ---- reads --------------------------------------------------------
+    def topics(self) -> list[str]:
+        """Followed topics, in the order they were added."""
+        with self._conn() as c:
+            return [r["word"] for r in c.execute("SELECT word FROM topics ORDER BY added, rowid")]
+
+    def _following(self, rows) -> list[dict]:
+        """The rows whose headline or blurb mentions a followed topic."""
+        topics = self.topics()
+        if not topics:
+            return []
+        p = pattern(topics)
+        return [dict(r) for r in rows if p.search(plain(f"{r['title']}\n{r['summary']}"))]
+
     def list_articles(self, view: str = "today", q: str | None = None,
                       now: datetime | None = None, limit: int = LIST_LIMIT) -> list[dict]:
-        """view: 'today' (last 24h, all categories), a category name, or 'saved'."""
-        where, params = [], []
-        if view == "today":
+        """view: 'today' (last 24h, all categories), a category name, 'saved', or 'following' (stories that
+        mention a followed topic)."""
+        where, params = ["1=1"], []
+        if view == "following":
+            pass   # filtered below, in Python: SQLite has no whole-word match
+        elif view == "today":
             where.append("published >= ?")
             params.append(((now or _now()) - timedelta(hours=24)).isoformat())
         elif view == "saved":
@@ -172,10 +206,17 @@ class Store:
             params += [like, like]
         sql = ("SELECT id, link, title, summary, source, category, image, published, is_read, saved"
                " FROM articles WHERE " + " AND ".join(where) +
-               " ORDER BY published DESC, id DESC LIMIT ?")
-        params.append(limit)
+               " ORDER BY published DESC, id DESC" + ("" if view == "following" else " LIMIT ?"))
+        if view != "following":
+            params.append(limit)
         with self._conn() as c:
-            return [dict(r) for r in c.execute(sql, params)]
+            rows = c.execute(sql, params).fetchall()
+        return self._following(rows)[:limit] if view == "following" else [dict(r) for r in rows]
+
+    def story_rows(self) -> list[dict]:
+        """id, source, title, link and published of every stored story, for clusters.groups()."""
+        with self._conn() as c:
+            return [dict(r) for r in c.execute("SELECT id, source, title, link, published FROM articles")]
 
     def get_article(self, article_id: int) -> dict | None:
         """One article with every stored field (tags decoded), or None."""
@@ -237,4 +278,6 @@ class Store:
                 "SELECT COUNT(*) FROM articles WHERE is_read=0 AND published >= ?", (since,)
             ).fetchone()[0]
             out["saved"] = c.execute("SELECT COUNT(*) FROM articles WHERE saved=1").fetchone()[0]
+            unread = c.execute("SELECT title, summary FROM articles WHERE is_read=0").fetchall()
+        out["following"] = len(self._following(unread))
         return out

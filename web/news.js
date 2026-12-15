@@ -1,6 +1,8 @@
 // News Forum story list: the cards, filters, tab counts, read / saved flags and Refresh (with the 2-hour
-// auto-refresh and its "new stories" bar). Loaded after reader.js and before status.js and app.js; uses
-// app.js's $, el, api, store, state, timeAgo, dayLabel, safeUrl, CATEGORY_LABEL and setPageSub at run time.
+// auto-refresh and its "new stories" bar), with each card's price chips, other outlets and topic highlights, and the
+// Following section's topics. Loaded after story-data.js and reader.js, before status.js and app.js; uses app.js's
+// $, el, api, store, state, timeAgo, dayLabel, safeUrl, CATEGORY_LABEL and setPageSub, strip.js's quotesAnswer and
+// stripAnswers, strip-data.js's fmtChangePct, signCls and fedFigures, and prices.js's openChart at run time.
 // All article text is inserted with textContent (never innerHTML).
 
 // Small line icons for the story buttons (SVG path data; drawn with feargreed.js's svg())
@@ -28,19 +30,22 @@ function card(a) {
   const body = el("div", "card-body");
 
   const meta = el("div", "meta");
-  if (state.view === "today" || state.view === "saved") meta.append(el("span", `tag ${a.category}`, CATEGORY_LABEL[a.category]), el("span", null, "·"));
+  if (["today", "saved", "following"].includes(state.view)) meta.append(el("span", `tag ${a.category}`, CATEGORY_LABEL[a.category]), el("span", null, "·"));
   meta.append(el("span", "src", a.source), el("span", null, "·"), el("time", null, timeAgo(a.published)));
   meta.lastChild.dateTime = a.published;
+  meta.append(...priceChips(a));
 
   const h = el("h2", "headline");
-  const link = el("a", null, a.title);
+  const link = topicText(el("a"), a.title);
   const href = safeUrl(a.link);
   if (href) { link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer"; }
   link.addEventListener("click", () => { if (!a.is_read) setFlag(a, "read", true); });
   h.append(link);
 
   body.append(meta, h);
-  if (a.summary) body.append(el("p", "summary", a.summary));
+  if (a.summary) body.append(topicText(el("p", "summary"), a.summary));
+  const others = otherOutlets(a);
+  if (others) body.append(others);
 
   const actions = el("div", "actions");
   const star = iconButton("star" + (a.saved ? " on" : ""), ICONS.star, a.saved ? "Saved" : "Save",
@@ -78,7 +83,7 @@ function visible() {
 function render() {
   const list = $("#list");
   list.replaceChildren();
-  const items = visible();
+  const items = foldStories(visible());   // the same story from several outlets: one card
   let lastDay = null;
   for (const a of items) {
     const day = dayLabel(a.published);
@@ -90,7 +95,10 @@ function render() {
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   if (!items.length) {
-    empty.textContent = state.view === "saved" ? "Nothing saved yet. Use ☆ Save on a story to keep it here."
+    empty.textContent = state.view === "following" && !state.topics.length
+      ? "Follow a word or a name above, like Nvidia or Thailand, and every story that mentions it gathers here."
+      : state.view === "following" && !state.q ? "No stories mention your topics right now."
+      : state.view === "saved" ? "Nothing saved yet. Use ☆ Save on a story to keep it here."
       : state.q ? "No headlines match your search."
       : state.day && state.articles.length ? `No stories from ${state.day} here.`
       : state.hideRead && state.articles.length ? "You're all caught up." : "No news here yet. Try Refresh.";
@@ -102,6 +110,7 @@ function renderNewsSub() {
   if (state.view in PRICE_PAGES || !state.shown) return;   // a market page writes its own line
   const { count: n, sources: m } = state.shown;
   const what = state.view === "saved" ? `${n} saved ${n === 1 ? "story" : "stories"}`
+    : state.view === "following" && !state.q ? `${n} ${n === 1 ? "story mentions" : "stories mention"} your topics`
     : state.q ? `${n} ${n === 1 ? "match" : "matches"} for “${state.q}”`
     : `${n} ${n === 1 ? "story" : "stories"} from ${m} source${m === 1 ? "" : "s"}`;
   const t = store("lastRefresh");
@@ -148,11 +157,121 @@ async function load() {
 async function setFlag(a, which, value) {
   const field = which === "read" ? "is_read" : "saved";
   a[field] = value ? 1 : 0;
+  // Reading a story reads it at every outlet: the copies folded into its card are marked read too
+  const copies = which === "read" && value ? (a.also || []).map((o) => o.id) : [];
+  for (const x of state.articles) if (copies.includes(x.id)) x.is_read = 1;
   render();
   try {
-    const r = await api(`/api/articles/${a.id}/${which}`, { method: "POST", body: { value } });
+    let r = await api(`/api/articles/${a.id}/${which}`, { method: "POST", body: { value } });
+    if (copies.length) r = await api("/api/articles/read-all", { method: "POST", body: { ids: copies } });
     renderCounts(r.counts);   // the reply carries the new tab counts: no need to reload the list
   } catch (e) { console.error(e); }
+}
+
+// ---- price chips: today's move of what the headline names (story-data.js picks them) ----
+function priceChips(a) {
+  return storyAssets(a.title).map((asset) => {
+    const b = el("button", "price-chip");
+    b.type = "button";
+    b.dataset.sym = asset.sym;
+    fillChip(b, asset);
+    b.addEventListener("click", () => (asset.group === "fed" ? selectTab("fedwatch") : openChart(asset.tv, asset.name)));
+    return b;
+  });
+}
+
+function fillChip(b, asset) {
+  let value = "", cls = "", tip;
+  if (asset.group === "fed") {
+    const fed = stripAnswers.fed;
+    const f = fed && !fed.error ? fedFigures(fed.next, fed.errors) : null;
+    if (f && f.value !== "–") value = f.value;
+    tip = `${f ? f.tip : "Next Fed rate decision"}. Click for FedWatch`;
+  } else {
+    const q = assetQuote(asset, quotesAnswer);
+    if (q) { value = fmtChangePct(q.pct); cls = signCls(Math.round(q.pct * 100)); }
+    tip = `${asset.name}${q ? `: ${value} today` : ""}. Click for the day chart`;
+  }
+  b.className = `price-chip ${cls}`.trimEnd();
+  b.replaceChildren(el("b", null, asset.sym), ...(value ? [el("span", null, value)] : []));
+  b.title = tip;
+  b.setAttribute("aria-label", tip);
+}
+
+// Called by strip.js each time new prices arrive: the chips on screen follow them
+function updatePriceChips() {
+  document.querySelectorAll("#list .price-chip").forEach((b) => {
+    const asset = STORY_ASSETS.find((x) => x.sym === b.dataset.sym);
+    if (asset) fillChip(b, asset);
+  });
+}
+
+// ---- the same story at other outlets: "3 sources · also NPR, BBC Asia", each a link to that outlet's report ----
+function otherOutlets(a) {
+  const sources = storySources(a);
+  if (sources.length < 2) return null;
+  const line = el("div", "also");
+  line.append(el("span", "sources-badge", `${sources.length} sources`), el("span", null, "also"));
+  const seen = new Set([a.source]);
+  for (const o of a.also) {
+    if (seen.has(o.source)) continue;
+    seen.add(o.source);
+    const link = el("a", null, o.source);
+    const href = safeUrl(o.link);
+    if (href) { link.href = href; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    link.title = o.title;
+    line.append(link);
+  }
+  return line;
+}
+
+// ---- followed topics: highlighted on every card, collected under Following ----
+let topicRe = null;
+
+// Put text in the node, with the followed topics it mentions highlighted (text nodes only, never HTML)
+function topicText(node, text) {
+  for (const [piece, hit] of topicParts(text, topicRe)) node.append(hit ? el("mark", "topic-hit", piece) : piece);
+  return node;
+}
+
+function setTopics(list) {
+  state.topics = list;
+  topicRe = topicRegex(list);
+  const box = $("#topic-list");
+  box.replaceChildren(...list.map((t) => {
+    const chip = el("span", "topic-chip", t);
+    const x = el("button", "topic-x", "×");
+    x.type = "button";
+    x.title = `Stop following ${t}`;
+    x.setAttribute("aria-label", `Stop following ${t}`);
+    x.addEventListener("click", () => changeTopic("/api/topics/remove", t));
+    chip.append(x);
+    return chip;
+  }));
+}
+
+async function changeTopic(path, word) {
+  const msg = $("#topic-msg");
+  try {
+    const r = await api(path, { method: "POST", body: { word } });
+    msg.textContent = "";
+    setTopics(r.topics);
+    renderCounts(r.counts);
+    await load();   // Following gains or loses stories; other pages redraw their highlights
+    return true;
+  } catch (e) {
+    msg.textContent = String(e.message).replace(/^\d+ /, "").replace(/^\{"detail":"(.*)"\}$/, "$1");
+    return false;
+  }
+}
+
+function initTopics() {
+  $("#topic-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#topic-input");
+    if (input.value.trim() && await changeTopic("/api/topics", input.value)) input.value = "";
+  });
+  api("/api/topics").then((r) => { setTopics(r.topics); render(); }, (e) => console.error(e));
 }
 
 // ---- refresh: on page open, the Refresh button, and every 2 hours while the page stays open ----

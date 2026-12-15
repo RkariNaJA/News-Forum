@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
-  <img src="https://img.shields.io/badge/tests-312%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 312 passing">
+  <img src="https://img.shields.io/badge/tests-329%20passing-2EA44F?logo=pytest&logoColor=white" alt="tests: 329 passing">
   <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
 </p>
 
@@ -33,6 +33,10 @@ needs no account or paid service.
 - **Made for the phone too.** Under 900px wide the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
 - **Remembers you.** Read stories fade, each section shows its unread count, and starred stories stay in **Saved**.
 - **Stays short.** Only today's and yesterday's stories are kept; it fetches again every 2 hours while open.
+- **Prices on the stories.** A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move;
+  click it for the day chart.
+- **One card per story.** When several outlets report the same event, it shows once, with "3 sources" and links to the others.
+- **Following.** Follow words like "Nvidia" or "Thailand": they are highlighted on every card, and the Following section collects their stories.
 - **Filters.** Search headlines, pick one source, or show only today's or yesterday's stories.
 - **Reader pop-up.** Click a card for the whole story without ads or banners, with its 1–3 key sentences
   highlighted (picked on your PC, no AI).
@@ -48,6 +52,7 @@ needs no account or paid service.
 | **Asia** | CNA · Nikkei Asia · Bangkok Post · The Diplomat · BBC Asia |
 | **AI** | The Verge AI · The Decoder · MIT Tech Review AI · Guardian AI · Wired AI |
 | **Saved** | Stories you starred |
+| **Following** | Stories that mention the topics you follow |
 
 ## Market pages (sidebar on a computer, Markets tab on a phone)
 
