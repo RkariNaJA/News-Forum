@@ -305,3 +305,6 @@
 - **2026-12-15**: The story list (cards, filters, tab counts, read / saved flags) and Refresh with its 2-hour
   auto-refresh moved from `app.js` to a new `web/news.js` (loaded after `reader.js`, before `status.js`), so
   `app.js` is 215 lines instead of 425. No change in behaviour. Assets `?v=45`.
+- **2026-12-15**: Dependencies updated at the user's request: uvicorn 0.57.0, httpx2 2.18.1 (and, installed by
+  trafilatura, lxml 6.2.1 and lxml_html_clean 0.4.7). FastAPI stays on 0.141.1 (see `requirements.txt`). All tests,
+  the live ones too, pass with no warnings.

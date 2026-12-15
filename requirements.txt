@@ -1,10 +1,10 @@
-# Exact versions the app and its tests were last checked with (2026-11-30, Python 3.13).
+# Exact versions the app and its tests were last checked with (2026-12-15, Python 3.13).
 # To upgrade: change a number, reinstall, then run the tests (also with --live).
 fastapi==0.141.1        # the last release without an opentelemetry-api>=1.44 requirement
 starlette==1.10.0       # installed by fastapi; pinned because the test client depends on it
-uvicorn==0.55.0
+uvicorn==0.57.0
 httpx==0.29.0           # the app's HTTP client
-httpx2==2.16.2          # used by Starlette's test client; without it the tests warn that httpx is deprecated there
+httpx2==2.18.1          # used by Starlette's test client; without it the tests warn that httpx is deprecated there
 anyio==4.16.0           # installed by starlette and httpx; pinned because older ones warn under pytest 9.2
 feedparser==6.0.14
 trafilatura==2.4.0
