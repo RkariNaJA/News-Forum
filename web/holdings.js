@@ -1,7 +1,8 @@
 // News Forum: Summary's My holdings card. What you own (kept by the server in its database: /api/holdings), valued
 // in baht from the answers the page already loads: /api/quotes for coins and stocks, /api/goldth for Thai gold and
 // the baht rate. Loaded after strip.js and goldth.js and before summary.js (which lists the card); uses app.js's
-// $, el and api, strip.js's marketAnswer and QUOTES_URL, goldth.js's fmtBaht and summary.js's helpers at run time.
+// $, el and api, strip.js's marketAnswer and QUOTES_URL, goldth.js's fmtBaht, summary.js's helpers and summaryFolds,
+// and news.js's setHeld at run time. With a password in .env the server locks the card (news/holdlock.py; below).
 // holdingsValue() is also a Node module for tests/js/holdings.test.js. Text goes in with textContent only.
 
 // The assets you can hold, in news/holdings.py's order (tests/test_holdings.py checks they match).
@@ -69,10 +70,129 @@ if (typeof module === "object") module.exports = { HOLDING_ASSETS, bahtRate, hol
 
 // ---- the card (browser only) ----
 async function loadHoldings() {
+  holdIdleCheck();   // an idle page drops its pass before the minute's refresh can send it
   const soft = (p) => p.catch((e) => ({ error: e.message }));   // one price source down leaves the others shown
-  const [h, quotes, goldth] = await Promise.all([api("/api/holdings"), soft(marketAnswer(QUOTES_URL, 60 * 1000)),
+  const sent = holdPass;
+  const [h, quotes, goldth] = await Promise.all([holdApi("/api/holdings"), soft(marketAnswer(QUOTES_URL, 60 * 1000)),
     soft(marketAnswer("/api/goldth"))]);
-  return { holdings: h.holdings, quotes, goldth };
+  if (holdPass !== sent) return loadHoldings();   // unlocked or locked while this was on its way: ask again
+  if (h.locked) holdPass = null;   // the server dropped the pass (unused 5 minutes, or a restart)
+  setHeld(h.holdings);             // news.js: the "For you" boxes, none while locked
+  return { holdings: h.holdings, locked: h.locked, quotes, goldth };
+}
+
+// ---- the lock (news/holdlock.py): with HOLDINGS_PASSWORD in .env the server sends no holdings until the password.
+// Its pass lives only in holdPass, so a reload locks; folding the card, or 5 minutes without a tap, key or scroll
+// on the page, locks it too. ----
+const HOLD_IDLE_MS = 5 * 60 * 1000;
+let holdPass = null;
+let holdTouched = 0;
+let holdWatching = false;
+
+function holdApi(path, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (holdPass) headers["X-Holdings-Pass"] = holdPass;
+  return api(path, { ...options, headers });
+}
+
+const holdError = (e) => String(e.message).replace(/^\d+ /, "").replace(/^\{"detail":"(.*)"\}$/, "$1");
+
+function holdWatch() {   // started at the first unlock
+  holdTouched = Date.now();
+  if (holdWatching) return;
+  holdWatching = true;
+  for (const ev of ["pointerdown", "keydown", "scroll", "touchstart"]) {
+    addEventListener(ev, () => { holdTouched = Date.now(); }, { passive: true, capture: true });
+  }
+  setInterval(holdIdleCheck, 15 * 1000);
+  document.addEventListener("visibilitychange", holdIdleCheck);   // a phone coming back after a while
+}
+
+function holdIdleCheck() {
+  if (holdPass && Date.now() - holdTouched > HOLD_IDLE_MS) holdRelock();
+}
+
+// Summary's arrow, folding (and the idle check): fold, drop the pass, redraw from the server's answer
+async function holdRelock() {
+  const token = holdPass;
+  holdPass = null;
+  summaryFolds.holdings?.(true);
+  if (token) {
+    await api("/api/holdings/lock", { method: "POST",
+      headers: { "Content-Type": "application/json", "X-Holdings-Pass": token } }).catch(() => {});
+  }
+  loadSummaryCard(SUMMARY_CARDS.find((c) => c.id === "holdings"));
+}
+
+// Summary's arrow, unfolding: a locked card asks for the password first; false (Cancel) keeps it folded
+function holdUnfold() {
+  return lastHoldings && lastHoldings.locked ? holdAsk() : Promise.resolve(true);
+}
+
+// The small password box. Resolves true once unlocked (the card redrawn with everything), false on Cancel
+function holdAsk() {
+  return new Promise((resolve) => {
+    const box = el("dialog", "hold-lock");
+    const form = el("form");
+    const input = el("input", "hold-pw");
+    Object.assign(input, { type: "password", required: true, autocomplete: "off" });
+    input.setAttribute("aria-label", "Password");
+    const msg = el("p", "hold-msg");
+    msg.setAttribute("role", "alert");
+    const cancel = el("button", "btn ghost", "Cancel");
+    cancel.type = "button";
+    const ok = el("button", "btn", "Unlock");
+    ok.type = "submit";
+    const buttons = el("div", "hold-lock-buttons");
+    buttons.append(cancel, ok);
+    form.append(el("h3", "fw-heading", "🔒 My holdings is locked"),
+      el("p", "muted", "Type the password to see your amounts."), input, msg, buttons);
+    box.append(form);
+    let done = false;
+    const finish = (opened) => {
+      if (done) return;
+      done = true;
+      box.close();
+      box.remove();
+      resolve(opened);
+    };
+    cancel.addEventListener("click", () => finish(false));
+    box.addEventListener("cancel", (e) => { e.preventDefault(); finish(false); });   // Esc
+    box.addEventListener("click", (e) => { if (e.target === box) finish(false); });   // a tap outside the box
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      ok.disabled = true;
+      msg.textContent = "";
+      try {
+        const r = await holdApi("/api/holdings/unlock", { method: "POST", body: { password: input.value } });
+        holdPass = r.pass;
+        if (holdPass) holdWatch();
+        setHeld(r.holdings);
+        if (lastHoldings) summaryHoldings({ ...lastHoldings, holdings: r.holdings, locked: false });
+        finish(true);
+      } catch (err) {
+        msg.textContent = holdError(err);
+        input.value = "";
+        ok.disabled = false;
+        input.focus();
+      }
+    });
+    document.body.append(box);
+    box.showModal();
+    input.focus();
+  });
+}
+
+// Locked: the card folded, with nothing in it but the lock, an Unlock button and the eye (which asks too)
+function holdLockedView() {
+  const open = el("button", "btn ghost hold-unlock", "Unlock");
+  open.type = "button";
+  open.addEventListener("click", async () => { if (await holdAsk()) summaryFolds.holdings?.(false); });
+  const big = sumBig("Total value", "🔒 Locked", "muted", open);
+  big.querySelector(".fw-kicker").append(holdEye(true));
+  const view = el("div", "hold-view");
+  view.append(big);
+  return view;
 }
 
 const wholeBaht = (v) => `฿${fmtBaht(Math.round(v))}`;
@@ -88,11 +208,11 @@ const holdingsHidden = () => store("holdings-hidden") === "1";
 const maskBaht = (s) => (holdingsHidden() ? s.replace(/฿[\d,.]+/g, "฿••••") : s);
 const maskAmount = (v) => (holdingsHidden() ? "••" : fmtAmount(v));
 
-function holdEye() {
-  const hidden = holdingsHidden();
+function holdEye(locked = false) {
+  const hidden = locked || holdingsHidden();
   const b = el("button", "hold-eye");
   b.type = "button";
-  b.title = hidden ? "Show amounts" : "Hide amounts";
+  b.title = locked ? "Unlock to show amounts" : hidden ? "Show amounts" : "Hide amounts";
   b.setAttribute("aria-label", b.title);
   b.setAttribute("aria-pressed", String(hidden));
   const icon = svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2",
@@ -100,7 +220,8 @@ function holdEye() {
   icon.append(svg("path", { d: HOLD_EYE.show }), svg("circle", { cx: "12", cy: "12", r: "3" }));
   if (hidden) icon.append(svg("path", { d: HOLD_EYE.off }));
   b.append(icon);
-  b.addEventListener("click", () => {
+  b.addEventListener("click", async () => {
+    if (locked && !(await holdAsk())) return;
     store("holdings-hidden", hidden ? "0" : "1");
     if (lastHoldings) summaryHoldings(lastHoldings);
     $("#sum-holdings .hold-eye")?.focus();
@@ -112,6 +233,11 @@ function holdEye() {
 function summaryHoldings(d) {
   lastHoldings = d;
   const box = $("#sum-holdings");
+  if (d.locked) {
+    summaryFolds.holdings?.(true);
+    box.replaceChildren(holdLockedView());
+    return null;
+  }
   let view = box.querySelector(".hold-view");
   if (!view || !box.querySelector(".hold-form")) {
     view = el("div", "hold-view");
@@ -215,13 +341,13 @@ function holdingForm() {
 async function changeHolding(path, body) {
   const msg = $("#sum-holdings .hold-msg");
   try {
-    const r = await api(path, { method: "POST", body });
+    const r = await holdApi(path, { method: "POST", body });
     setHeld(r.holdings);   // news.js: the "For you" boxes on the news cards follow
     if (msg) msg.textContent = "";
     loadSummaryCard(SUMMARY_CARDS.find((c) => c.id === "holdings"));
     return true;
   } catch (e) {
-    if (msg) msg.textContent = String(e.message).replace(/^\d+ /, "").replace(/^\{"detail":"(.*)"\}$/, "$1");
+    if (msg) msg.textContent = holdError(e);
     return false;
   }
 }

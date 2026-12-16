@@ -82,17 +82,17 @@ def client(tmp_path):
 
 
 def test_holdings_api_sets_lists_and_removes(client):
-    assert client.get("/api/holdings").json() == {"holdings": []}
+    assert client.get("/api/holdings").json() == {"holdings": [], "locked": False}
     assert client.post("/api/holdings", json={"asset": "NVDA", "amount": 10}).json() == \
-        {"holdings": [{"asset": "NVDA", "amount": 10.0, "paid": None}]}
+        {"holdings": [{"asset": "NVDA", "amount": 10.0, "paid": None}], "locked": False}
     assert client.post("/api/holdings", json={"asset": "DOGGO", "amount": 1}).status_code == 400
     assert client.post("/api/holdings", json={"asset": "BTC", "amount": 0}).status_code == 400
-    assert client.post("/api/holdings/remove", json={"asset": "NVDA"}).json() == {"holdings": []}
+    assert client.post("/api/holdings/remove", json={"asset": "NVDA"}).json() == {"holdings": [], "locked": False}
 
 
 def test_holding_writes_from_another_site_are_refused(client):
     r = client.post("/api/holdings", json={"asset": "BTC", "amount": 1}, headers={"Origin": "https://evil.example"})
-    assert r.status_code == 403 and client.get("/api/holdings").json() == {"holdings": []}
+    assert r.status_code == 403 and client.get("/api/holdings").json()["holdings"] == []
 
 
 def test_holdings_api_takes_an_optional_paid(client):

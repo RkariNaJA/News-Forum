@@ -287,6 +287,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | `FEEDS_PATH` / `DB_PATH` / `WEB_DIR`                   | `feeds.json`, `data/news.db`, `web/` | Relative to the project folder                                                                                                                                                                                                                           |
 | `TTL` / `RETRY_AFTER` (etf.py)                         | `1800 s` / `120 s`                   | How long SoSoValue's answer is reused, and how long to wait after a failure. One refresh is 2 calls plus one per fund; SoSoValue allows 20 a minute (`MAX_FUNDS` = 17)                                                                                   |
 | `SOSOVALUE_API_KEY` (`.env`)                           | none                                 | SoSoValue API key for the BTC ETF page: the environment variable wins, else the `SOSOVALUE_API_KEY=` line of `.env` in the project folder (git-ignored; `read_dotenv` in etf.py, no extra package). Read on every request, so adding it needs no restart |
+| `HOLDINGS_PASSWORD` (`.env`)                           | none (no lock)                       | The password My holdings asks for (`news/holdlock.py`); the environment wins, else `.env`. Read on every request, so setting or changing it needs no restart. Tests never see it: `tests/conftest.py` points the lock at an empty `.env` |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (`.env`)     | empty                                | Bot token (from @BotFather) and chat id for the price messages; the environment wins, else `.env`. With either empty nothing is sent. Read at every send, so filling them needs no restart                                                               |
 | `SLOTS` / `GRACE_MINUTES` (telegram.py)                | 08:30 … 17:30 / `10`                 | Send times (PC time, every day), and how late a slot may still be sent                                                                                                                                                                                   |
 | `RETRY_MINUTES` / `MAX_TRIES` (telegram.py)            | `2` / `3`                            | A failed send is tried again this many minutes after that try began, up to this many sends per slot, within `GRACE_MINUTES`                                                                                                                             |
@@ -329,9 +330,11 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `GET /api/topics`               |                                                                               | `{topics: [word, ...]}`: the followed topics, oldest first
 | `POST /api/topics`              | `{"word": str}`                                                               | `{topics, counts}`; 400 if it is not 2 to 40 characters with a letter or digit, or 30 are followed already
 | `POST /api/topics/remove`       | `{"word": str}`                                                               | `{topics, counts}`
-| `GET /api/holdings`             |                                                                               | `{holdings: [{asset, amount, paid}]}`: Summary's My holdings, oldest first; `paid` is the total baht paid, or null
-| `POST /api/holdings`            | `{"asset": str, "amount": number, "paid"?: number}`                           | `{holdings}`; sets that asset's amount, and its paid when given (left out keeps the stored one). 400 unless the asset is in `news/holdings.py`'s list, the amount is above 0 (up to 1e9) and paid, if given, is above 0 (up to 1e12)
-| `POST /api/holdings/remove`     | `{"asset": str}`                                                              | `{holdings}`
+| `GET /api/holdings`             | header `X-Holdings-Pass` once unlocked                                        | `{holdings: [{asset, amount, paid}], locked: false}`: Summary's My holdings, oldest first; `paid` is the total baht paid, or null. Locked (a password in `.env` and no live pass): `{holdings: [], locked: true}`
+| `POST /api/holdings/unlock`     | `{"password": str}`                                                           | `{pass, holdings, locked: false}`; 403 for a wrong password, 429 for 60 s after 5 wrong in a row (the right one too). `pass` is null when there is no password
+| `POST /api/holdings/lock`       | header `X-Holdings-Pass`                                                      | `{locked}`; drops that pass at once
+| `POST /api/holdings`            | `{"asset": str, "amount": number, "paid"?: number}`                           | `{holdings, locked}`; sets that asset's amount, and its paid when given (left out keeps the stored one). 403 while locked; 400 unless the asset is in `news/holdings.py`'s list, the amount is above 0 (up to 1e9) and paid, if given, is above 0 (up to 1e12)
+| `POST /api/holdings/remove`     | `{"asset": str}`                                                              | `{holdings, locked}`; 403 while locked
 | `GET /api/voice`                |                                                                               | `{ready, voice}`: whether Listen's natural voice (Piper, `data/voices/`) can be used, and its name
 | `GET /api/articles/{id}/listen` |                                                                               | `audio/wav`: the outlet, headline and key sentences spoken by that voice; 503 (with the reason) when it can't, 404 for an unknown id
 | `GET /api/counts`               |                                                                               | `{tab: unread}`: the tab badges on their own, without the stories                                                                                                                                                                                                                                                                                                                                                                            |
@@ -438,7 +441,7 @@ counts, flags, Refresh and auto-refresh):
   matches with the chip rules (no 3-chip cap; the gold rule stands for Thai gold bars, `THGOLD`). `heldBox()` in
   news.js puts `★ For you · you hold BTC, ETH` after the chips; a click opens Summary. news.js loads the held ids
   from `GET /api/holdings` at start (`initHeld`), and holdings.js passes each save or remove's answer to `setHeld`,
-  which redraws the list. Avalanche and Tron count only with a crypto word in the same headline, Optimism only as a
+  which redraws the list. While My holdings is locked the server names no holdings, so no box shows. Avalanche and Tron count only with a crypto word in the same headline, Optimism only as a
   network name ("Optimism network", "OP Mainnet").
 - **The same story at other outlets.** [`news/clusters.py`](../news/clusters.py) groups stories from different
   outlets, published within 36 h of each other, whose headlines share at least 3 words making up at least 40% of
@@ -633,6 +636,7 @@ News Forum/
 │   ├── quotes.py            ← the sliding bar's crypto (Binance) and stock (Yahoo) prices, cached
 │   ├── feeds.py             ← fetch + parse
 │   ├── holdings.py          ← the assets My holdings can value, and the amount and paid checks
+│   ├── holdlock.py          ← My holdings' password (HOLDINGS_PASSWORD), passes and the wrong-try wait
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words

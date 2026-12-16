@@ -10,7 +10,8 @@ const SUMMARY_HEADLINES = 4;            // a column
 const SUMMARY_NEWS = [["markets", "Crypto & Investing"], ["tech", "AI"]];   // news tabs: view, label
 const SUMMARY_CARDS = [
   { id: "holdings", title: "My holdings", wide: true, every: SUMMARY_PRICES_MS, load: loadHoldings,   // holdings.js
-    render: summaryHoldings, foldable: true },   // the arrow folds it down to its Total value line
+    render: summaryHoldings, foldable: true,   // the arrow folds it down to its Total value line
+    unfold: holdUnfold, fold: holdRelock },     // locked, unfolding asks for the password; folding locks it again
   { id: "gold", view: "goldth", page: "Gold TH Price", title: "Thai gold", url: "/api/goldth", render: summaryGold },
   { id: "world", view: "goldth", page: "Gold TH Price", title: "Thai gold vs world gold", url: "/api/goldth", render: summaryWorld },
   { id: "dxy", view: "currency", page: "Currency to THB", title: "US Dollar Index (DXY)", url: "/api/quotes",
@@ -51,6 +52,8 @@ function summaryShell(c) {
 
 // The arrow of a foldable card: folded, the card keeps only its first figure (css/pages.css .sum-card.folded).
 // Kept per browser, as "sum-fold-<id>"; the class is on the card, so the minute's redraw keeps it.
+// c.unfold: resolves false to stay folded (holdings.js asks for the password); c.fold: called after folding.
+const summaryFolds = {};   // card id -> set(folded), so holdings.js can fold a card that locks
 function summaryFold(card, c) {
   const key = `sum-fold-${c.id}`;
   const b = el("button", "btn icon sum-fold");
@@ -60,16 +63,19 @@ function summaryFold(card, c) {
   icon.append(svg("path", { d: "M6 9l6 6 6-6" }));
   b.append(icon);
   const set = (folded) => {
+    store(key, folded ? "1" : "0");
     card.classList.toggle("folded", folded);
     b.setAttribute("aria-expanded", String(!folded));
     b.title = folded ? `Show all of ${c.title}` : `Minimise ${c.title}`;
     b.setAttribute("aria-label", b.title);
   };
+  summaryFolds[c.id] = set;
   set(store(key) === "1");
-  b.addEventListener("click", () => {
+  b.addEventListener("click", async () => {
     const folded = !card.classList.contains("folded");
-    store(key, folded ? "1" : "0");
+    if (!folded && c.unfold && !(await c.unfold())) return;
     set(folded);
+    if (folded && c.fold) c.fold();
   });
   return b;
 }

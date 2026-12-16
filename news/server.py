@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -21,6 +21,7 @@ from .quotes import Quotes
 from .feargreed import FearGreed
 from .fedwatch import FedWatch
 from .goldth import GoldTh
+from .holdlock import HoldingsLock, LockRefused
 from .feeds import fetch_all, load_feeds
 from .highlights import Corpus, key_sentences
 from .reader import ReaderError, read_article, same_text
@@ -55,12 +56,17 @@ class HoldingBody(BaseModel):
     paid: float | None = None   # total baht; left out keeps the one stored
 
 
+class UnlockBody(BaseModel):
+    password: str = Field(max_length=200)
+
+
 def create_app(feeds_path: Path, db_path: Path,
                fetcher: Callable[[list[dict]], dict] = fetch_all,
                reader: Callable[[str], dict] = read_article, fedwatch: FedWatch | None = None,
                feargreed: FearGreed | None = None, etf: BtcEtf | None = None,
                goldth: GoldTh | None = None, quotes: Quotes | None = None,
-               code_dir: Path = CODE_DIR, voice: Voice | None = None) -> FastAPI:
+               code_dir: Path = CODE_DIR, voice: Voice | None = None,
+               holdlock: HoldingsLock | None = None) -> FastAPI:
     app = FastAPI(title="News Forum")
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     started_stamp = code_stamp(code_dir)
@@ -71,6 +77,7 @@ def create_app(feeds_path: Path, db_path: Path,
     goldth = goldth or GoldTh()
     quotes = quotes or Quotes()
     voice = voice or Voice()
+    holdlock = holdlock or HoldingsLock()
     refresh_lock = threading.Lock()
     corpus_cache: dict = {"state": None, "corpus": None}
     corpus_lock = threading.Lock()
@@ -163,12 +170,34 @@ def create_app(feeds_path: Path, db_path: Path,
         store.add_topic(word)
         return {"topics": store.topics(), "counts": tab_counts()}
 
+    # My holdings behind the password in .env (holdlock.py): locked, no holdings go out and none change
+    def holdings_answer() -> dict:
+        return {"holdings": store.holdings(), "locked": False}
+
+    def must_be_open(token: str | None) -> None:
+        if not holdlock.open(token):
+            raise HTTPException(403, "My holdings is locked: unlock it first")
+
     @app.get("/api/holdings")
-    def list_holdings():
-        return {"holdings": store.holdings()}
+    def list_holdings(x_holdings_pass: str | None = Header(None)):
+        return holdings_answer() if holdlock.open(x_holdings_pass) else {"holdings": [], "locked": True}
+
+    @app.post("/api/holdings/unlock")
+    def unlock_holdings(body: UnlockBody):
+        try:
+            token = holdlock.unlock(body.password)
+        except LockRefused as e:
+            raise HTTPException(e.status, e.message) from None
+        return {"pass": token, **holdings_answer()}
+
+    @app.post("/api/holdings/lock")
+    def lock_holdings(x_holdings_pass: str | None = Header(None)):
+        holdlock.lock(x_holdings_pass)
+        return {"locked": holdlock.on()}
 
     @app.post("/api/holdings")
-    def set_holding(body: HoldingBody):
+    def set_holding(body: HoldingBody, x_holdings_pass: str | None = Header(None)):
+        must_be_open(x_holdings_pass)
         amount = holding_rules.clean_amount(body.amount)
         if body.asset not in holding_rules.ASSETS or amount is None:
             raise HTTPException(400, "Pick an asset from the list and an amount above 0")
@@ -176,12 +205,13 @@ def create_app(feeds_path: Path, db_path: Path,
         if body.paid is not None and paid is None:
             raise HTTPException(400, "Paid must be an amount in baht above 0")
         store.set_holding(body.asset, amount, paid)
-        return {"holdings": store.holdings()}
+        return holdings_answer()
 
     @app.post("/api/holdings/remove")
-    def remove_holding(body: HoldingBody):
+    def remove_holding(body: HoldingBody, x_holdings_pass: str | None = Header(None)):
+        must_be_open(x_holdings_pass)
         store.remove_holding(body.asset)
-        return {"holdings": store.holdings()}
+        return holdings_answer()
 
     @app.post("/api/topics/remove")
     def unfollow_topic(body: TopicBody):

@@ -350,3 +350,7 @@
   every baht figure and amount on the card, remembered per browser. Assets `?v=54`.
 - **2026-12-15**: My holdings has an arrow at its top right that minimises the card to its Total value line,
   remembered per browser. Assets `?v=55`.
+- **2026-12-16**: My holdings can be locked with a password: `HOLDINGS_PASSWORD=` in `.env`. Locked, the server sends
+  no holdings (and refuses changes), the card shows *🔒 Locked*, and Unlock, the arrow or the eye ask for the
+  password. It locks again on folding, reload, or 5 minutes without activity; 5 wrong tries mean a 60 s wait. "For you"
+  boxes show only while unlocked. `news/holdlock.py`. Assets `?v=56`.

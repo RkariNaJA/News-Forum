@@ -26,3 +26,11 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if "live" in item.keywords:
             item.add_marker(skip)
+
+
+# The lock on My holdings reads HOLDINGS_PASSWORD from the real .env: no test may see it, or lock on it
+@pytest.fixture(autouse=True)
+def no_holdings_password(monkeypatch, tmp_path):
+    from news import holdlock
+    monkeypatch.delenv(holdlock.PASSWORD_ENV, raising=False)
+    monkeypatch.setattr(holdlock, "ENV_PATH", tmp_path / "no.env")

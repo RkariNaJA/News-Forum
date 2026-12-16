@@ -217,6 +217,14 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   **Minimising:** the arrow at the card's top right (`summaryFold` in summary.js, for a card with `foldable`) folds it
   down to the Total value line, hiding the since-bought line, the rows, the note and the form; kept per browser
   (localStorage `sum-fold-holdings`), and the minute's redraw keeps it folded.
+  **The lock** (`news/holdlock.py`): with `HOLDINGS_PASSWORD=` in `.env` (or the environment), `GET /api/holdings`
+  answers `{"holdings": [], "locked": true}` and saving or removing is refused, so a new tab on `/api/holdings` shows
+  nothing either. The card draws folded with *🔒 Locked* and an Unlock button; Unlock, the arrow and the eye open a
+  small password box. The right password gives the page a pass, kept only in memory and sent as `X-Holdings-Pass`.
+  It locks again when the card is folded, on a reload, and after 5 minutes with no tap, key or scroll (the page
+  checks every 15 s and when it comes back into view); the server also drops a pass unused for 5 minutes. After
+  5 wrong passwords every try, the right one too, is refused for 60 s. The "For you" boxes show only while unlocked.
+  No password in `.env`: no lock.
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the
