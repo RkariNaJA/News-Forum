@@ -22,42 +22,22 @@ needs no account or paid service.
 
 ## What it does
 
-- Every source goes into one list, with one sidebar item per section. A story carried by two feeds shows once.
-- A bar along the top of every page slides through Thai gold, USD/THB, Fear & Greed, the BTC ETF flow and the next
-  Fed meeting (each dated when the figure isn't today's), then every coin and stock on the price pages. Prices come
-  from Binance and Yahoo and refresh each minute. The bar pauses under the mouse or a finger, and clicking an item
-  opens its page.
-- The page is dark by default, near-black with purple and mint (#01010D, #6331FB, #88F9CD). The sun / moon button
-  switches to a light theme of warm cream with blue and orange (#E9E5D6, #2589D8, #FF783D) and remembers your choice.
-  Both have a faint diagonal grid behind the panels.
-- The button in front of the logo (or `[`) shrinks the left menu to a strip of icons, leaving more room to read.
-- On a screen under 900px wide, such as a phone, the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
-- Read stories fade, each section shows its unread count, and starred stories stay in Saved.
-- Stories that arrived since your last visit carry a **New** tag, and the header says how many ("4 new since 09:48").
-  Each device remembers its own last visit; stepping away for under 10 minutes doesn't count as leaving.
-- It keeps only today's and yesterday's stories, and fetches again every 2 hours while open.
-- A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move. Click the chip for the day chart.
-- When several outlets report the same event, it gets one card that says "3 sources" and links to the others.
-- **My holdings.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value in baht and today's gain or loss,
-  updated every minute. Add what you paid in baht to see your gain or loss since you bought. The eye next to the
-  total hides the amounts. News cards whose headline names something you hold get a "For you" box. The amounts stay
-  in the database on your PC. A coloured bar under the total shows how it splits between crypto, Thai gold and US
-  stocks (for example Crypto 65% · Thai gold 24% · US stocks 11%). A History chart under it shows how the value moved,
-  one point a day, next to
-  what you had paid, so buying more shows as a jump in both lines. Put `HOLDINGS_PASSWORD=` in `.env` and the card stays locked until you type that
-  password; it locks again when you fold it, reload, or leave the page alone for 5 minutes.
-- **Listen.** The ▶ button on a card (or `l`) reads out the outlet, the headline and the key sentences. The voice is Piper, an
-  open-source voice that runs on your PC, so listening is private and free and works without internet. Without the
-  voice file, it uses the browser's own voice.
-- **Following.** Follow words like "Nvidia" or "Thailand" and they are highlighted on every card, while the Following section
+- **One news list.** 25 sources in six sections (table below). The same story from several outlets becomes one card
+  ("3 sources"). It keeps today's and yesterday's stories and refreshes every 2 hours.
+- **Catch up fast.** Stories that arrived since your last visit carry a **New** tag. Read stories fade, each section
+  shows its unread count, and ☆ keeps a story in Saved. Search, or filter by source or day.
+- **Following.** Follow words like "Nvidia" or "Thailand": they're highlighted on every card, and the Following section
   collects their stories.
-- You can search headlines, pick one source, or show only today's or yesterday's stories.
-- **Reader pop-up.** Click a card to read the whole story in a pop-up without ads or banners. Its 1 to 3 key sentences are highlighted;
-  your PC picks them itself, without AI.
-- If a feed breaks, the rest of the page still works. The top right says "25 sources OK", or lists which feeds are
-  down and why.
-- On the keyboard, `←` `→` change section, `j` `k` move between stories, `Enter` opens one, `s` saves, `l` listens,
-  `/` searches and `?` shows every key.
+- **Read or listen.** A card opens the whole story in a clean pop-up with its 1 to 3 key sentences highlighted (no AI).
+  ▶ reads it aloud in a voice that runs on your PC, so it's private and works offline.
+- **Prices next to the news.** A bar along the top slides through Thai gold, USD/THB, Fear & Greed, the BTC ETF flow,
+  the next Fed meeting and every coin and stock. A headline about Bitcoin, Nvidia, gold, oil or the Fed shows today's
+  move; click it for the day chart.
+- **My holdings.** Your coins, US stocks and Thai gold in baht: today's change, the gain since you bought, how it
+  splits between them, a daily History chart, and a "For you" box on news about what you hold. It stays on your PC,
+  and `HOLDINGS_PASSWORD=` in `.env` locks it behind a password.
+- **Fits the way you read.** Dark and light themes, a tab bar on a phone, keyboard shortcuts (`?` lists them), and a
+  status line that says which feeds are down and why.
 
 | Section | Sources |
 |---|---|
