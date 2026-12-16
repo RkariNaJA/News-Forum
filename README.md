@@ -17,7 +17,7 @@ market pages. It runs only on `127.0.0.1`, keeps what you have read and saved in
 needs no account or paid service.
 
 <p align="center">
-  <img src="Pic/today.png" alt="The Today page in the dark theme: sidebar of pages with Following, the data strip along the top, stories that list the other outlets carrying them, and a Markets at a glance column" width="900">
+  <img src="Pic/today.png" alt="The Today page in the dark theme: sidebar of pages with Following, the data strip along the top, stories with New tags and a count of new stories in the header, a Bitcoin story with its price chip and a For you box, and a Markets at a glance column" width="900">
 </p>
 
 ## What it does
@@ -91,7 +91,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 | <img src="Pic/fedwatch.png" alt="FedWatch page: countdown to the next FOMC decision and rate odds" width="440"><br><sub><b>FedWatch</b></sub> | <img src="Pic/crypto-prices.png" alt="Crypto Prices: live price table for 14 coins" width="440"><br><sub><b>Crypto Prices</b></sub> |
 | <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold, crude oil, Nasdaq 100, S&amp;P 500 and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
 | <img src="Pic/gold-th-price.png" alt="Gold TH Price: Thai gold price cards and today's announcements" width="440"><br><sub><b>Gold TH Price</b></sub> | <img src="Pic/currency-to-thb.png" alt="Currency to THB: four rates and a US Dollar Index (DXY) chart" width="440"><br><sub><b>Currency to THB</b></sub> |
-| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: My holdings in baht with made-up amounts and what was paid, the gain since bought, then Thai gold, Thai gold against world gold, the US Dollar Index and Fear and Greed cards" width="440"><br><sub><b>Summary</b></sub> |
+| <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: My holdings in baht with made-up amounts, the eye and the minimise arrow, the gain since bought, a History chart of a month of made-up values with the paid line, the holdings table, then the Thai gold cards" width="440"><br><sub><b>Summary</b></sub> |
 | <img src="Pic/following.png" alt="Following: the topics Bitcoin, Nvidia and G20 highlighted in the stories, a G20 story carried by 3 sources, and an Nvidia price chip" width="440"><br><sub><b>Following</b> with price chips and a story from 3 sources</sub> | |
 
 ## Running it
