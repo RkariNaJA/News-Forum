@@ -236,7 +236,11 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   It locks again when the card is folded, on a reload, and after 5 minutes with no tap, key or scroll (the page
   checks every 15 s and when it comes back into view); the server also drops a pass unused for 5 minutes. After
   5 wrong passwords every try, the right one too, is refused for 60 s. The "For you" boxes show only while unlocked.
-  No password in `.env`: no lock.
+  Relocking clears the card and the "For you" boxes at once, before any request, so nothing stays on screen while a
+  phone reconnects or when the network is down. No password in `.env`: no lock. If `.env` can't be read for a moment
+  (an editor saving it, a rename), the lock keeps the password it last read: it fails closed. A `.env` that is missing
+  when the app starts means no lock. On a locked card the eye only unlocks: the hide-the-amounts setting stays as it
+  was. Every `/api/holdings...` answer carries `Cache-Control: no-store`, so no browser or proxy keeps a copy.
 - **Summary** (`view = "summary"`, first in the sidebar) is a `PRICE_PAGES` entry with
   its own `section` (`#summary`, class `sum-page`) and `mount` (`mountSummary` in `summary.js`). It puts the
   day's figures from the market pages on one screen, one card each, and the newest crypto and AI headlines. It reads the

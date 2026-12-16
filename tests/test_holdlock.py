@@ -1,6 +1,7 @@
 """The password on My holdings (news/holdlock.py and its routes). Only a made-up password is used here."""
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from news import holdlock
@@ -118,8 +119,36 @@ def test_the_password_is_read_from_env_and_the_environment_wins(tmp_path, monkey
 
 
 def test_the_suite_never_sees_the_real_password():
-    assert holdlock.read_password() is None   # conftest.py points the lock at no .env
-    assert HoldingsLock().on() is False
+    with pytest.raises(FileNotFoundError):   # conftest.py points the lock at a .env that isn't there
+        holdlock.read_password()
+    assert HoldingsLock().on() is False      # and a .env missing from the start means no lock
+
+
+def test_an_unreadable_env_keeps_the_lock_on(tmp_path, monkeypatch):
+    env = tmp_path / "test.env"
+    env.write_text("HOLDINGS_PASSWORD=pw-test\n", encoding="utf-8")
+    monkeypatch.setattr(holdlock, "ENV_PATH", env)
+    lock = HoldingsLock()
+    assert lock.on() and not lock.open(None)
+    env.rename(tmp_path / "saving.tmp")      # an editor's save, or a rename: for a moment there is no .env
+    assert lock.on() and not lock.open(None)
+    (tmp_path / "saving.tmp").rename(env)
+    env.write_text("OTHER=1\n", encoding="utf-8")   # the line taken out on purpose: the lock is off
+    assert not lock.on() and lock.open(None)
+
+
+def test_a_locked_answer_stays_locked_while_env_is_away(tmp_path, monkeypatch):
+    env = tmp_path / "test.env"
+    env.write_text("HOLDINGS_PASSWORD=pw-test\n", encoding="utf-8")
+    monkeypatch.setattr(holdlock, "ENV_PATH", env)
+    feeds = tmp_path / "feeds.json"
+    feeds.write_text(json.dumps({"feeds": []}), encoding="utf-8")
+    client = TestClient(create_app(feeds, tmp_path / "news.db", fetcher=lambda todo: {}), base_url="http://127.0.0.1:8770")
+    token = unlock(client).json()["pass"]
+    client.post("/api/holdings", json={"asset": "BTC", "amount": 1}, headers=with_pass(token))
+    env.unlink()
+    assert client.get("/api/holdings").json() == {"holdings": [], "locked": True}
+    assert client.get("/api/holdings/history").json() == {"days": [], "locked": True}
 
 
 def test_passes_are_capped_oldest_first():
@@ -131,3 +160,13 @@ def test_passes_are_capped_oldest_first():
         tokens.append(lock.unlock(PW))
     assert not lock.open(tokens[0]) and lock.open(tokens[-1])
     assert len(lock._passes) == holdlock.MAX_PASSES
+
+
+def test_holdings_answers_are_never_stored_by_a_browser_or_proxy(tmp_path):
+    client = make_client(tmp_path, PW)
+    unlocked = unlock(client).headers
+    assert unlocked["cache-control"] == "no-store"
+    for path in ("/api/holdings", "/api/holdings/history"):
+        assert client.get(path).headers["cache-control"] == "no-store"
+    assert client.post("/api/holdings/lock").headers["cache-control"] == "no-store"
+    assert "no-store" not in client.get("/api/counts").headers.get("cache-control", "")   # only the holdings routes

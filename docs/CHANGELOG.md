@@ -364,3 +364,9 @@
 - **2026-12-16**: My holdings has an allocation bar under the total: how it splits between Thai gold, crypto and US
   stocks, with a percentage legend. Stocks are orange in the light theme, whose accent is blue like crypto's. Assets
   `?v=59`.
+- **2026-12-16**: Fixes from an independent review of the lock. Relocking (fold, or 5 minutes idle) now clears the
+  card's amounts and the "For you" boxes at once, before waiting for the server, so nothing stays on screen while a
+  phone reconnects or when the network is down. An unreadable `.env` no longer turns the lock off: the last password
+  read stays in force. Assets `?v=60`.
+- **2026-12-16**: Unlocking My holdings with the eye no longer switches the hide-the-amounts setting off. The
+  holdings answers (`/api/holdings`, `/history`, `/unlock`, `/lock`) carry `Cache-Control: no-store`. Assets `?v=61`.

@@ -347,6 +347,8 @@ def create_app(feeds_path: Path, db_path: Path,
         response = await call_next(request)
         if request.url.path == "/" or request.url.path.startswith("/static/"):
             response.headers["Cache-Control"] = "no-cache"
+        elif request.url.path.startswith("/api/holdings"):   # amounts: no browser or proxy may keep a copy
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.middleware("http")

@@ -125,13 +125,18 @@ function holdIdleCheck() {
   if (holdPass && Date.now() - holdTouched > HOLD_IDLE_MS) holdRelock();
 }
 
-// Summary's arrow, folding (and the idle check): fold, drop the pass, redraw from the server's answer
-async function holdRelock() {
+// Summary's arrow, folding (and the idle check): fold, drop the pass, redraw from the server's answer.
+// With a pass, the card and the "For you" boxes are cleared at once, before any request: a phone coming back after
+// 5 minutes may wait seconds for the network (or get no answer at all), and nothing may show meanwhile.
+function holdRelock() {
   const token = holdPass;
   holdPass = null;
   summaryFolds.holdings?.(true);
   if (token) {
-    await api("/api/holdings/lock", { method: "POST",
+    lastHoldings = { ...(lastHoldings || {}), holdings: [], history: [], locked: true };
+    summaryHoldings(lastHoldings);
+    setHeld([]);   // news.js
+    api("/api/holdings/lock", { method: "POST",   // not waited for: without the pass the next answer is locked anyway
       headers: { "Content-Type": "application/json", "X-Holdings-Pass": token } }).catch(() => {});
   }
   loadSummaryCard(SUMMARY_CARDS.find((c) => c.id === "holdings"));
@@ -235,7 +240,10 @@ function holdEye(locked = false) {
   if (hidden) icon.append(svg("path", { d: HOLD_EYE.off }));
   b.append(icon);
   b.addEventListener("click", async () => {
-    if (locked && !(await holdAsk())) return;
+    if (locked) {   // locked, the eye only unlocks: your hide-the-amounts setting stays as it was
+      if (await holdAsk()) $("#sum-holdings .hold-eye")?.focus();
+      return;
+    }
     store("holdings-hidden", hidden ? "0" : "1");
     if (lastHoldings) summaryHoldings(lastHoldings);
     $("#sum-holdings .hold-eye")?.focus();

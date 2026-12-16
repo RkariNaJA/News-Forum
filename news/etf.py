@@ -40,14 +40,18 @@ class EtfAbort(EtfError):
 
 
 def read_dotenv(path: Path) -> dict[str, str]:
-    """NAME=value lines from a .env file; blank lines, # comments and an "export " prefix are allowed,
-    and quotes around the value are dropped. A missing file gives {}."""
-    out = {}
+    """NAME=value lines from a .env file (parse_dotenv); a missing or unreadable file gives {}."""
     try:
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        return parse_dotenv(path.read_text(encoding="utf-8-sig"))
     except OSError:
-        return out
-    for line in lines:
+        return {}
+
+
+def parse_dotenv(text: str) -> dict[str, str]:
+    """NAME=value lines; blank lines, # comments and an "export " prefix are allowed, and quotes around the value
+    are dropped."""
+    out = {}
+    for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
