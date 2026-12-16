@@ -214,6 +214,17 @@ dialog.hold-lock p { margin: 0 0 12px; font-size: 13px; }
 .hold-pw:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 dialog.hold-lock .hold-msg { min-height: 1.4em; margin: 8px 0 4px; color: var(--down); }
 .hold-lock-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+/* Allocation bar (holdings.js splitView): Thai gold, Crypto, US stocks */
+.hold-split { margin: 2px 0 12px; }
+.hold-split-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--rule); gap: 2px; }
+.hold-seg { min-width: 3px; }
+.hold-seg.thgold, .hold-dot.thgold { background: #d9b44a; }
+.hold-seg.crypto, .hold-dot.crypto { background: var(--accent); }
+.hold-seg.stocks, .hold-dot.stocks { background: var(--world); }
+:root[data-theme="light"] .hold-seg.stocks, :root[data-theme="light"] .hold-dot.stocks { background: var(--accent-2); }   /* the light accent is blue too */
+.hold-split-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
+.hold-split-legend b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+.hold-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 /* History chart (holdings-history.js): stretched to the card's width; strokes keep their width (non-scaling-stroke) */
 .hold-history { margin: 4px 0 14px; }
 .hold-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

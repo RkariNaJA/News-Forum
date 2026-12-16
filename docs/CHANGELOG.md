@@ -361,3 +361,6 @@
 - **2026-12-16**: News cards fetched since your last visit carry a **New** tag, and the header counts them
   ("4 new since 09:48"). Per device; a visit ends after 10 minutes away; reading a story removes its tag, and a story
   already seen at another outlet isn't new. `/api/articles` now gives each story's `fetched`. Assets `?v=58`.
+- **2026-12-16**: My holdings has an allocation bar under the total: how it splits between Thai gold, crypto and US
+  stocks, with a percentage legend. Stocks are orange in the light theme, whose accent is blue like crypto's. Assets
+  `?v=59`.

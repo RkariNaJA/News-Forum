@@ -41,7 +41,9 @@ needs no account or paid service.
 - **My holdings.** Enter what you own (coins, US stocks, Thai gold bar) and Summary shows its value in baht and today's gain or loss,
   updated every minute. Add what you paid in baht to see your gain or loss since you bought. The eye next to the
   total hides the amounts. News cards whose headline names something you hold get a "For you" box. The amounts stay
-  in the database on your PC. A History chart under the total shows how the value moved, one point a day, next to
+  in the database on your PC. A coloured bar under the total shows how it splits between crypto, Thai gold and US
+  stocks (for example Crypto 65% · Thai gold 24% · US stocks 11%). A History chart under it shows how the value moved,
+  one point a day, next to
   what you had paid, so buying more shows as a jump in both lines. Put `HOLDINGS_PASSWORD=` in `.env` and the card stays locked until you type that
   password; it locks again when you fold it, reload, or leave the page alone for 5 minutes.
 - **Listen.** The ▶ button on a card (or `l`) reads out the outlet, the headline and the key sentences. The voice is Piper, an

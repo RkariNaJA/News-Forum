@@ -59,3 +59,25 @@ test("no price right now means no gain, and the total gain leaves it out", () =>
   const none = holdingsValue([{ asset: "BTC", amount: 1 }], quotes, goldth, T);
   assert.deepEqual([none.rows[0].paid, none.rows[0].gain, none.gain, none.gainPct, none.paidCount], [null, null, 0, 0, 0]);
 });
+
+// ---- the allocation bar ----
+const { holdingsSplit, splitPct } = require("../../web/holdings.js");
+
+test("the split adds each group's priced rows, biggest first, as shares of the total", () => {
+  const v = { total: 1000, rows: [
+    { asset: "BTC", value: 500 }, { asset: "ETH", value: 100 }, { asset: "THGOLD", value: 300 },
+    { asset: "NVDA", value: 100 }, { asset: "AAPL", value: null },   // no price: left out, as the total does
+  ] };
+  assert.deepEqual(holdingsSplit(v).map((g) => [g.group, g.value, g.pct]),
+    [["crypto", 600, 60], ["thgold", 300, 30], ["stocks", 100, 10]]);
+});
+
+test("a group with nothing priced isn't listed; one group is the whole bar", () => {
+  assert.deepEqual(holdingsSplit({ total: 50, rows: [{ asset: "SOL", value: 50 }] }).map((g) => [g.label, g.pct]),
+    [["Crypto", 100]]);
+  assert.deepEqual(holdingsSplit({ total: 0, rows: [{ asset: "SOL", value: null }] }), []);
+});
+
+test("shares print rounded, and a sliver as <1%", () => {
+  assert.deepEqual([splitPct(63.6), splitPct(0.4), splitPct(0), splitPct(100)], ["64%", "<1%", "0%", "100%"]);
+});

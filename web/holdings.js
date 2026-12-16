@@ -66,7 +66,20 @@ function holdingsValue(holdings, quotes, goldth, today) {
     gain, gainPct: paid > 0 ? gain / paid * 100 : 0, paidCount: bought.length, count: rows.length };
 }
 
-if (typeof module === "object") module.exports = { HOLDING_ASSETS, bahtRate, holdingsValue };
+// How holdingsValue(...)'s total splits between HOLDING_GROUPS, biggest first: [{group, label, value, pct}].
+// Rows without a price are left out, as the total leaves them out; a group with nothing in it isn't listed.
+function holdingsSplit(v) {
+  const groupOf = (id) => (HOLDING_ASSETS.find((a) => a.id === id) || {}).group;
+  return HOLDING_GROUPS.map(([group, label]) => ({ group, label,
+    value: v.rows.filter((r) => r.value !== null && groupOf(r.asset) === group).reduce((s, r) => s + r.value, 0) }))
+    .filter((g) => g.value > 0)
+    .map((g) => ({ ...g, pct: v.total > 0 ? g.value / v.total * 100 : 0 }))
+    .sort((a, b) => b.value - a.value);
+}
+
+const splitPct = (pct) => (pct > 0 && pct < 1 ? "<1%" : `${Math.round(pct)}%`);
+
+if (typeof module === "object") module.exports = { HOLDING_ASSETS, bahtRate, holdingsValue, holdingsSplit, splitPct };
 
 // ---- the card (browser only) ----
 async function loadHoldings() {
@@ -264,6 +277,8 @@ function holdingsView(d) {
       `${maskBaht(signedBaht(Math.round(v.gain)))} (${signedPct(v.gainPct, 2)}) since bought`
       + (v.paidCount < v.count ? ` · ${v.paidCount} of ${v.count} holdings` : "")));
   }
+  const split = splitView(v);
+  if (split) out.push(split);
   const history = historyView(d.history);   // holdings-history.js
   if (history) out.push(history);
   const anyPaid = v.rows.some((r) => r.paid);
@@ -297,6 +312,32 @@ function holdingsView(d) {
     + (v.missing ? ` ${v.missing} without a price right now; the total leaves ${v.missing === 1 ? "it" : "them"} out.` : "")
     + (anyPaid ? " Since bought: what it is worth now minus what you paid." : "")));
   return out;
+}
+
+// The allocation bar: one coloured part per group, as wide as its share of the total, and a legend under it.
+// Percentages only, so the eye has nothing to hide here.
+function splitView(v) {
+  const parts = holdingsSplit(v);
+  if (!parts.length) return null;
+  const text = parts.map((p) => `${p.label} ${splitPct(p.pct)}`).join(" · ");
+  const bar = el("div", "hold-split-bar");
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", `How your total splits: ${text}`);
+  for (const p of parts) {
+    const seg = el("span", `hold-seg ${p.group}`);
+    seg.style.width = `${p.pct}%`;
+    seg.title = `${p.label}: ${splitPct(p.pct)}`;
+    bar.append(seg);
+  }
+  const legend = el("div", "hold-split-legend");
+  for (const p of parts) {
+    const item = el("span");
+    item.append(el("i", `hold-dot ${p.group}`), `${p.label} `, el("b", null, splitPct(p.pct)));
+    legend.append(item);
+  }
+  const box = el("div", "hold-split");
+  box.append(bar, legend);
+  return box;
 }
 
 // A row's gain since bought, for the column shown once any row has a paid figure; empty for a row without one

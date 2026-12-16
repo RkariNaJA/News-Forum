@@ -217,6 +217,9 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   **Minimising:** the arrow at the card's top right (`summaryFold` in summary.js, for a card with `foldable`) folds it
   down to the Total value line, hiding the since-bought line, the rows, the note and the form; kept per browser
   (localStorage `sum-fold-holdings`), and the minute's redraw keeps it folded.
+  **Allocation bar** (`holdingsSplit` / `splitView` in holdings.js): under the since-bought line, one coloured part
+  per group (Thai gold, Crypto, US stocks), as wide as its share of the total, biggest first, with a legend of rounded percentages ("<1%" for a sliver). Rows without a price are left out, as the total
+  leaves them out. Percentages only, so the eye leaves it as it is; folded or locked it isn't shown.
   **History** (`news/history.py`, `web/holdings-history.js`): the server saves the card's total once per Bangkok day
   in `holdings_history` (day, value, paid), whether or not the page is open or locked. A thread started by `__main__`
   reads it a minute after start and every 30 minutes after, valuing the holdings as holdings.js does from the same
