@@ -191,6 +191,7 @@ function init() {
   initReader();
   initTopics();
   initHeld();
+  initSeen();   // news.js: before the first list, so its New tags are right
   setInterval(() => { showUpdated(); autoRefreshIfDue(); checkVersion(); }, 60000);   // checked each minute, so it catches up after sleep
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRefreshIfDue(); checkVersion(); } });
   $("#new-bar-show").addEventListener("click", async () => {

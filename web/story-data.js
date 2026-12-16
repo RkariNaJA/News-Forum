@@ -127,6 +127,26 @@ function storySources(a) {
   return [...new Set([a.source, ...(a.also || []).map((o) => o.source)])];
 }
 
+// ---- "New since you last looked" (news.js): per device, kept in localStorage ----
+const SEEN_GAP_MS = 10 * 60 * 1000;   // away longer than this ends a visit; a quick look at another app doesn't
+
+// Where this visit's "new" starts: until = when the page was last hidden or closed, from = the start already used by
+// the visit before that (both ISO times or null), now in ms. Back within SEEN_GAP_MS: the same visit, same start.
+// The first visit on a device: now, so nothing is tagged.
+function visitStart(until, from, now) {
+  if (!until || Number.isNaN(Date.parse(until))) return new Date(now).toISOString();
+  if (now - Date.parse(until) < SEEN_GAP_MS && from && !Number.isNaN(Date.parse(from))) return from;
+  return until;
+}
+
+// A story is new when the app fetched it after `since`, it isn't read, and no outlet's copy of it came earlier
+// (that one you have seen). Times are compared as times: the server writes +00:00, the page Z.
+function isNewStory(a, since) {
+  const t = Date.parse(since);
+  const after = (x) => Boolean(x.fetched) && Date.parse(x.fetched) > t;
+  return Boolean(since) && !a.is_read && after(a) && (a.also || []).every((o) => !o.fetched || after(o));
+}
+
 // ---- Listen: what is spoken for a story (listen.js says it) ----
 // The outlet, the headline, then the story's key sentences (the reader's highlights); without any, the feed's blurb.
 // A photo credit caught at the end of a sentence ("… instability. © Getty Images") is not read out.
@@ -136,5 +156,6 @@ function listenParts(a, highlights) {
 }
 
 if (typeof module === "object") {
-  module.exports = { STORY_ASSETS, storyAssets, heldAssets, assetQuote, topicRegex, topicParts, foldStories, storySources, listenParts };
+  module.exports = { STORY_ASSETS, storyAssets, heldAssets, assetQuote, topicRegex, topicParts, foldStories, storySources, listenParts,
+    SEEN_GAP_MS, visitStart, isNewStory };
 }

@@ -31,6 +31,7 @@ function card(a) {
 
   const meta = el("div", "meta");
   if (["today", "saved", "following"].includes(state.view)) meta.append(el("span", `tag ${a.category}`, CATEGORY_LABEL[a.category]), el("span", null, "·"));
+  if (isNewStory(a, seenFrom)) meta.append(el("span", "new-tag", "New"));   // fetched since your last visit
   meta.append(el("span", "src", a.source), el("span", null, "·"), el("time", null, timeAgo(a.published)));
   meta.lastChild.dateTime = a.published;
   meta.append(...priceChips(a));
@@ -92,7 +93,8 @@ function render() {
     if (state.view !== "today" && day !== lastDay) { list.append(el("div", "day-label", day)); lastDay = day; }
     list.append(card(a));
   }
-  state.shown = { count: items.length, sources: new Set(items.map((x) => x.source)).size };
+  state.shown = { count: items.length, sources: new Set(items.map((x) => x.source)).size,
+    fresh: items.filter((x) => isNewStory(x, seenFrom)).length };
   renderNewsSub();
   const empty = $("#empty");
   empty.hidden = items.length > 0;
@@ -115,8 +117,9 @@ function renderNewsSub() {
     : state.view === "following" && !state.q ? `${n} ${n === 1 ? "story mentions" : "stories mention"} your topics`
     : state.q ? `${n} ${n === 1 ? "match" : "matches"} for “${state.q}”`
     : `${n} ${n === 1 ? "story" : "stories"} from ${m} source${m === 1 ? "" : "s"}`;
+  const fresh = state.shown.fresh ? ` · ${state.shown.fresh} new since ${seenLabel()}` : "";
   const t = store("lastRefresh");
-  setPageSub(state.view, t ? `${what} · updated ${timeAgo(t)}` : what);
+  setPageSub(state.view, (t ? `${what} · updated ${timeAgo(t)}` : what) + fresh);
 }
 
 function renderSources() {
@@ -304,6 +307,33 @@ function initTopics() {
 }
 
 // ---- refresh: on page open, the Refresh button, and every 2 hours while the page stays open ----
+// ---- "New since you last looked": a tag on each story the app fetched since your last visit on this device
+// (story-data.js's visitStart and isNewStory). A visit ends when the page is hidden or closed for 10+ minutes. ----
+let seenFrom = null;   // ISO time this visit's "new" starts from
+
+function startVisit() {
+  const was = seenFrom;
+  seenFrom = visitStart(store("seen-until"), store("seen-from"), Date.now());
+  store("seen-from", seenFrom);
+  return seenFrom !== was;
+}
+
+function seenLabel() {
+  const d = new Date(seenFrom), today = new Date().toDateString() === d.toDateString();
+  return d.toLocaleString(undefined, today ? { hour: "2-digit", minute: "2-digit" }
+    : { weekday: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function initSeen() {
+  startVisit();
+  const leave = () => store("seen-until", new Date().toISOString());
+  addEventListener("pagehide", leave);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) leave();
+    else if (startVisit() && !(state.view in PRICE_PAGES)) render();   // back after a while: a new visit
+  });
+}
+
 const AUTO_REFRESH_MS = 2 * 60 * 60 * 1000;
 let lastRefreshAt = Date.now();   // in memory, so a blocked localStorage can't cause a refresh every minute
 let refreshing = false;

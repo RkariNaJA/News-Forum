@@ -107,3 +107,28 @@ test("held assets a headline names, all of them, in headline order", () => {
   assert.deepEqual(heldAssets("Bitcoin falls; BTC at $45K", new Set(["BTC"])), ["BTC"]);   // once
   assert.deepEqual(heldAssets("The Fed holds; Wall Street slips", new Set(["BTC"])), []);
 });
+
+// ---- "New since you last looked" ----
+const { SEEN_GAP_MS, visitStart, isNewStory } = require("../../web/story-data.js");
+const NOW = Date.parse("2026-12-16T10:00:00Z");
+
+test("a visit starts where the last one ended; back within 10 minutes it is the same visit", () => {
+  assert.equal(visitStart(null, null, NOW), "2026-12-16T10:00:00.000Z");   // first visit: nothing is new
+  assert.equal(visitStart("2026-12-16T08:00:00.000Z", "2026-12-15T20:00:00.000Z", NOW), "2026-12-16T08:00:00.000Z");
+  const soon = new Date(NOW - SEEN_GAP_MS + 1000).toISOString();
+  assert.equal(visitStart(soon, "2026-12-15T20:00:00.000Z", NOW), "2026-12-15T20:00:00.000Z");
+  assert.equal(visitStart(soon, null, NOW), soon);
+  assert.equal(visitStart("garbage", null, NOW), "2026-12-16T10:00:00.000Z");
+});
+
+test("new: fetched after the visit started, not read, and no outlet's copy came earlier", () => {
+  const since = "2026-12-16T08:00:00.000Z";
+  const a = { fetched: "2026-12-16T09:00:00.123456+00:00", is_read: 0, also: [] };
+  assert.equal(isNewStory(a, since), true);
+  assert.equal(isNewStory({ ...a, fetched: "2026-12-16T07:59:00+00:00" }, since), false);
+  assert.equal(isNewStory({ ...a, is_read: 1 }, since), false);
+  assert.equal(isNewStory({ ...a, also: [{ fetched: "2026-12-16T09:30:00+00:00" }] }, since), true);
+  assert.equal(isNewStory({ ...a, also: [{ fetched: "2026-12-15T22:00:00+00:00" }] }, since), false);
+  assert.equal(isNewStory(a, null), false);
+  assert.equal(isNewStory({ ...a, fetched: undefined }, since), false);
+});

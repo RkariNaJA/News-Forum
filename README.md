@@ -33,6 +33,8 @@ needs no account or paid service.
 - The button in front of the logo (or `[`) shrinks the left menu to a strip of icons, leaving more room to read.
 - On a screen under 900px wide, such as a phone, the sidebar becomes a tab bar at the bottom (Summary · Markets · News · Saved).
 - Read stories fade, each section shows its unread count, and starred stories stay in Saved.
+- Stories that arrived since your last visit carry a **New** tag, and the header says how many ("4 new since 09:48").
+  Each device remembers its own last visit; stepping away for under 10 minutes doesn't count as leaving.
 - It keeps only today's and yesterday's stories, and fetches again every 2 hours while open.
 - A headline about Bitcoin, Nvidia, gold, oil or the Fed carries a chip with today's move. Click the chip for the day chart.
 - When several outlets report the same event, it gets one card that says "3 sources" and links to the others.

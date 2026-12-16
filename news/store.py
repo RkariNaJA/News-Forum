@@ -250,7 +250,7 @@ class Store:
             where.append("(title LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\')")
             like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
             params += [like, like]
-        sql = ("SELECT id, link, title, summary, source, category, image, published, is_read, saved"
+        sql = ("SELECT id, link, title, summary, source, category, image, published, fetched, is_read, saved"
                " FROM articles WHERE " + " AND ".join(where) +
                " ORDER BY published DESC, id DESC" + ("" if view == "following" else " LIMIT ?"))
         if view != "following":
@@ -260,9 +260,9 @@ class Store:
         return self._following(rows)[:limit] if view == "following" else [dict(r) for r in rows]
 
     def story_rows(self) -> list[dict]:
-        """id, source, title, link and published of every stored story, for clusters.groups()."""
+        """id, source, title, link, published and fetched of every stored story, for clusters.groups()."""
         with self._conn() as c:
-            return [dict(r) for r in c.execute("SELECT id, source, title, link, published FROM articles")]
+            return [dict(r) for r in c.execute("SELECT id, source, title, link, published, fetched FROM articles")]
 
     def get_article(self, article_id: int) -> dict | None:
         """One article with every stored field (tags decoded), or None."""

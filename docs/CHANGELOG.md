@@ -358,3 +358,6 @@
   every 30 minutes replacing the day's reading, whether the page is open or not, and skips any reading where a
   holding has no price. The card draws the value line and a dashed paid line from the second day, behind the lock.
   `news/history.py`, `web/holdings-history.js`, `GET /api/holdings/history`. Assets `?v=57`.
+- **2026-12-16**: News cards fetched since your last visit carry a **New** tag, and the header counts them
+  ("4 new since 09:48"). Per device; a visit ends after 10 minutes away; reading a story removes its tag, and a story
+  already seen at another outlet isn't new. `/api/articles` now gives each story's `fetched`. Assets `?v=58`.

@@ -104,10 +104,10 @@ def create_app(feeds_path: Path, db_path: Path,
             return groups_cache["groups"], groups_cache["rows"]
 
     def with_others(articles: list[dict]) -> list[dict]:
-        """Each story gets 'also': the same story at other outlets (id, source, title, link), newest first."""
+        """Each story gets 'also': the same story at other outlets (id, source, title, link, fetched), newest first."""
         grouped, rows = story_groups()
         for a in articles:
-            a["also"] = [{k: rows[i][k] for k in ("id", "source", "title", "link")}
+            a["also"] = [{k: rows[i][k] for k in ("id", "source", "title", "link", "fetched")}
                          for i in grouped.get(a["id"], []) if i != a["id"] and i in rows]
         return articles
 
