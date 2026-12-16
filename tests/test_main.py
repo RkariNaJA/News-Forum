@@ -37,15 +37,26 @@ def test_second_launch_exits_without_starting_server(monkeypatch):
     assert started == [] and opened == ["http://127.0.0.1:8770/"] and FakeNotifier.started == []
 
 
-def test_notifier_starts_with_the_server(monkeypatch):
+class FakeApp:
+    """create_app's answer: only its holdings history (news/history.py) is touched before uvicorn runs it."""
+    def __init__(self):
+        self.history_started = 0
+        self.state = type("State", (), {"history": type("History", (), {"start": lambda h: self._started()})()})()
+
+    def _started(self):
+        self.history_started += 1
+
+
+def test_notifier_and_holdings_history_start_with_the_server(monkeypatch):
     started = []
     FakeNotifier.started = []
+    app = FakeApp()
     monkeypatch.setattr(entry, "already_running", lambda h, p: False)
-    monkeypatch.setattr(entry, "create_app", lambda *a: "app")
+    monkeypatch.setattr(entry, "create_app", lambda *a: app)
     monkeypatch.setattr(entry.uvicorn, "run", lambda app, **k: started.append(app))
     monkeypatch.setattr(entry, "PriceNotifier", FakeNotifier)
     entry.main(["--no-browser"])
-    assert started == ["app"] and FakeNotifier.started == [1]
+    assert started == [app] and FakeNotifier.started == [1] and app.history_started == 1
     # the sent-slot record lives in data/, so a restart inside a slot's window doesn't send twice
     assert FakeNotifier.kwargs == {"state_path": entry.config.TELEGRAM_SENT_PATH}
     assert entry.config.TELEGRAM_SENT_PATH == entry.config.ROOT / "data" / "telegram-sent.txt"

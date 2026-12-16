@@ -60,6 +60,12 @@ CREATE TABLE IF NOT EXISTS holdings (
     added  TEXT NOT NULL,
     paid   REAL
 );
+CREATE TABLE IF NOT EXISTS holdings_history (
+    day   TEXT PRIMARY KEY,   -- Bangkok date, YYYY-MM-DD
+    value REAL NOT NULL,      -- My holdings' total in baht, the day's last reading
+    paid  REAL,               -- the total paid then, or NULL unless every holding had a paid figure
+    saved TEXT NOT NULL
+);
 """
 
 # Columns added after the first release; created on old databases by _migrate().
@@ -193,7 +199,20 @@ class Store:
         with self._lock, self._conn() as c:
             return c.execute("DELETE FROM holdings WHERE asset = ?", (asset,)).rowcount == 1
 
+    def save_history_day(self, day: str, value: float, paid: float | None, now: datetime | None = None) -> None:
+        """My holdings' total for that Bangkok day; a later reading the same day replaces it."""
+        with self._lock, self._conn() as c:
+            c.execute("INSERT INTO holdings_history (day, value, paid, saved) VALUES (?, ?, ?, ?)"
+                      " ON CONFLICT(day) DO UPDATE SET value=excluded.value, paid=excluded.paid, saved=excluded.saved",
+                      (day, value, paid, (now or _now()).isoformat()))
+
     # ---- reads --------------------------------------------------------
+    def holdings_history(self, limit: int = 400) -> list[dict]:
+        """[{day, value, paid}], oldest first: the newest `limit` days."""
+        with self._conn() as c:
+            rows = c.execute("SELECT day, value, paid FROM holdings_history ORDER BY day DESC LIMIT ?", (limit,))
+            return [dict(r) for r in rows][::-1]
+
     def holdings(self) -> list[dict]:
         """[{asset, amount, paid}] (paid: total baht, or None), in the order first added."""
         with self._conn() as c:

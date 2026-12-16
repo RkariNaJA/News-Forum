@@ -217,6 +217,15 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   **Minimising:** the arrow at the card's top right (`summaryFold` in summary.js, for a card with `foldable`) folds it
   down to the Total value line, hiding the since-bought line, the rows, the note and the form; kept per browser
   (localStorage `sum-fold-holdings`), and the minute's redraw keeps it folded.
+  **History** (`news/history.py`, `web/holdings-history.js`): the server saves the card's total once per Bangkok day
+  in `holdings_history` (day, value, paid), whether or not the page is open or locked. A thread started by `__main__`
+  reads it a minute after start and every 30 minutes after, valuing the holdings as holdings.js does from the same
+  cached `/api/quotes` and `/api/goldth` answers, and replaces the day's row, so the last reading stands as the day's
+  close. Nothing is saved while any holding has no price (no false dips), or with no holdings. `paid` is the total
+  paid, or NULL unless every holding has one. The card draws it under the totals, from the second day: the value line
+  and a dashed paid line (a jump in both is buying more; value alone is the market), x by date so days the app was off
+  are bridged, the change since the first day, low and high, and the day under the pointer. The eye masks its baht
+  figures; folded or locked it isn't shown, and `GET /api/holdings/history` answers `{"days": [], "locked": true}`.
   **The lock** (`news/holdlock.py`): with `HOLDINGS_PASSWORD=` in `.env` (or the environment), `GET /api/holdings`
   answers `{"holdings": [], "locked": true}` and saving or removing is refused, so a new tab on `/api/holdings` shows
   nothing either. The card draws folded with *🔒 Locked* and an Unlock button; Unlock, the arrow and the eye open a

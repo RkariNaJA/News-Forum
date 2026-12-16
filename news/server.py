@@ -21,6 +21,7 @@ from .quotes import Quotes
 from .feargreed import FearGreed
 from .fedwatch import FedWatch
 from .goldth import GoldTh
+from .history import HoldingsHistory
 from .holdlock import HoldingsLock, LockRefused
 from .feeds import fetch_all, load_feeds
 from .highlights import Corpus, key_sentences
@@ -78,6 +79,7 @@ def create_app(feeds_path: Path, db_path: Path,
     quotes = quotes or Quotes()
     voice = voice or Voice()
     holdlock = holdlock or HoldingsLock()
+    app.state.history = HoldingsHistory(store, quotes, goldth)   # __main__ starts its daily readings
     refresh_lock = threading.Lock()
     corpus_cache: dict = {"state": None, "corpus": None}
     corpus_lock = threading.Lock()
@@ -181,6 +183,12 @@ def create_app(feeds_path: Path, db_path: Path,
     @app.get("/api/holdings")
     def list_holdings(x_holdings_pass: str | None = Header(None)):
         return holdings_answer() if holdlock.open(x_holdings_pass) else {"holdings": [], "locked": True}
+
+    @app.get("/api/holdings/history")
+    def holdings_history(x_holdings_pass: str | None = Header(None)):
+        if not holdlock.open(x_holdings_pass):
+            return {"days": [], "locked": True}
+        return {"days": store.holdings_history(), "locked": False}
 
     @app.post("/api/holdings/unlock")
     def unlock_holdings(body: UnlockBody):

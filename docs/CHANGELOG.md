@@ -354,3 +354,7 @@
   no holdings (and refuses changes), the card shows *🔒 Locked*, and Unlock, the arrow or the eye ask for the
   password. It locks again on folding, reload, or 5 minutes without activity; 5 wrong tries mean a 60 s wait. "For you"
   boxes show only while unlocked. `news/holdlock.py`. Assets `?v=56`.
+- **2026-12-16**: My holdings has a History chart: the server saves the total value (and the total paid) once a day,
+  every 30 minutes replacing the day's reading, whether the page is open or not, and skips any reading where a
+  holding has no price. The card draws the value line and a dashed paid line from the second day, behind the lock.
+  `news/history.py`, `web/holdings-history.js`, `GET /api/holdings/history`. Assets `?v=57`.

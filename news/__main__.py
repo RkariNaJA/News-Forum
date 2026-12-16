@@ -57,6 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     if not (args.no_browser or os.environ.get("NEWS_NO_BROWSER")):
         threading.Timer(1.0, webbrowser.open, args=(url,)).start()
     PriceNotifier(state_path=config.TELEGRAM_SENT_PATH).start()
+    app.state.history.start()   # My holdings' total, saved once a day (news/history.py)
     uvicorn.run(app, host=config.HOST, port=config.PORT)
 
 

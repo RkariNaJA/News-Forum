@@ -73,12 +73,12 @@ async function loadHoldings() {
   holdIdleCheck();   // an idle page drops its pass before the minute's refresh can send it
   const soft = (p) => p.catch((e) => ({ error: e.message }));   // one price source down leaves the others shown
   const sent = holdPass;
-  const [h, quotes, goldth] = await Promise.all([holdApi("/api/holdings"), soft(marketAnswer(QUOTES_URL, 60 * 1000)),
-    soft(marketAnswer("/api/goldth"))]);
+  const [h, quotes, goldth, hist] = await Promise.all([holdApi("/api/holdings"),
+    soft(marketAnswer(QUOTES_URL, 60 * 1000)), soft(marketAnswer("/api/goldth")), soft(holdApi("/api/holdings/history"))]);
   if (holdPass !== sent) return loadHoldings();   // unlocked or locked while this was on its way: ask again
   if (h.locked) holdPass = null;   // the server dropped the pass (unused 5 minutes, or a restart)
   setHeld(h.holdings);             // news.js: the "For you" boxes, none while locked
-  return { holdings: h.holdings, locked: h.locked, quotes, goldth };
+  return { holdings: h.holdings, locked: h.locked, quotes, goldth, history: hist.days || [] };
 }
 
 // ---- the lock (news/holdlock.py): with HOLDINGS_PASSWORD in .env the server sends no holdings until the password.
@@ -170,6 +170,7 @@ function holdAsk() {
         setHeld(r.holdings);
         if (lastHoldings) summaryHoldings({ ...lastHoldings, holdings: r.holdings, locked: false });
         finish(true);
+        loadSummaryCard(SUMMARY_CARDS.find((c) => c.id === "holdings"));   // and its history, which needs the pass
       } catch (err) {
         msg.textContent = holdError(err);
         input.value = "";
@@ -247,7 +248,8 @@ function summaryHoldings(d) {
   return null;
 }
 
-function holdingsView({ holdings, quotes, goldth }) {
+function holdingsView(d) {
+  const { holdings, quotes, goldth } = d;
   if (!holdings.length) {
     return [sumNote("Add what you own below (coins, US stocks or Thai gold bar) to see its value in baht, "
       + "updated every minute. It is kept only in the database on this PC.")];
@@ -262,6 +264,8 @@ function holdingsView({ holdings, quotes, goldth }) {
       `${maskBaht(signedBaht(Math.round(v.gain)))} (${signedPct(v.gainPct, 2)}) since bought`
       + (v.paidCount < v.count ? ` · ${v.paidCount} of ${v.count} holdings` : "")));
   }
+  const history = historyView(d.history);   // holdings-history.js
+  if (history) out.push(history);
   const anyPaid = v.rows.some((r) => r.paid);
   const table = el("div", anyPaid ? "hold-table paid" : "hold-table");
   if (anyPaid) {

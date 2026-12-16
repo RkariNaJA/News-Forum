@@ -331,6 +331,7 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `POST /api/topics`              | `{"word": str}`                                                               | `{topics, counts}`; 400 if it is not 2 to 40 characters with a letter or digit, or 30 are followed already
 | `POST /api/topics/remove`       | `{"word": str}`                                                               | `{topics, counts}`
 | `GET /api/holdings`             | header `X-Holdings-Pass` once unlocked                                        | `{holdings: [{asset, amount, paid}], locked: false}`: Summary's My holdings, oldest first; `paid` is the total baht paid, or null. Locked (a password in `.env` and no live pass): `{holdings: [], locked: true}`
+| `GET /api/holdings/history`     | header `X-Holdings-Pass` once unlocked                                        | `{days: [{day, value, paid}], locked: false}`: My holdings' total per Bangkok day, oldest first, the newest 400 (news/history.py); `paid` is null unless every holding had one. Locked: `{days: [], locked: true}`
 | `POST /api/holdings/unlock`     | `{"password": str}`                                                           | `{pass, holdings, locked: false}`; 403 for a wrong password, 429 for 60 s after 5 wrong in a row (the right one too). `pass` is null when there is no password
 | `POST /api/holdings/lock`       | header `X-Holdings-Pass`                                                      | `{locked}`; drops that pass at once
 | `POST /api/holdings`            | `{"asset": str, "amount": number, "paid"?: number}`                           | `{holdings, locked}`; sets that asset's amount, and its paid when given (left out keeps the stored one). 403 while locked; 400 unless the asset is in `news/holdings.py`'s list, the amount is above 0 (up to 1e9) and paid, if given, is above 0 (up to 1e12)
@@ -635,17 +636,18 @@ News Forum/
 │   ├── goldth.py            ← Gold TH Price page: Thai gold prices (ทองคำราคา.com), cached
 │   ├── quotes.py            ← the sliding bar's crypto (Binance) and stock (Yahoo) prices, cached
 │   ├── feeds.py             ← fetch + parse
+│   ├── history.py           ← My holdings' total, saved once a Bangkok day by a thread __main__ starts
 │   ├── holdings.py          ← the assets My holdings can value, and the amount and paid checks
 │   ├── holdlock.py          ← My holdings' password (HOLDINGS_PASSWORD), passes and the wrong-try wait
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words
-│   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics, holdings)
+│   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics, holdings and their daily history)
 │   ├── voice.py             ← Listen's natural voice (Piper on this PC): the story's summary as a WAV
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/
