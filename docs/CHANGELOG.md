@@ -370,3 +370,8 @@
   read stays in force. Assets `?v=60`.
 - **2026-12-16**: Unlocking My holdings with the eye no longer switches the hide-the-amounts setting off. The
   holdings answers (`/api/holdings`, `/history`, `/unlock`, `/lock`) carry `Cache-Control: no-store`. Assets `?v=61`.
+- **2026-12-17**: My holdings' History chart fits its height to the value line, with a little room above and below,
+  so a day's rise or fall fills the chart. Before, the scale also stretched to the paid total, and with paid far above
+  the value the value line lay flat along the bottom edge. The paid line is drawn only when it is close enough to fit
+  in up to twice the value's height; otherwise the legend gives it as "Paid ฿… (above the chart)" or "below". Each day
+  has a dot, up to 31 days. Assets `?v=63`.

@@ -227,8 +227,12 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   close. Nothing is saved while any holding has no price (no false dips), or with no holdings. `paid` is the total
   paid, or NULL unless every holding has one. The card draws it under the totals, from the second day: the value line
   and a dashed paid line (a jump in both is buying more; value alone is the market), x by date so days the app was off
-  are bridged, the change since the first day, low and high, and the day under the pointer. The eye masks its baht
-  figures; folded or locked it isn't shown, and `GET /api/holdings/history` answers `{"days": [], "locked": true}`.
+  are bridged, the change since the first day, low and high, and the day under the pointer. The height fits the value
+  line, with an eighth of its range spare above and below, and a dot on each day up to 31 days. The paid line widens
+  that range when it is close, up to twice the value's own height; farther off it isn't drawn and the legend says
+  "Paid ฿… (above the chart)" or "below", so a paid total far from today's value can't squash the value line flat.
+  The eye masks its baht figures; folded or locked it isn't shown, and `GET /api/holdings/history` answers
+  `{"days": [], "locked": true}`.
   **The lock** (`news/holdlock.py`): with `HOLDINGS_PASSWORD=` in `.env` (or the environment), `GET /api/holdings`
   answers `{"holdings": [], "locked": true}` and saving or removing is refused, so a new tab on `/api/holdings` shows
   nothing either. The card draws folded with *🔒 Locked* and an Unlock button; Unlock, the arrow and the eye open a

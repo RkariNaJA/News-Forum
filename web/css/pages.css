@@ -232,11 +232,13 @@ dialog.hold-lock .hold-msg { min-height: 1.4em; margin: 8px 0 4px; color: var(--
 .hold-chart { display: block; width: 100%; height: 120px; margin: 6px 0 4px; overflow: visible; touch-action: pan-y; }
 .hold-line-value { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .hold-line-paid { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.hold-dots { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }   /* zero-length segments, round caps */
 .hold-cross { stroke: var(--ink-soft); stroke-width: 1; }
 .hold-history-foot { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; font-size: 11px; }
 .hold-history-mid { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 14px; text-align: center; }
-.hold-legend { display: inline-flex; align-items: center; gap: 4px; }
-.hold-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--accent); margin-left: 6px; }
+.hold-legend { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+.hold-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.hold-key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--accent); }
 .hold-key.paid { border-top: 2px dashed var(--muted); }
 .hold-form { flex: none; flex-wrap: wrap; align-items: center; }
 .hold-asset, .hold-amount { height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); font-size: 13px; padding: 0 10px; }
