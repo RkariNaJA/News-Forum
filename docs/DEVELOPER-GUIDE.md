@@ -83,7 +83,7 @@ internet.
    `https://<pc>.<tailnet>.ts.net`, and keeps serving across restarts.
 3. On the phone, with Tailscale switched on, open that address (Safari: _Share → Add to Home Screen_).
    The home-screen icon is `web/apple-touch-icon.png` (180 px, the favicon's "N"), linked from the page
-   and also served at `/apple-touch-icon.png`, where iOS looks by default.
+   and also served at `/apple-touch-icon.png`, where iOS looks by default, and at `/favicon.ico`, which browsers ask for.
 
 The server answers that name because `ALLOWED_HOSTS` includes `*.ts.net` (§4). Serve passes on the
 original `Host`, and the page's `Origin` matches it, so saving and refreshing work too. The PC must be
@@ -382,6 +382,7 @@ Plain HTML/CSS/JS, no build step, as nine classic scripts that share globals, lo
 [`web/feargreed.js`](../web/feargreed.js) (the Fear & Greed panel),
 [`web/goldth.js`](../web/goldth.js) (the Gold TH Price page),
 [`web/holdings.js`](../web/holdings.js) (Summary's My holdings card),
+[`web/holdings-lock.js`](../web/holdings-lock.js) (its password box and pass, for `news/holdlock.py`),
 [`web/summary.js`](../web/summary.js) (the Summary page),
 [`web/prices.js`](../web/prices.js) (price pages and the chart pop-up),
 [`web/reader.js`](../web/reader.js) (the reader pop-up),
@@ -652,7 +653,7 @@ News Forum/
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
+├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-lock.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

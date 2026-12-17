@@ -375,3 +375,6 @@
   the value the value line lay flat along the bottom edge. The paid line is drawn only when it is close enough to fit
   in up to twice the value's height; otherwise the legend gives it as "Paid ฿… (above the chart)" or "below". Each day
   has a dot, up to 31 days. Assets `?v=63`.
+- **2026-12-17**: My holdings' password box and pass moved from `web/holdings.js` (406 lines, close to the 500-line
+  limit) to a new `web/holdings-lock.js`, loaded between holdings.js and summary.js. The code is unchanged. Browsers
+  asking for `/favicon.ico` now get the home-screen PNG instead of a 404. Assets `?v=64`.

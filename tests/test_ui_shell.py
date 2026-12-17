@@ -56,6 +56,17 @@ def test_strip_script_loaded_in_order():
     assert [order.index(w) for w in want] == sorted(order.index(w) for w in want), order
 
 
+def test_holdings_lock_loads_between_holdings_and_summary():
+    # summary.js names holdUnfold and holdRelock (holdings-lock.js) as it loads; the lock uses holdings.js at run time
+    order = re.findall(r'<script src="/static/([\w-]+)\.js', html())
+    want = ["holdings", "holdings-lock", "summary"]
+    assert [order.index(w) for w in want] == sorted(order.index(w) for w in want), order
+    lock = (ROOT / "web" / "holdings-lock.js").read_text(encoding="utf-8")
+    for fn in ("function holdAsk(", "function holdRelock(", "function holdUnfold(", "let holdPass"):
+        assert fn in lock, fn
+    assert "function holdAsk(" not in (ROOT / "web" / "holdings.js").read_text(encoding="utf-8")
+
+
 def test_news_glance_column():
     for id_ in ("glance", "glance-list", "search", "source", "hide-read", "read-all"):
         assert html().count(f'id="{id_}"') == 1, id_

@@ -162,7 +162,9 @@ def test_iphone_home_screen_icon_is_served(setup):
     # also answered at the root names iOS tries by default
     client, _ = setup
     assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in client.get("/").text
-    for path in ("/static/apple-touch-icon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
+    # and browsers ask for /favicon.ico whatever the page links: the same PNG, not a 404
+    for path in ("/static/apple-touch-icon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
+                 "/favicon.ico"):
         r = client.get(path)
         assert r.status_code == 200 and r.headers["content-type"] == "image/png"
         assert r.content.startswith(b"\x89PNG")

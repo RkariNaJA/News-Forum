@@ -337,8 +337,10 @@ def create_app(feeds_path: Path, db_path: Path,
 
     @app.get("/apple-touch-icon.png", include_in_schema=False)
     @app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+    @app.get("/favicon.ico", include_in_schema=False)
     def home_screen_icon():
-        """iPhone home-screen icon. The page links it under /static/; iOS also asks here by default."""
+        """iPhone home-screen icon. The page links it under /static/; iOS also asks here by default, and browsers
+        ask for /favicon.ico (the page's own icon is inline SVG), so that gets the same PNG instead of a 404."""
         return FileResponse(config.WEB_DIR / "apple-touch-icon.png")
 
     @app.middleware("http")
