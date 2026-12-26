@@ -9,12 +9,12 @@
   <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JavaScript">
   <img src="https://img.shields.io/badge/RSS-25%20feeds-FFA500?logo=rss&logoColor=white" alt="RSS: 25 feeds">
   <img src="https://img.shields.io/badge/tests-passing-2EA44F?logo=pytest&logoColor=white" alt="tests: passing">
-  <img src="https://img.shields.io/badge/runs-localhost%20only-555555" alt="runs on localhost only">
+  <img src="https://img.shields.io/badge/runs-on%20your%20PC-555555" alt="runs on your PC">
 </p>
 
 It collects world, business, crypto and investing, Asia and AI news from public RSS feeds, and adds live
-market pages. It runs only on `127.0.0.1`, keeps what you have read and saved in a local SQLite file, and
-needs no account or paid service.
+market pages. It runs on your PC, keeps what you have read and saved in a local SQLite file, and needs no
+paid service. If you want it elsewhere, you can open it from your phone or any browser behind a sign-in.
 
 <p align="center">
   <img src="Pic/today.png" alt="The Today page in the dark theme: sidebar of pages with Following, the data strip along the top, stories with New tags and a count of new stories in the header, a Bitcoin story with its price chip and a For you box, and a Markets at a glance column" width="900">
@@ -74,7 +74,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 | <img src="Pic/fear-greed.png" alt="Crypto Fear and Greed Index with its 90-day chart" width="440"><br><sub><b>Fear &amp; Greed Index</b> (on Crypto Prices)</sub> | <img src="Pic/stock-prices.png" alt="Stock Prices: gold, crude oil, Nasdaq 100, S&amp;P 500 and US tech stocks" width="440"><br><sub><b>Stock Prices</b></sub> |
 | <img src="Pic/gold-th-price.png" alt="Gold TH Price: Thai gold price cards and today's announcements" width="440"><br><sub><b>Gold TH Price</b></sub> | <img src="Pic/currency-to-thb.png" alt="Currency to THB: four rates and a US Dollar Index (DXY) chart" width="440"><br><sub><b>Currency to THB</b></sub> |
 | <img src="Pic/economic-calendar.png" alt="Economic Calendar: upcoming economic events with actual, forecast and previous figures" width="440"><br><sub><b>Economic Calendar</b></sub> | <img src="Pic/summary.png" alt="Summary page: My holdings in baht with made-up amounts, the eye and the minimise arrow, the gain since bought, the allocation bar (Crypto 65%, Thai gold 24%, US stocks 11%), a History chart of a month of made-up values with the paid line, the holdings table, then the Thai gold cards" width="440"><br><sub><b>Summary</b></sub> |
-| <img src="Pic/following.png" alt="Following: the topics Bitcoin, Nvidia and G20 highlighted in the stories, a G20 story carried by 3 sources, and an Nvidia price chip" width="440"><br><sub><b>Following</b> with price chips and a story from 3 sources</sub> | |
+| <img src="Pic/following.png" alt="Following: the topics Bitcoin, Nvidia and G20 highlighted in the stories, a G20 story carried by 3 sources, and an Nvidia price chip" width="440"><br><sub><b>Following</b> with price chips and a story from 3 sources</sub> | <img src="Pic/sign-in.png" alt="The sign-in page in the dark theme: a 3D crystal over a podium with coins and clouds in a night sky on the left, the username and password card on the right" width="440"><br><sub><b>Sign-in page</b>, only for visitors from outside this PC</sub> |
 
 ## Running it
 
@@ -91,10 +91,12 @@ optional settings in `.env` (the BTC ETF key, Telegram price messages), see the
 [developer guide](docs/DEVELOPER-GUIDE.md#1-setup). To add or remove a news source, edit
 [`feeds.json`](feeds.json) and restart.
 
-> It needs internet for the feeds and market data. There is no login because it listens only on `127.0.0.1`,
-> so other devices can't reach it unless you add your own phone or PC through Tailscale (below).
+> It needs internet for the feeds and market data. It listens only on `127.0.0.1`, so this PC needs no login and other
+> devices can't reach it unless you turn on Tailscale (below), which asks for one.
 
-## Running on your phone
+## Opening it from other devices
+
+### Your own phone or PC (private)
 
 Open it on your phone, from anywhere, through [Tailscale](https://tailscale.com) (free Personal plan).
 It stays private: only devices signed in to your own Tailscale account can reach it.
@@ -104,8 +106,24 @@ It stays private: only devices signed in to your own Tailscale account can reach
    Serve, then run it again. It prints the address, `https://<pc>.<tailnet>.ts.net`.
 3. On the phone, with Tailscale switched on, open that address.
 
-The PC must be on, with News Forum running. Details are in the
-[developer guide](docs/DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale).
+### Any browser (public address)
+
+Nothing to install on the other device, but anyone can reach the sign-in page, so use a strong password.
+
+1. Install Tailscale on the PC and sign in.
+2. Run `tailscale funnel --bg 8770`. The first time, open the link it prints to enable Funnel, then run it again.
+   It prints the address, and stays on after a restart.
+3. Open that address anywhere. To take it offline: `tailscale funnel --https=443 off`.
+
+### The sign-in (both ways)
+
+Put `SITE_USERNAME=` and `SITE_PASSWORD=` (12 characters or more) in `.env`. Until both are set, every other device is
+refused. This PC itself needs no sign-in. The page has an animated 3D scene and follows the theme last picked on that
+device. **Log out** is at the bottom of the sidebar, or under Summary on a phone.
+
+The PC must be on, with News Forum running. Details are in the developer guide:
+[your phone](docs/DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale),
+[any browser](docs/DEVELOPER-GUIDE.md#open-it-from-any-browser-public-address).
 
 ## Documentation
 
@@ -114,4 +132,5 @@ The PC must be on, with News Forum running. Details are in the
 - [Diagram Flow](docs/Diagram%20Flow.md): pictures of how the parts connect
 - [Running on a home PC](docs/Running-On-Home.md): setting it up on another computer
 - [Running on your phone](docs/DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale): opening it from your phone through Tailscale
+- [Public address](docs/DEVELOPER-GUIDE.md#open-it-from-any-browser-public-address): opening it from any browser, behind a sign-in
 - [Changelog](docs/CHANGELOG.md): what changed, and when

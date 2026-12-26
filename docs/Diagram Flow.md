@@ -6,6 +6,7 @@ How News Forum runs, from Windows login to the page in your browser. File names 
 ## 1. Overview
 
 What runs where. Everything except the internet sources and Telegram is on your PC.
+Other devices, if you let them in, come through Tailscale (below).
 
 ```text
 ┌──────────────────────────┐        ┌──────────────────────────────────────┐
@@ -36,6 +37,19 @@ What runs where. Everything except the internet sources and Telegram is on your 
 │ Read at start:           │                                │ Telegram bot             │
 │  feeds.json, .env        │                                │ price message to you     │
 └──────────────────────────┘                                └──────────────────────────┘
+```
+
+### From another device
+
+With `tailscale serve` (your own devices) or `tailscale funnel` (any browser). The server still listens only on this PC.
+
+```text
+┌──────────────────────┐        ┌──────────────────────┐        ┌──────────────────────────┐
+│ Phone or other PC    │ HTTPS  │ Tailscale on this PC │  HTTP  │ sitelogin.py             │
+│ https://<pc>.        │───────▶│ serve or funnel      │───────▶│ Signed in?               │
+│   <tailnet>.ts.net   │        │ → 127.0.0.1:8770     │        │  yes → the page and API  │
+│                      │        │                      │        │  no  → the /login page   │
+└──────────────────────┘        └──────────────────────┘        └──────────────────────────┘
 ```
 
 ## 2. Startup

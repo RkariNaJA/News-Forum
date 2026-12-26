@@ -81,7 +81,8 @@ internet.
 2. On the PC, run `tailscale serve --bg 8770`. The first time, it prints a link to enable Serve (and
    HTTPS) for your tailnet: open it, enable, and run the command again. It prints the address,
    `https://<pc>.<tailnet>.ts.net`, and keeps serving across restarts.
-3. On the phone, with Tailscale switched on, open that address (Safari: _Share → Add to Home Screen_).
+3. On the phone, with Tailscale switched on, open that address (Safari: _Share → Add to Home Screen_)
+   and sign in with `SITE_USERNAME` and `SITE_PASSWORD` from `.env` (next section).
    The home-screen icon is `web/apple-touch-icon.png` (180 px, the favicon's "N"), linked from the page
    and also served at `/apple-touch-icon.png`, where iOS looks by default, and at `/favicon.ico`, which browsers ask for.
 
@@ -90,6 +91,32 @@ original `Host`, and the page's `Origin` matches it, so saving and refreshing wo
 on and awake. Turn it off with `tailscale serve --https=443 off`. To test the address from Windows
 PowerShell 5.1, first run `[Net.ServicePointManager]::SecurityProtocol = 'Tls12'`, or the TLS handshake
 fails.
+
+### Open it from any browser (public address)
+
+`tailscale funnel` gives the app an address anyone can open, so visitors must sign in first
+([`news/sitelogin.py`](../news/sitelogin.py)).
+
+1. Fill in `SITE_USERNAME=` and `SITE_PASSWORD=` in `.env`: 12 characters or more, and used nowhere else.
+   Until both are set, outside visitors get a "Sign-in isn't set up" page. No restart is needed.
+2. Run `tailscale funnel --bg 8770`. The first time, it prints a link to enable Funnel: open it, enable, and run
+   the command again. It prints the address, `https://<pc>.<tailnet>.ts.net`, and stays on across restarts. A new
+   address can take a few minutes to work.
+3. Keep News Forum running, best with the Startup shortcut above. Closing the `.bat` window stops it.
+
+| The address shows | Why |
+| --- | --- |
+| "Sign-in isn't set up" (503) | `SITE_USERNAME` or `SITE_PASSWORD` is empty, or the password is under 12 characters |
+| 502 | News Forum isn't running on the PC |
+| Nothing at all | The PC is off or asleep, Funnel is off, or the new address isn't in DNS yet |
+
+The sign-in covers every page and API route, and `tailscale serve` too; only this PC's own browser skips it. A
+session ends after 7 days unused, on Log out, on a restart, or when the username or password changes. After 5 wrong
+tries a visitor waits 5 minutes. The address works only while the PC is on, awake and running News Forum. Turn it off
+with `tailscale funnel --https=443 off`.
+
+The password is in `.env` as plain text. Git ignores that file, but a project folder inside OneDrive (or another synced
+folder) is copied to that account too, so protect the account with two-step verification.
 
 ### Telegram price messages
 
@@ -280,7 +307,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | Setting                                                | Value                                | Effect                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `HOST` / `PORT`                                        | `127.0.0.1` / `8770`                 | Where uvicorn listens. Loopback only, so the LAN cannot reach it                                                                                                                                                                                         |
-| `ALLOWED_HOSTS`                                        | `127.0.0.1`, `localhost`, `*.ts.net` | Host names the server answers; any other `Host` header gets 400 (blocks DNS rebinding). `*.ts.net` is for `tailscale serve` (§1)                                                                                                                         |
+| `ALLOWED_HOSTS`                                        | `127.0.0.1`, `localhost`, `*.ts.net` | Host names the server answers; any other `Host` header gets 400 (blocks DNS rebinding). `*.ts.net` is for `tailscale serve` and `funnel` (§1)                                                                                                                         |
 | `STALE_MINUTES`                                        | `30`                                 | A feed is refetched on page open when its last fetch is older than this                                                                                                                                                                                  |
 | `KEEP_DAYS`                                            | `2`                                  | Calendar days kept, in the PC's time zone: 2 = today and yesterday. Older stories are skipped when fetched, and unsaved ones are deleted on every refresh                                                                                                |
 | `CATEGORIES`                                           | world, business, markets, asia, tech | Allowed `category` values in `feeds.json`; also the tab names. `markets` is shown as _Crypto & Investing_ and `tech` as _AI_                                                                                                                             |
@@ -288,6 +315,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | `TTL` / `RETRY_AFTER` (etf.py)                         | `1800 s` / `120 s`                   | How long SoSoValue's answer is reused, and how long to wait after a failure. One refresh is 2 calls plus one per fund; SoSoValue allows 20 a minute (`MAX_FUNDS` = 17)                                                                                   |
 | `SOSOVALUE_API_KEY` (`.env`)                           | none                                 | SoSoValue API key for the BTC ETF page: the environment variable wins, else the `SOSOVALUE_API_KEY=` line of `.env` in the project folder (git-ignored; `read_dotenv` in etf.py, no extra package). Read on every request, so adding it needs no restart |
 | `HOLDINGS_PASSWORD` (`.env`)                           | none (no lock)                       | The password My holdings asks for (`news/holdlock.py`); the environment wins, else `.env`. Read on every request, so setting or changing it needs no restart; while `.env` can't be read the last password read stays in force (fails closed). Tests never see it: `tests/conftest.py` points the lock at an empty `.env` |
+| `SITE_USERNAME` / `SITE_PASSWORD` (`.env`) | none (outside visitors refused) | The sign-in for visitors from outside this PC (`news/sitelogin.py`); the environment wins, else `.env`. Read on every request. The password needs 12 characters or more |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (`.env`)     | empty                                | Bot token (from @BotFather) and chat id for the price messages; the environment wins, else `.env`. With either empty nothing is sent. Read at every send, so filling them needs no restart                                                               |
 | `SLOTS` / `GRACE_MINUTES` (telegram.py)                | 08:30 … 17:30 / `10`                 | Send times (PC time, every day), and how late a slot may still be sent                                                                                                                                                                                   |
 | `RETRY_MINUTES` / `MAX_TRIES` (telegram.py)            | `2` / `3`                            | A failed send is tried again this many minutes after that try began, up to this many sends per slot, within `GRACE_MINUTES`                                                                                                                             |
@@ -346,7 +374,26 @@ that isn't `http(s)`. Names must be unique: they key the status table, and a tes
 | `GET /api/quotes`               |                                                                               | `{crypto: [{symbol, name, price, change, pct}], stocks: [...], dxy: {...} or null, failed: [symbol], error, as_of}`: every price on the Crypto / Stock Prices pages for the sliding bar, plus the US Dollar Index for Markets at a glance (Binance: change since 00:00 UTC; Yahoo: since the previous close), reused 60 s |
 | `GET /api/version`              |                                                                               | `{started, stale}`: when this server started (UTC), and whether any `news/*.py` file was edited, added or removed since (name and content hash of each, so a branch switch that leaves the code as it was doesn't count); `stale: true` means restart it                                                                                                                                                                                     |
 | `GET /api/status`               |                                                                               | `{feeds: [{name, url, category, last_fetch, last_ok, error, last_count}]}`                                                                                                                                                                                                                                                                                                                                                                   |
+| `GET /login`                    |                                                                               | The sign-in page for visitors from outside this PC; 303 to `/` when already signed in, or on this PC
+| `POST /login`                   | form fields `username`, `password`                                            | 303 to `/` with the session cookie; 401 for a wrong login, 429 for 5 minutes after 5 wrong in a row from one address, 413 over 4 KB
+| `GET /login/scene.js`, `/login/three.min.js` |                                                                  | The sign-in page's 3D scene: with `/login`, the only things served without signing in
+| `POST /logout`                  | the session cookie                                                            | `{ok}`; ends that session at once
 | `GET /` and `/static/*`         |                                                                               | The page and its assets, sent with `Cache-Control: no-cache` so the browser re-checks them (ETag) on every load                                                                                                                                                                                                                                                                                                                              |
+
+**Sign-in.** A request from outside this PC needs the session cookie `__Host-news-session` (random, `HttpOnly`,
+`Secure`, `SameSite=Lax`). Without it `GET /` goes to `/login` and everything else, assets included, gets 401 (only the sign-in page's own two scripts in `web/login/` are open); with no
+sign-in set up, everything gets 503. "Outside" is any `Host` other than `127.0.0.1` or `localhost`, and any request with a
+proxy header such as `X-Forwarded-For`, so faking a local `Host` through Funnel doesn't help.
+
+**The sign-in page** is `web/login.html` (its styles are inline) with the scene in `web/login/scene.js`. Both are read from
+disk on each request, so an edit shows on a refresh, without a restart.
+
+- **Colours and sky:** the variables at the top of `login.html` (`--sky`, `--glow`), and `C` at the top of `scene.js` for
+  the 3D parts. The theme is the one last picked in the app on that device, else dark.
+- **Position:** the card's distance from the right edge is the `padding` on `body`. `fit()` in `scene.js` puts the scene in
+  the space left of the card, or above it at 860px wide or less, and passes both positions to the glows behind them.
+- **Motion:** the scene moves by itself and ignores the mouse. With "reduce motion" on it stands still. If a device can't
+  hold 40 frames a second it draws at a lower resolution, and if 3D fails to start the page works without it.
 
 **Same-origin writes.** A `POST` whose `Origin` header doesn't match its `Host` gets 403, so another
 site open in the browser can't save, mark or refresh. Requests with no `Origin` (curl, scripts) pass.
@@ -519,9 +566,9 @@ Consolas and Georgia when offline. `tests/test_ui_css.py` checks the text colour
   `reader.extract`.
 - **Images in the pop-up** come from the page's own share image (`og:image`). Some, such as The
   Guardian's, have the publisher's logo printed on them.
-- **No authentication.** That's fine on loopback, with the host-name and same-origin checks (§5); `tailscale serve` (§1)
-  lets in only devices signed in to your own Tailscale account. Don't change `HOST` to `0.0.0.0` without adding
-  some.
+- **Authentication is for outside visitors only** (`news/sitelogin.py`, §1). This PC's own browser needs none, with
+  the host-name and same-origin checks (§5). Don't change `HOST` to `0.0.0.0`: the LAN has no HTTPS, and a device there
+  can fake a local `Host`.
 - Caveats of the market pages (SoSoValue, FedWatch, TradingView's layout) are in
   [`MARKET-PAGES.md`](MARKET-PAGES.md#9-caveats).
 - The "tests passing" badge in the README is fixed text, not a CI result: run the tests (§9) to know.
@@ -532,7 +579,7 @@ Consolas and Georgia when offline. `tests/test_ui_css.py` checks the text colour
 py -3.13 -m pytest -q
 ```
 
-214 tests, all offline (plus 33 live ones, below, that a plain run skips):
+384 tests, all offline (a plain run skips the 37 live ones, below):
 
 - [`test_feeds.py`](../tests/test_feeds.py): RSS and Atom parsing, HTML cleanup, link
   normalisation and unsafe schemes, future and missing dates, truncation, `feeds.json` validation
@@ -546,6 +593,11 @@ py -3.13 -m pytest -q
   writes from other sites refused, and read/save replies carrying fresh tab counts. `/api/version`: current at start, stale once a `.py` file
   is edited or added, not for other files, nor for a `.py` file rewritten with the same contents. The
   iPhone home-screen icon linked from the page and served at `/apple-touch-icon.png`.
+- [`test_sitelogin.py`](../tests/test_sitelogin.py): every route closed to visitors who haven't signed in, only the
+  sign-in page's own scripts open, a faked local
+  `Host` still outside, no sign-in on this PC, signing in and out, the cookie's flags, wrong logins, the wait per
+  visitor, sessions ending when idle or when the password changes, everything refused until it is set up, and reading
+  `.env`.
 - [`test_market_pages_listed.py`](../tests/test_market_pages_listed.py): every page in `PRICE_PAGES` has a
   sidebar button with a tooltip (and no extra buttons), and its sidebar label appears in the README's market-pages table and a screenshot caption, `MARKET-PAGES.md` (top note, a `##` heading,
   the page count in words), the top note of this guide and diagram 5 of `Diagram Flow.md`. A new page
@@ -606,7 +658,7 @@ it fails all four Guardian feeds. Run it when a source looks wrong.
 [`test_price_rows_live.py`](../tests/test_price_rows_live.py) needs internet (TradingView) and drives
 Microsoft Edge through Playwright, falling back to Playwright's own Chromium if Edge won't start. It
 serves the real page on a free port with an empty feed list and a throwaway database, so it never
-touches `data/news.db` or the running app. Without `--live` the 33 live tests (25 feeds, 7 price-row
+touches `data/news.db` or the running app. Without `--live` the 37 live tests (25 feeds, 11 price-row
 checks, 1 gold page) show as skipped
 (`conftest.py` adds the switch and the `live` marker).
 
@@ -644,6 +696,7 @@ News Forum/
 │   ├── feeds.py             ← fetch + parse
 │   ├── history.py           ← My holdings' total, saved once a Bangkok day by a thread __main__ starts
 │   ├── holdings.py          ← the assets My holdings can value, and the amount and paid checks
+│   ├── sitelogin.py         ← the sign-in for the public address (SITE_USERNAME, SITE_PASSWORD)
 │   ├── holdlock.py          ← My holdings' password (HOLDINGS_PASSWORD), passes and the wrong-try wait
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
@@ -653,7 +706,7 @@ News Forum/
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching
 │   ├── telegram.py          ← Telegram price messages (BTC, ETH, ADA, OP, NVDA, gold)
 │   └── server.py            ← FastAPI routes
-├── web/                     ← index.html, css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-lock.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
+├── web/                     ← index.html, login.html (the sign-in page), login/ (its 3D scene: scene.js, and three.min.js, a trimmed three.js 0.188.0), css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-lock.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/

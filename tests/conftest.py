@@ -28,6 +28,15 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
+# The sign-in for the public address reads SITE_USERNAME and SITE_PASSWORD the same way
+@pytest.fixture(autouse=True)
+def no_site_login(monkeypatch, tmp_path):
+    from news import sitelogin
+    monkeypatch.delenv(sitelogin.USER_ENV, raising=False)
+    monkeypatch.delenv(sitelogin.PASSWORD_ENV, raising=False)
+    monkeypatch.setattr(sitelogin, "ENV_PATH", tmp_path / "no.env")
+
+
 # The lock on My holdings reads HOLDINGS_PASSWORD from the real .env: no test may see it, or lock on it
 @pytest.fixture(autouse=True)
 def no_holdings_password(monkeypatch, tmp_path):

@@ -177,9 +177,12 @@ def test_requests_for_other_host_names_are_refused(setup):
     assert client.get("/api/status", headers={"host": "localhost:8770"}).status_code == 200
 
 
-def test_tailscale_names_are_allowed(setup):
+def test_tailscale_names_are_allowed(setup, monkeypatch):
     # `tailscale serve` passes on the original Host, e.g. my-pc.tail1234.ts.net, and the page's Origin matches it.
+    # Those visitors sign in first (tests/test_sitelogin.py).
     client, _ = setup
+    monkeypatch.setattr("news.sitelogin.SiteLogin.ready", lambda self: True)
+    monkeypatch.setattr("news.sitelogin.SiteLogin.signed_in", lambda self, token: True)
     host = "my-pc.tail1234.ts.net"
     assert client.get("/api/status", headers={"host": host}).status_code == 200
     assert client.post("/api/refresh", headers={"host": host, "origin": f"https://{host}"}).status_code == 200

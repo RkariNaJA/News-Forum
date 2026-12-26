@@ -26,6 +26,7 @@ from .holdlock import HoldingsLock, LockRefused
 from .feeds import fetch_all, load_feeds
 from .highlights import Corpus, key_sentences
 from .reader import ReaderError, read_article, same_text
+from .sitelogin import SiteLogin, add_site_login
 from .store import Store, keep_cutoff
 from .voice import Voice, VoiceError, listen_parts
 
@@ -67,7 +68,7 @@ def create_app(feeds_path: Path, db_path: Path,
                feargreed: FearGreed | None = None, etf: BtcEtf | None = None,
                goldth: GoldTh | None = None, quotes: Quotes | None = None,
                code_dir: Path = CODE_DIR, voice: Voice | None = None,
-               holdlock: HoldingsLock | None = None) -> FastAPI:
+               holdlock: HoldingsLock | None = None, sitelogin: SiteLogin | None = None) -> FastAPI:
     app = FastAPI(title="News Forum")
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     started_stamp = code_stamp(code_dir)
@@ -352,6 +353,8 @@ def create_app(feeds_path: Path, db_path: Path,
         elif request.url.path.startswith("/api/holdings"):   # amounts: no browser or proxy may keep a copy
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    add_site_login(app, sitelogin or SiteLogin())   # visitors from outside this PC sign in first
 
     @app.middleware("http")
     async def same_origin_writes(request, call_next):

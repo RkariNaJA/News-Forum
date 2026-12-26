@@ -20,8 +20,18 @@ async function api(path, options = {}) {
     ...options,
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
+  if (res.status === 401) location.href = "/login";   // signed out of the public address
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
+}
+
+// Log out shows only at the public address: this PC itself needs no sign-in
+for (const b of document.querySelectorAll("[data-logout]")) {
+  b.hidden = ["127.0.0.1", "localhost"].includes(location.hostname);
+  b.addEventListener("click", async () => {
+    try { await api("/logout", { method: "POST" }); location.href = "/login"; }
+    catch { b.textContent = "Couldn't log out, try again"; }
+  });
 }
 
 function timeAgo(iso) {

@@ -378,3 +378,13 @@
 - **2026-12-17**: My holdings' password box and pass moved from `web/holdings.js` (406 lines, close to the 500-line
   limit) to a new `web/holdings-lock.js`, loaded between holdings.js and summary.js. The code is unchanged. Browsers
   asking for `/favicon.ico` now get the home-screen PNG instead of a 404. Assets `?v=64`.
+- **2026-12-27**: News Forum can have a public address, through `tailscale funnel`, behind a sign-in: `SITE_USERNAME=` and
+  `SITE_PASSWORD=` (12 characters or more) in `.env`. Until both are filled in, outside visitors are refused. This also
+  applies to `tailscale serve`; the PC itself needs no sign-in. 5 wrong tries mean a 5 minute wait for that visitor.
+  Log out is in the sidebar and under Summary. `news/sitelogin.py`, `web/login.html`.
+  Assets `?v=65`.
+- **2026-12-27**: The sign-in page has an animated 3D scene in the app's colours (a crystal over podium steps, coins,
+  clouds) on the left and a glass sign-in card on the right; on a phone the scene is above the card. Behind them is a sky
+  instead of the app's diagonal grid, which looked busy there: night to purple in dark, blue to peach in light. The scene
+  doesn't follow the mouse, at the user's request, and stands still with "reduce motion" on. `web/login/scene.js`, drawn
+  with a trimmed copy of three.js. New README picture.

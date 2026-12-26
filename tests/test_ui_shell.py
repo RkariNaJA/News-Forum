@@ -100,7 +100,7 @@ def test_every_menu_item_has_an_icon_and_a_name_tooltip():
     # a shrunk menu shows only the icons, so each needs one, and a title naming it
     side = inside(html(), '<aside id="side"', "</aside>")
     buttons = re.findall(r"<button[^>]*(?:data-view|side-link)[^>]*>.*?</button>", side, re.S)
-    assert len(buttons) == 18, len(buttons)   # 8 market pages, 8 news sections, Source status, shortcuts
+    assert len(buttons) == 19, len(buttons)   # 8 market pages, 8 news sections, Source status, shortcuts, Log out
     for b in buttons:
         assert "<svg" in b and 'class="nav-ic"' in b, b[:80]
         assert re.search(r'title="[^"]+"', b), b[:80]

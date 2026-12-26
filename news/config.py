@@ -10,7 +10,7 @@ WEB_DIR = ROOT / "web"
 HOST = "127.0.0.1"
 PORT = 8770
 # Host names the server answers to (blocks DNS rebinding). *.ts.net is this PC's Tailscale name, used when
-# `tailscale serve` passes on requests from your other devices; only Tailscale can point those names anywhere.
+# `tailscale serve` or `funnel` passes on requests from outside (sitelogin.py asks those to sign in); only Tailscale can point those names anywhere.
 ALLOWED_HOSTS = ("127.0.0.1", "localhost", "*.ts.net")
 
 STALE_MINUTES = 30   # a feed is re-fetched on page open when older than this

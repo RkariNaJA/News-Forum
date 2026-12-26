@@ -41,7 +41,7 @@ That's how Python finds the `news` package.
 
 ## Things to check
 
-- **`.env`** holds the Telegram bot token and is git-ignored. A copied folder already has it. A
+- **`.env`** holds the Telegram bot token and the passwords, and is git-ignored. A copied folder already has it. A
   clone from GitHub doesn't, so copy `.env` over by hand.
 - **Two PCs, one bot:** if both PCs run with the same Telegram settings, the price messages arrive
   twice. Remove the Telegram settings from one PC's `.env` if you don't want that.
@@ -49,6 +49,11 @@ That's how Python finds the `news` package.
   too and run `tailscale serve --bg 8770` (see
   [Open it on your phone](DEVELOPER-GUIDE.md#open-it-on-your-phone-tailscale)). Its address differs
   from the laptop's.
+- **The sign-in:** other devices are refused until `SITE_USERNAME=` and `SITE_PASSWORD=` (12 characters or more) are filled
+  in in this PC's `.env`.
+- **Public address:** to open this PC's copy from any browser, run `tailscale funnel --bg 8770` (see
+  [Open it from any browser](DEVELOPER-GUIDE.md#open-it-from-any-browser-public-address)). It works only while this PC
+  is on, awake and running News Forum, so set Windows not to sleep.
 - **Troubleshooting:** there's no window, so check `data\news-forum.log` in the project folder.
 - **Stop it:**
   ```powershell

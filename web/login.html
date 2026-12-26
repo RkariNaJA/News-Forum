@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- The sign-in page (news/sitelogin.py fills in the {{...}} parts). Its styles are inline, because the app's own CSS
+     and JS are only served after signing in; web/login/ holds the 3D scene, served to anyone. Colours are copied from css/base.css. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Sign in · News Forum</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d1b18'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23fff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>/* the theme last picked in the app on this device */
+    try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
+  <style>
+    :root {
+      --bg: #01010d; --ink: #ececf6; --ink-soft: #b9b9d2; --accent: #6331fb; --button: #6331fb; --focus: #88f9cd;
+      --down: #ff8a96; --sky: linear-gradient(#01010d, #080420 38%, #1a0d4d 72%, #3a1c8f); --glow: rgba(99, 49, 251, .42); --glow-2: rgba(136, 249, 205, .10);
+      --glass: linear-gradient(150deg, rgba(150, 130, 255, .20), rgba(30, 20, 80, .30) 55%, rgba(99, 49, 251, .20));
+      --edge: linear-gradient(150deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .04) 62%, rgba(136, 249, 205, .45));
+      --field: rgba(4, 3, 24, .50); --line: rgba(190, 180, 255, .42); --shadow: rgba(0, 0, 0, .55);
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #e9e5d6; --ink: #1b1a17; --ink-soft: #4b473f; --accent: #1f6fb0; --button: #1f6fb0; --focus: #1b1a17;
+      --down: #a32415; --sky: linear-gradient(#a9d3f3, #cfe4ee 38%, #ece8da 72%, #f7dcc6); --glow: rgba(37, 137, 216, .28); --glow-2: rgba(255, 120, 61, .20);
+      --glass: linear-gradient(150deg, rgba(255, 255, 255, .62), rgba(245, 242, 233, .42) 55%, rgba(255, 255, 255, .5));
+      --edge: linear-gradient(150deg, #fff, rgba(255, 255, 255, .35) 40%, rgba(37, 137, 216, .2) 65%, rgba(255, 120, 61, .55));
+      --field: rgba(255, 255, 255, .62); --line: rgba(75, 71, 63, .5); --shadow: rgba(70, 60, 30, .22);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      position: relative; margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; justify-items: end;
+      overflow-x: hidden; padding: 32px max(clamp(32px, 6vw, 96px), (100vw - 110vh - 404px) * .21) 32px 32px;   /* the card on the right, the scene on the left; in a wide window both come in from the edges */ background: var(--bg); color: var(--ink);
+      font: 15px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+    /* the sky, with a glow behind the crystal and one behind the card (scene.js sets where they are) */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(closest-side, var(--glow), transparent) calc(var(--scene-x, 32vw) - 550px) 40% / 1100px 1000px no-repeat,
+        radial-gradient(closest-side, var(--glow-2), transparent) calc(var(--card-x, 76vw) - 450px) 100% / 900px 800px no-repeat,
+        var(--sky);
+    }
+    /* the 3D scene (web/login/scene.js), which reaches behind the card */
+    #scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s; }
+    #scene.ready { opacity: 1; }
+    main {
+      position: relative; width: 100%; max-width: 384px; padding: 36px 32px 32px; border-radius: 22px;
+      background: var(--glass); box-shadow: 0 30px 80px var(--shadow);
+      -webkit-backdrop-filter: blur(22px) saturate(1.35); backdrop-filter: blur(22px) saturate(1.35);
+    }
+    /* the lit edge: a gradient showing only in the 1px border */
+    main::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: var(--edge);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    h1 { margin: 0 0 26px; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -.035em; text-align: center; }
+    h1 em { font-style: normal; color: var(--logo, var(--accent)); }
+    :root:not([data-theme="light"]) h1 { --logo: #a78bff; }   /* the accent, lifted to stay readable on the glass */
+    form { display: grid; gap: 16px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+    input, button { font: inherit; height: 48px; border-radius: 12px; }
+    input {
+      width: 100%; padding: 0 16px; font-size: 16px; color: var(--ink); background: var(--field);
+      border: 1px solid var(--line);
+    }
+    input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+    .secret { position: relative; }
+    .secret input { padding-right: 70px; }
+    button { cursor: pointer; border: 0; }
+    .show {
+      position: absolute; right: 4px; bottom: 4px; height: 40px; padding: 0 12px; background: none;
+      color: var(--ink-soft); font-size: 13px; font-weight: 500;
+    }
+    .show:hover { color: var(--ink); }
+    .go {
+      margin-top: 8px; background: var(--button); color: #fff; font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 28px var(--glow);
+    }
+    .go:hover { filter: brightness(1.14); }
+    .go[disabled] { opacity: .6; cursor: progress; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .msg { margin: 0 0 18px; font-weight: 500; text-align: center; color: var(--down); }
+    @media (min-width: 1800px) and (min-height: 1100px) { main { zoom: 1.2; } }
+    @media (max-width: 860px) {   /* no room side by side: the scene goes above the card */
+      body { align-items: end; justify-items: center; padding: min(300px, 34vh) 20px max(24px, env(safe-area-inset-bottom)); }
+      body::before { background-position: 50% 0, 100% 100%, 0 0; }
+      #scene { -webkit-mask-image: linear-gradient(#000 60%, transparent 92%); mask-image: linear-gradient(#000 60%, transparent 92%); }   /* the podium fades out behind the card */
+      main { padding: 32px 24px 24px; }
+    }
+    @media (max-width: 860px) and (min-height: 860px) { body { padding-bottom: 9vh; } }
+  </style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+  <h1>News<em>Forum</em></h1>
+  {{message}}
+  {{form}}
+</main>
+<script type="module" src="/login/scene.js?v={{version}}"></script>
+<script>
+  const form = document.querySelector("form");
+  if (form) {
+    const { username, password } = form.elements, show = form.querySelector(".show"), go = form.querySelector(".go");
+    (username.value ? password : username).focus();
+    show.hidden = false;
+    show.addEventListener("click", () => {
+      const hide = password.type === "text";
+      password.type = hide ? "password" : "text";
+      show.textContent = hide ? "Show" : "Hide";
+      show.setAttribute("aria-label", hide ? "Show the password" : "Hide the password");
+      password.focus();
+    });
+    form.addEventListener("submit", () => { password.type = "password"; go.disabled = true; go.textContent = "Signing in…"; });
+    addEventListener("pageshow", () => { go.disabled = false; go.textContent = "Sign in"; });   // back button
+  }
+</script>
+</body>
+</html>
