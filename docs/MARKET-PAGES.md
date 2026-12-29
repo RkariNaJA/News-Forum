@@ -221,7 +221,8 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   per group (Thai gold, Crypto, US stocks), as wide as its share of the total, biggest first, with a legend of rounded percentages ("<1%" for a sliver). Rows without a price are left out, as the total
   leaves them out. Percentages only, so the eye leaves it as it is; folded or locked it isn't shown.
   **History** (`news/history.py`, `web/holdings-history.js`): the server saves the card's total once per Bangkok day
-  in `holdings_history` (day, value, paid), whether or not the page is open or locked. A thread started by `__main__`
+  in `holdings_history` (day, value, paid), whether or not the page is open or locked. On Vercel it is saved when the card is
+  opened instead (`follow_visits`), so only on days it is. On a PC a thread started by `__main__`
   reads it a minute after start and every 30 minutes after, valuing the holdings as holdings.js does from the same
   cached `/api/quotes` and `/api/goldth` answers, and replaces the day's row, so the last reading stands as the day's
   close. Saving or removing a holding also takes a reading at once (`changed`), so the chart's paid figure matches the

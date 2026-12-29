@@ -154,9 +154,30 @@ Set-up:
 2. Put `TURSO_DATABASE_URL=` and `TURSO_AUTH_TOKEN=` in `.env` and run `py -3.13 scripts/copy_to_turso.py` to copy this
    PC's data. It only reads the PC's file, compares both sides, and stops if the online one already has your data
    (`--replace` overwrites it). The PC itself keeps using its file, so the two copies go their own ways from then on.
-3. In Vercel, import the GitHub repo, add these environment variables, and set the production branch to `hosting`:
+3. In Vercel, import the GitHub repo and add these environment variables, turned on for Production:
    `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SITE_USERNAME`, `SITE_PASSWORD`, `HOLDINGS_PASSWORD`, and
    `SOSOVALUE_API_KEY` if you have one. With your own domain, also `NEWS_PUBLIC_HOST` (the default is `*.vercel.app`).
+   Paste each value by itself, without quotes: in a `.env` pasted whole, a `#` can cut off the rest of the value.
+4. Set the production branch to `hosting` (Settings → Environments → Production), since `main` may not have these files.
+   The first deploy, if it built `main`, fails; that does no harm.
+5. Open the address under Domains on the project's Overview page. Don't guess it: `news-forum.vercel.app` is someone
+   else's site, with a login page of its own.
+
+**Updating it.** A push to `hosting` builds and publishes it in about a minute. A changed environment variable works only
+after a new deploy: Deployments → ⋯ on the newest one → Redeploy. A new deploy doesn't sign anyone out.
+
+| What you see | Why |
+| --- | --- |
+| The build fails | It built `main` (step 4). Redeploy on that one builds `main` again: push to `hosting` instead |
+| "Wrong username or password", with the right ones | Vercel's value differs from `.env`, often cut at a `#`. Enter it again, then redeploy |
+| "Too many wrong tries" | 5 wrong in a row from one address: wait 5 minutes |
+| "Sign-in isn't set up" (503) | `SITE_USERNAME` or `SITE_PASSWORD` is missing, or the password is under 12 characters |
+| Vercel asks for its own login | That address is for previews. Use the one under Domains |
+| A 500 error on every page | The app couldn't start: a `TURSO_` variable is missing or wrong. Vercel's Logs page says which |
+
+**What is where.** The holdings, history and stories are in your Turso account, and the passwords and keys in Vercel's
+settings. The GitHub repo is public, so neither may ever be committed. Whoever has the Turso token can read and change
+the data: if it leaks, make a new one in Turso, put it in Vercel and `.env`, and redeploy.
 
 Vercel installs `requirements.txt`; `requirements-pc.txt` adds Listen's voice and the tests for a PC.
 
@@ -455,6 +476,11 @@ articles(id PK, link UNIQUE, title, summary, source, category, image,
 feed_status(name PK, url, category, last_fetch, last_ok, error, last_count)
 reader_cache(article_id PK, fetched, ok 0/1, data (JSON), error)
 pruned_links(link PK, pruned)                     -- trimmed links, kept 14 days
+topics(word PK, added)                            -- followed topics
+holdings(asset PK, amount, added, paid)           -- My holdings; paid in baht, NULL when not given
+holdings_history(day PK, value, paid, saved)      -- one row per Bangkok day
+login_tries(key PK, count, last)                  -- on Vercel only: wrong passwords in a row
+holdings_passes(hash PK, used)                    -- on Vercel only: My holdings' open passes, hashed
 ```
 
 **Migration:** on start, `Store` adds any missing `author` / `tags` / `feed_text` columns with
@@ -463,6 +489,9 @@ pruned_links(link PK, pruned)                     -- trimmed links, kept 14 days
 
 Timestamps are ISO-8601 UTC strings, so string order equals time order. Each call opens its own
 connection; writes go through a `threading.Lock` because uvicorn handles requests on a thread pool.
+
+**Online:** on Vercel the same tables are in Turso. `Store(connect=...)` then opens `turso.Connection` instead of the file:
+each statement is one HTTPS request, `executemany` sends all its rows in one, and a write's transaction has 5 seconds.
 
 ## 7. Front end
 
@@ -609,9 +638,11 @@ Consolas and Georgia when offline. `tests/test_ui_css.py` checks the text colour
   `reader.extract`.
 - **Images in the pop-up** come from the page's own share image (`og:image`). Some, such as The
   Guardian's, have the publisher's logo printed on them.
-- **Authentication is for outside visitors only** (`news/sitelogin.py`, §1). This PC's own browser needs none, with
+- **On a PC, authentication is for outside visitors only** (`news/sitelogin.py`, §1). This PC's own browser needs none, with
   the host-name and same-origin checks (§5). Don't change `HOST` to `0.0.0.0`: the LAN has no HTTPS, and a device there
-  can fake a local `Host`.
+  can fake a local `Host`. (`NEWS_PUBLIC_HOST` does it for a hosted copy, where nobody counts as local.)
+- **The copy on Vercel** starts afresh after a quiet spell, so the first page then takes longer, and the market answers
+  kept in memory (§4) are fetched again. The PC's copy and it have separate data (§1).
 - Caveats of the market pages (SoSoValue, FedWatch, TradingView's layout) are in
   [`MARKET-PAGES.md`](MARKET-PAGES.md#9-caveats).
 - The "tests passing" badge in the README is fixed text, not a CI result: run the tests (§9) to know.
@@ -636,6 +667,13 @@ py -3.13 -m pytest -q
   writes from other sites refused, and read/save replies carrying fresh tab counts. `/api/version`: current at start, stale once a `.py` file
   is edited or added, not for other files, nor for a `.py` file rewritten with the same contents. The
   iPhone home-screen icon linked from the page and served at `/apple-touch-icon.png`.
+- [`test_hosted.py`](../tests/test_hosted.py): `NEWS_PUBLIC_HOST` and `NEWS_DATA_DIR`: everyone signs in, other host names
+  are refused, and the image leaves out private files.
+- [`test_turso.py`](../tests/test_turso.py): the online database against a stand-in server
+  ([`fake_turso.py`](../tests/fake_turso.py), Turso's protocol over a SQLite file): undo, a dropped connection, a wrong
+  token, and the copy script.
+- [`test_vercel.py`](../tests/test_vercel.py): the copy on Vercel, where each request may reach a freshly started app:
+  sessions, wrong tries, the holdings lock and history.
 - [`test_sitelogin.py`](../tests/test_sitelogin.py): every route closed to visitors who haven't signed in, only the
   sign-in page's own scripts open, a faked local
   `Host` still outside, no sign-in on this PC, signing in and out, the cookie's flags, wrong logins, the wait per

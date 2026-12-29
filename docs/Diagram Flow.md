@@ -5,7 +5,7 @@ How News Forum runs, from Windows login to the page in your browser. File names 
 
 ## 1. Overview
 
-What runs where. Everything except the internet sources and Telegram is on your PC.
+What runs where on a PC. Everything except the internet sources and Telegram is on your PC.
 Other devices, if you let them in, come through Tailscale (below).
 
 ```text
@@ -51,6 +51,23 @@ With `tailscale serve` (your own devices) or `tailscale funnel` (any browser). T
 │                      │        │                      │        │  no  → the /login page   │
 └──────────────────────┘        └──────────────────────┘        └──────────────────────────┘
 ```
+
+### On Vercel, with the PC off
+
+The same app and page, started when someone visits. It gets the news and prices from the same internet sources as above.
+Nothing runs between visits, so there are no Telegram messages (part 6), and Listen uses the browser's voice.
+
+```text
+┌──────────────────────┐          ┌────────────────────────────┐          ┌────────────────────────┐
+│ Any browser          │          │ Vercel (Tokyo): app.py     │          │ Turso (Tokyo)          │
+│ https://<project>.   │ HTTPS ─▶ │ news/hosted.py             │ HTTPS ─▶ │ news/turso.py          │
+│   vercel.app         │          │ • signed-in cookie? no →   │          │ • stories, holdings,   │
+│                      │          │   the /login page          │          │   history, topics      │
+│ PC can be off        │          │ • yes → the page and API   │          │ • wrong tries, passes  │
+└──────────────────────┘          └────────────────────────────┘          └────────────────────────┘
+```
+
+The PC's copy isn't involved: `scripts/copy_to_turso.py` copies its data once, and after that the two are separate.
 
 ## 2. Startup
 

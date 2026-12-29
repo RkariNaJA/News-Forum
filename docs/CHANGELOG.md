@@ -396,3 +396,5 @@
   Turso, an online database (`news/turso.py`, `scripts/copy_to_turso.py`), the sign-in is a signed cookie, and the
   holdings history is saved when the card is opened. No Telegram messages or natural voice there. `requirements.txt` is
   now only what the app needs; on a PC install `requirements-pc.txt`.
+- **2026-12-30**: Live on Vercel. README, developer guide (set-up steps, updating, a table of what can go wrong), diagrams
+  and the other docs now cover it.

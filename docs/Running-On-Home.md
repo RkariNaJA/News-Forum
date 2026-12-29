@@ -54,6 +54,7 @@ That's how Python finds the `news` package.
 - **Public address:** to open this PC's copy from any browser, run `tailscale funnel --bg 8770` (see
   [Open it from any browser](DEVELOPER-GUIDE.md#open-it-from-any-browser-public-address)). It works only while this PC
   is on, awake and running News Forum, so set Windows not to sleep.
+- **Without a PC that stays on:** put a copy on Vercel for free instead (see [Run it on Vercel](DEVELOPER-GUIDE.md#run-it-on-vercel-free-works-with-the-pc-off)).
 - **Troubleshooting:** there's no window, so check `data\news-forum.log` in the project folder.
 - **Stop it:**
   ```powershell
