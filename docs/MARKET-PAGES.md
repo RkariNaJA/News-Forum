@@ -224,7 +224,8 @@ the curve agreed (Jan 4.135 %, Feb 4.27 %). CME's own page couldn't be fetched t
   in `holdings_history` (day, value, paid), whether or not the page is open or locked. A thread started by `__main__`
   reads it a minute after start and every 30 minutes after, valuing the holdings as holdings.js does from the same
   cached `/api/quotes` and `/api/goldth` answers, and replaces the day's row, so the last reading stands as the day's
-  close. Nothing is saved while any holding has no price (no false dips), or with no holdings. `paid` is the total
+  close. Saving or removing a holding also takes a reading at once (`changed`), so the chart's paid figure matches the
+  card. Nothing is saved while any holding has no price (no false dips), or with no holdings. `paid` is the total
   paid, or NULL unless every holding has one. The card draws it under the totals, from the second day: the value line
   and a dashed paid line (a jump in both is buying more; value alone is the market), x by date so days the app was off
   are bridged, the change since the first day, low and high, and the day under the pointer. The height fits the value

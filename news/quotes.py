@@ -19,7 +19,8 @@ import httpx
 
 from .telegram import _num   # the same "a finite number, a price above 0" check the Telegram prices use
 
-BINANCE_URL = "https://api.binance.com/api/v3/ticker/tradingDay"   # the UTC day so far, not a rolling 24 h
+# Binance's address for public market data: the main one, api.binance.com, refuses some countries and cloud hosts
+BINANCE_URL = "https://data-api.binance.vision/api/v3/ticker/tradingDay"   # the UTC day so far, not a rolling 24 h
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 TIMEOUT = 15.0
 TTL = 60              # a glance bar: one refresh a minute is plenty

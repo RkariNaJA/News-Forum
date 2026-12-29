@@ -25,7 +25,7 @@ CHAT_ENV = "TELEGRAM_CHAT_ID"
 TIMEOUT = 15.0
 SEND_TIMEOUT = 40.0   # Telegram may hold a request ~33 s before answering 429; wait long enough to see it
 
-BINANCE_URL = "https://api.binance.com/api/v3/ticker/tradingDay"   # change since 00:00 UTC, as on the app
+BINANCE_URL = "https://data-api.binance.vision/api/v3/ticker/tradingDay"   # change since 00:00 UTC, as on the app
 YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 STOCKS = (("NVDA", "NVDA"),)   # Yahoo symbols, sent after the coins and before gold
 YAHOO_GOLD = "GC=F"           # gold futures, per troy ounce

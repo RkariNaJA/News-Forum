@@ -4,7 +4,8 @@ a point for every day the app runs, whether or not the page is open (or locked).
 The value is worked out the way web/holdings.js does it (holdingsValue): coins and stocks at their /api/quotes price
 times the gold association's newest baht rate, Thai gold at the bar's buy-back price. A reading is saved only when
 every holding has a price, so a source that is down can't draw a false dip. Every EVERY seconds the day's row is
-replaced, so the last reading of the day stands as its close.
+replaced, so the last reading of the day stands as its close. Saving or removing a holding takes a reading at once
+(changed), so the chart's value and paid never lag behind the card's.
 """
 from __future__ import annotations
 
@@ -51,14 +52,21 @@ def bangkok_day(now: datetime) -> str:
 
 
 class HoldingsHistory:
-    """record() saves today's reading; start() runs it in a background thread every EVERY seconds."""
+    """record() saves today's reading; start() runs it in a background thread every EVERY seconds; changed() runs it
+    now, after an edit."""
 
     def __init__(self, store, quotes, goldth, clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
         self._store, self._quotes, self._goldth, self._clock = store, quotes, goldth, clock
         self._stop = threading.Event()
+        self._started = False
+        self._recording = threading.Lock()   # one reading at a time, so one begun before an edit can't land after it
 
     def record(self) -> str:
         """Save today's reading; says what happened, for the log."""
+        with self._recording:
+            return self._record()
+
+    def _record(self) -> str:
         holdings = self._store.holdings()
         if not holdings:
             return "no holdings"
@@ -69,7 +77,13 @@ class HoldingsHistory:
         self._store.save_history_day(bangkok_day(now), round(result[0], 2), result[1], now)
         return "saved"
 
+    def changed(self) -> None:
+        """A holding was saved or removed: take today's reading again now. Only once start()ed, as the readings are."""
+        if self._started:
+            self._try_record()
+
     def start(self) -> None:
+        self._started = True
         threading.Thread(target=self._run, name="holdings-history", daemon=True).start()
 
     def stop(self) -> None:
@@ -78,8 +92,11 @@ class HoldingsHistory:
     def _run(self) -> None:
         wait = FIRST_AFTER
         while not self._stop.wait(wait):
-            try:
-                self.record()
-            except Exception as exc:   # a bad answer must never end the thread
-                print(f"Holdings history: {type(exc).__name__}: {exc}", flush=True)
+            self._try_record()
             wait = EVERY
+
+    def _try_record(self) -> None:
+        try:
+            self.record()
+        except Exception as exc:   # a bad answer must never end the thread, or fail the edit that asked
+            print(f"Holdings history: {type(exc).__name__}: {exc}", flush=True)

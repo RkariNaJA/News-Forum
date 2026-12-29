@@ -214,12 +214,14 @@ def create_app(feeds_path: Path, db_path: Path,
         if body.paid is not None and paid is None:
             raise HTTPException(400, "Paid must be an amount in baht above 0")
         store.set_holding(body.asset, amount, paid)
+        app.state.history.changed()
         return holdings_answer()
 
     @app.post("/api/holdings/remove")
     def remove_holding(body: HoldingBody, x_holdings_pass: str | None = Header(None)):
         must_be_open(x_holdings_pass)
         store.remove_holding(body.asset)
+        app.state.history.changed()
         return holdings_answer()
 
     @app.post("/api/topics/remove")

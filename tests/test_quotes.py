@@ -30,7 +30,7 @@ def happy(seen=None, yahoo_fail=(), binance_fail=()):
     def handler(req: httpx.Request):
         if seen is not None:
             seen.append(req)
-        if req.url.host == "api.binance.com":
+        if req.url.host == "data-api.binance.vision":
             if "symbol" in req.url.params:   # one pair: gold's PAXG
                 if req.url.params["symbol"] in binance_fail:
                     return httpx.Response(503, text="down")
@@ -46,7 +46,7 @@ def happy(seen=None, yahoo_fail=(), binance_fail=()):
 def test_binance_batch_one_request():
     seen = []
     out = fetch(client(happy(seen)))
-    calls = [r for r in seen if r.url.host == "api.binance.com" and "symbols" in r.url.params]   # the coins
+    calls = [r for r in seen if r.url.host == "data-api.binance.vision" and "symbols" in r.url.params]   # the coins
     assert len(calls) == 1 and calls[0].url.path == "/api/v3/ticker/tradingDay"
     assert calls[0].url.params["timeZone"] == "0"   # change since 00:00 UTC, like the Crypto Prices page
     assert json.loads(calls[0].url.params["symbols"]) == [tv.split(":")[1] for tv, _ in CRYPTO]
@@ -165,7 +165,7 @@ def test_one_bad_coin_falls_back_to_one_request_per_coin():
     seen = []
     def handler(req):
         seen.append(req)
-        if req.url.host == "api.binance.com":
+        if req.url.host == "data-api.binance.vision":
             if "symbols" in req.url.params:   # the batch: Binance refuses all of it for one unknown pair
                 return httpx.Response(400, json={"code": -1121, "msg": "Invalid symbol."})
             if req.url.params["symbol"] == "OPUSDT":
@@ -175,7 +175,7 @@ def test_one_bad_coin_falls_back_to_one_request_per_coin():
     out = fetch(client(handler))
     assert [q["symbol"] for q in out["crypto"]] == [label for _, label in CRYPTO if label != "OP"]
     assert out["failed"] == ["OP"]
-    singles = [r for r in seen if r.url.host == "api.binance.com" and "symbol" in r.url.params
+    singles = [r for r in seen if r.url.host == "data-api.binance.vision" and "symbol" in r.url.params
                and r.url.params["symbol"] != "PAXGUSDT"]
     assert len(singles) == len(CRYPTO) and all(r.url.params["timeZone"] == "0" for r in singles)
 
@@ -184,11 +184,11 @@ def test_binance_down_does_not_retry_coin_by_coin():
     seen = []
     def handler(req):
         seen.append(req)
-        if req.url.host == "api.binance.com":
+        if req.url.host == "data-api.binance.vision":
             return httpx.Response(503, text="down")
         return httpx.Response(200, json=yahoo_reply())
     out = fetch(client(handler))
-    coins = [r for r in seen if r.url.host == "api.binance.com" and r.url.params.get("symbol") != "PAXGUSDT"]
+    coins = [r for r in seen if r.url.host == "data-api.binance.vision" and r.url.params.get("symbol") != "PAXGUSDT"]
     assert out["crypto"] == [] and len(coins) == 1
 
 

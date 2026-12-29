@@ -79,6 +79,30 @@ def test_history_keeps_the_newest_days_oldest_first(tmp_path):
     assert [r["day"] for r in store.holdings_history(limit=3)] == ["2026-12-03", "2026-12-04", "2026-12-05"]
 
 
+def test_an_edit_updates_todays_reading_at_once(tmp_path):
+    feeds = tmp_path / "feeds.json"
+    feeds.write_text(json.dumps({"feeds": []}), encoding="utf-8")
+    quotes = Fixed(QUOTES)
+    app = create_app(feeds, tmp_path / "news.db", fetcher=lambda todo: {}, quotes=quotes, goldth=Fixed(GOLD),
+                     holdlock=HoldingsLock(password=lambda: None))
+    client = TestClient(app, base_url="http://127.0.0.1:8770")
+    last = lambda: client.get("/api/holdings/history").json()["days"][-1]
+    save = lambda **body: client.post("/api/holdings", json=body)
+    app.state.history.start()   # its own first reading comes a minute later
+    try:
+        save(asset="BTC", amount=0.5, paid=1_500_000)
+        assert (last()["value"], last()["paid"]) == (0.5 * 100000 * 33, 1_500_000)
+        save(asset="NVDA", amount=10, paid=50_000)
+        assert (last()["value"], last()["paid"]) == (0.5 * 100000 * 33 + 10 * 180 * 33, 1_550_000)
+        client.post("/api/holdings/remove", json={"asset": "BTC"})
+        assert (last()["value"], last()["paid"]) == (10 * 180 * 33, 50_000)
+        quotes.answer = None   # a broken price answer: the edit is still kept
+        assert save(asset="NVDA", amount=11).status_code == 200
+        assert client.get("/api/holdings").json()["holdings"][0]["amount"] == 11
+    finally:
+        app.state.history.stop()
+
+
 def make_client(tmp_path, password):
     feeds = tmp_path / "feeds.json"
     feeds.write_text(json.dumps({"feeds": []}), encoding="utf-8")

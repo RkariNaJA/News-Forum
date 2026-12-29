@@ -388,3 +388,7 @@
   instead of the app's diagonal grid, which looked busy there: night to purple in dark, blue to peach in light. The scene
   doesn't follow the mouse, at the user's request, and stands still with "reduce motion" on. `web/login/scene.js`, drawn
   with a trimmed copy of three.js. New README picture.
+- **2026-12-30**: Fix: after a holding was saved or removed, the History chart kept the old value and paid total for up
+  to 30 minutes. An edit now takes the day's reading at once (`HoldingsHistory.changed`).
+- **2026-12-30**: Can run on a host, so it works with the PC off: a `Dockerfile`, `NEWS_PUBLIC_HOST` (everyone signs in)
+  and `NEWS_DATA_DIR`. Coin prices now come from `data-api.binance.vision`, Binance's address for public market data.

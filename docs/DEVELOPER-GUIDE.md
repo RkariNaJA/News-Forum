@@ -118,6 +118,22 @@ with `tailscale funnel --https=443 off`.
 The password is in `.env` as plain text. Git ignores that file, but a project folder inside OneDrive (or another synced
 folder) is copied to that account too, so protect the account with two-step verification.
 
+### Run it on a host (works with the PC off)
+
+The [`Dockerfile`](../Dockerfile) builds News Forum for a host that runs containers all the time and gives them a
+persistent disk, such as [Northflank](https://northflank.com). It needs one instance, a volume mounted at `/data` (the
+database), and port 8770 public over HTTP. The time zone is Bangkok (`TZ`). Set these as the host's runtime variables,
+never in the repo:
+
+| Variable | Value |
+| --- | --- |
+| `NEWS_PUBLIC_HOST` | The address's host name, without `https://`; several with commas. Without it the server can't be reached |
+| `SITE_USERNAME`, `SITE_PASSWORD` | The sign-in, 12 characters or more. On a host every visitor needs it: nobody counts as "this PC" |
+| `HOLDINGS_PASSWORD`, `SOSOVALUE_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | As in `.env`, all optional |
+
+Give the Telegram pair to one running copy only, or every price message arrives twice. The holdings and these secrets are
+then stored on the host. The two copies don't share data: what you save on one doesn't show on the other.
+
 ### Telegram price messages
 
 **Setting it up (optional).** Create a bot with @BotFather and paste its token after
@@ -315,6 +331,7 @@ All in [`news/config.py`](../news/config.py) unless noted.
 | `TTL` / `RETRY_AFTER` (etf.py)                         | `1800 s` / `120 s`                   | How long SoSoValue's answer is reused, and how long to wait after a failure. One refresh is 2 calls plus one per fund; SoSoValue allows 20 a minute (`MAX_FUNDS` = 17)                                                                                   |
 | `SOSOVALUE_API_KEY` (`.env`)                           | none                                 | SoSoValue API key for the BTC ETF page: the environment variable wins, else the `SOSOVALUE_API_KEY=` line of `.env` in the project folder (git-ignored; `read_dotenv` in etf.py, no extra package). Read on every request, so adding it needs no restart |
 | `HOLDINGS_PASSWORD` (`.env`)                           | none (no lock)                       | The password My holdings asks for (`news/holdlock.py`); the environment wins, else `.env`. Read on every request, so setting or changing it needs no restart; while `.env` can't be read the last password read stays in force (fails closed). Tests never see it: `tests/conftest.py` points the lock at an empty `.env` |
+| `NEWS_PUBLIC_HOST` / `NEWS_DATA_DIR` (environment only) | none / `data/` | For a hosted copy: the host names it answers to (it then listens on all addresses and everyone signs in), and the folder for the database |
 | `SITE_USERNAME` / `SITE_PASSWORD` (`.env`) | none (outside visitors refused) | The sign-in for visitors from outside this PC (`news/sitelogin.py`); the environment wins, else `.env`. Read on every request. The password needs 12 characters or more |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (`.env`)     | empty                                | Bot token (from @BotFather) and chat id for the price messages; the environment wins, else `.env`. With either empty nothing is sent. Read at every send, so filling them needs no restart                                                               |
 | `SLOTS` / `GRACE_MINUTES` (telegram.py)                | 08:30 … 17:30 / `10`                 | Send times (PC time, every day), and how late a slot may still be sent                                                                                                                                                                                   |
@@ -708,6 +725,7 @@ News Forum/
 │   └── server.py            ← FastAPI routes
 ├── web/                     ← index.html, login.html (the sign-in page), login/ (its 3D scene: scene.js, and three.min.js, a trimmed three.js 0.188.0), css/ (base, shell, news, pages), apple-touch-icon.png, strip-data.js, strip.js, etf.js, fedwatch.js, feargreed.js, goldth.js, holdings.js, holdings-lock.js, holdings-history.js, summary.js, prices.js, story-data.js, reader.js, news.js, listen.js, status.js, app.js, keys.js
 ├── Pic/                     ← README screenshots
+├── Dockerfile, .dockerignore ← the image for a host (§1, Run it on a host)
 ├── data/                    ← news.db, news-forum.log, telegram-sent.txt; created on first run (git-ignored)
 └── tests/                   ← conftest.py, test_*.py, fixtures/
 ```

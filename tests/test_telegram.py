@@ -506,6 +506,6 @@ def test_binance_change_is_since_the_start_of_the_utc_day():
         return httpx.Response(200, json=BINANCE[req.url.params["symbol"]])
     with httpx.Client(transport=httpx.MockTransport(handler)) as c:
         get_quotes(c)
-    binance = [r for r in seen if r.url.host == "api.binance.com"]
+    binance = [r for r in seen if r.url.host == "data-api.binance.vision"]
     assert binance and all(r.url.path == "/api/v3/ticker/tradingDay" and r.url.params["timeZone"] == "0"
                            for r in binance)

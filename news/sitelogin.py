@@ -59,7 +59,10 @@ def read_login() -> tuple[str, str] | None:
 
 def is_local(request: Request) -> bool:
     """True for this PC's own browser. A visitor can fake the Host header, so anything a proxy passed on
-    (tailscale serve and funnel add X-Forwarded-*) counts as outside whatever its Host says."""
+    (tailscale serve and funnel add X-Forwarded-*) counts as outside whatever its Host says. On a hosted copy
+    (config.PUBLIC_HOSTS) nobody is local."""
+    if config.PUBLIC_HOSTS:
+        return False
     host = request.headers.get("host", "").rsplit(":", 1)[0].lower()
     return host in LOCAL_HOSTS and not any(h in request.headers for h in PROXY_HEADERS)
 
