@@ -1,6 +1,7 @@
 # Only what the Dockerfile copies: never .env, data/ or .git
 *
 !requirements.txt
+!requirements-pc.txt
 !feeds.json
 !news
 !web

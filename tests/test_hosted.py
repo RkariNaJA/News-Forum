@@ -65,4 +65,5 @@ def test_other_host_names_are_refused(hosted):
 
 def test_the_image_leaves_out_private_files():
     ignore = (config.ROOT / ".dockerignore").read_text(encoding="utf-8").split("\n")
-    assert "*" in ignore and {x for x in ignore if x.startswith("!")} == {"!requirements.txt", "!feeds.json", "!news", "!web"}
+    assert "*" in ignore and {x for x in ignore if x.startswith("!")} == {
+        "!requirements.txt", "!requirements-pc.txt", "!feeds.json", "!news", "!web"}

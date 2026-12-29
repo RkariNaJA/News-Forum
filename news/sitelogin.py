@@ -19,6 +19,7 @@ from typing import Callable
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from . import config
@@ -167,7 +168,8 @@ def add_site_login(app: FastAPI, login: SiteLogin) -> None:
         # The proxy adds the real address last; anything before it came from the visitor
         visitor = request.headers.get("x-forwarded-for", "").split(",")[-1].strip() or "unknown"
         user = fields.get("username", [""])[0]
-        token, wait = login.sign_in(visitor, user, fields.get("password", [""])[0])
+        # In a thread: a hosted copy asks its database (hosted.py)
+        token, wait = await run_in_threadpool(login.sign_in, visitor, user, fields.get("password", [""])[0])
         if token is None:
             return _page(f"Too many wrong tries. Wait {WAIT // 60} minutes.", 429, user=user) if wait \
                 else _page("Wrong username or password.", 401, user=user)

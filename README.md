@@ -79,7 +79,7 @@ Click any TradingView price row for its day chart. More in [MARKET-PAGES.md](doc
 ## Running it
 
 ```bat
-py -3.13 -m pip install -r requirements.txt
+py -3.13 -m pip install -r requirements-pc.txt
 py -3.13 -m piper.download_voices --download-dir data/voices en_US-lessac-medium
 "Start News Forum.bat"
 ```

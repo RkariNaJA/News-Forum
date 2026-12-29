@@ -62,17 +62,18 @@ class UnlockBody(BaseModel):
     password: str = Field(max_length=200)
 
 
-def create_app(feeds_path: Path, db_path: Path,
+def create_app(feeds_path: Path, db_path: Path | None = None,
                fetcher: Callable[[list[dict]], dict] = fetch_all,
                reader: Callable[[str], dict] = read_article, fedwatch: FedWatch | None = None,
                feargreed: FearGreed | None = None, etf: BtcEtf | None = None,
                goldth: GoldTh | None = None, quotes: Quotes | None = None,
                code_dir: Path = CODE_DIR, voice: Voice | None = None,
-               holdlock: HoldingsLock | None = None, sitelogin: SiteLogin | None = None) -> FastAPI:
+               holdlock: HoldingsLock | None = None, sitelogin: SiteLogin | None = None,
+               store: Store | None = None) -> FastAPI:
     app = FastAPI(title="News Forum")
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     started_stamp = code_stamp(code_dir)
-    store = Store(db_path)
+    store = store or Store(db_path)
     fedwatch = fedwatch or FedWatch()
     feargreed = feargreed or FearGreed()
     etf = etf or BtcEtf()
@@ -189,6 +190,7 @@ def create_app(feeds_path: Path, db_path: Path,
     def holdings_history(x_holdings_pass: str | None = Header(None)):
         if not holdlock.open(x_holdings_pass):
             return {"days": [], "locked": True}
+        app.state.history.visited()
         return {"days": store.holdings_history(), "locked": False}
 
     @app.post("/api/holdings/unlock")

@@ -1,4 +1,5 @@
-"""SQLite storage for articles, per-feed fetch status and the reader-view cache."""
+"""SQLite storage for articles, per-feed fetch status and the reader-view cache: a file on this PC, or Turso's
+online database for a host that keeps no files (turso.py)."""
 from __future__ import annotations
 
 import json
@@ -7,6 +8,7 @@ import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Callable
 
 from .topics import pattern, plain
 
@@ -66,6 +68,16 @@ CREATE TABLE IF NOT EXISTS holdings_history (
     paid  REAL,               -- the total paid then, or NULL unless every holding had a paid figure
     saved TEXT NOT NULL
 );
+-- Used only by a copy on Vercel (news/hosted.py), which can't keep these in memory.
+CREATE TABLE IF NOT EXISTS login_tries (
+    key   TEXT PRIMARY KEY,   -- "site:<visitor address>", or "holdings"
+    count INTEGER NOT NULL,
+    last  REAL NOT NULL       -- seconds since 1970
+);
+CREATE TABLE IF NOT EXISTS holdings_passes (
+    hash TEXT PRIMARY KEY,
+    used REAL NOT NULL
+);
 """
 
 # Columns added after the first release; created on old databases by _migrate().
@@ -89,9 +101,13 @@ def keep_cutoff(days: int, now: datetime | None = None) -> datetime:
 
 
 class Store:
-    def __init__(self, path: Path):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, path: Path | None = None, connect: Callable | None = None):
+        """The SQLite file at path, or whatever connect() opens (turso.connector)."""
+        if connect is None:
+            path = Path(path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self._connect = connect or self._open_file
         self._lock = threading.Lock()
         with self._conn() as c:
             c.executescript(SCHEMA)
@@ -102,10 +118,14 @@ class Store:
             if "paid" not in {r["name"] for r in c.execute("PRAGMA table_info(holdings)")}:
                 c.execute("ALTER TABLE holdings ADD COLUMN paid REAL")
 
-    @contextmanager
-    def _conn(self):
+    def _open_file(self):
         conn = sqlite3.connect(self.path)
         conn.row_factory = sqlite3.Row
+        return conn
+
+    @contextmanager
+    def _conn(self):
+        conn = self._connect()
         try:
             yield conn
             conn.commit()
@@ -205,6 +225,37 @@ class Store:
             c.execute("INSERT INTO holdings_history (day, value, paid, saved) VALUES (?, ?, ?, ?)"
                       " ON CONFLICT(day) DO UPDATE SET value=excluded.value, paid=excluded.paid, saved=excluded.saved",
                       (day, value, paid, (now or _now()).isoformat()))
+
+    # ---- a hosted copy's sign-in (hosted.py); times are seconds since 1970 ----
+    def count_try(self, key: str, now: float, wait: float, limit: int) -> int:
+        """Count a password try and return how many in a row that makes; over limit means refuse it. The count starts
+        again once wait seconds pass after the last counted try; refused ones don't make the wait longer."""
+        with self._lock, self._conn() as c:
+            c.execute("DELETE FROM login_tries WHERE (key = ? AND last < ?) OR last < ?",
+                      (key, now - wait, now - 24 * 3600))
+            c.execute("INSERT INTO login_tries (key, count, last) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET"
+                      " last = CASE WHEN count >= ? THEN last ELSE excluded.last END, count = count + 1",
+                      (key, now, limit))
+            return c.execute("SELECT count FROM login_tries WHERE key = ?", (key,)).fetchone()[0]
+
+    def clear_tries(self, key: str) -> None:
+        with self._lock, self._conn() as c:
+            c.execute("DELETE FROM login_tries WHERE key = ?", (key,))
+
+    def add_pass(self, hashed: str, now: float, idle: float) -> None:
+        with self._lock, self._conn() as c:
+            c.execute("DELETE FROM holdings_passes WHERE used < ?", (now - idle,))
+            c.execute("INSERT INTO holdings_passes (hash, used) VALUES (?, ?)", (hashed, now))
+
+    def use_pass(self, hashed: str, now: float, idle: float) -> bool:
+        """True for a pass used in the last idle seconds, which this use keeps alive."""
+        with self._lock, self._conn() as c:
+            return c.execute("UPDATE holdings_passes SET used = ? WHERE hash = ? AND used >= ?",
+                             (now, hashed, now - idle)).rowcount == 1
+
+    def drop_pass(self, hashed: str) -> None:
+        with self._lock, self._conn() as c:
+            c.execute("DELETE FROM holdings_passes WHERE hash = ?", (hashed,))
 
     # ---- reads --------------------------------------------------------
     def holdings_history(self, limit: int = 400) -> list[dict]:

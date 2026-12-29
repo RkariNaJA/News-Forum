@@ -6,8 +6,8 @@ ENV TZ=Asia/Bangkok PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 NEWS_NO_BROWSER
 RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt requirements-pc.txt ./
+RUN pip install --no-cache-dir -r requirements-pc.txt
 RUN mkdir -p data/voices && python -m piper.download_voices --download-dir data/voices en_US-lessac-medium
 
 COPY feeds.json .

@@ -13,7 +13,7 @@ already.
 **2. Install the dependencies.** Open PowerShell in the `News Forum` folder:
 
 ```powershell
-py -3.13 -m pip install -r requirements.txt
+py -3.13 -m pip install -r requirements-pc.txt
 ```
 
 **3. Check it runs.** Double-click `Start News Forum.bat`. The page at <http://127.0.0.1:8770>

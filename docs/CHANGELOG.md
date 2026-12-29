@@ -392,3 +392,7 @@
   to 30 minutes. An edit now takes the day's reading at once (`HoldingsHistory.changed`).
 - **2026-12-30**: Can run on a host, so it works with the PC off: a `Dockerfile`, `NEWS_PUBLIC_HOST` (everyone signs in)
   and `NEWS_DATA_DIR`. Coin prices now come from `data-api.binance.vision`, Binance's address for public market data.
+- **2026-12-30**: Can run on Vercel, free and with the PC off (`app.py`, `vercel.json`, `news/hosted.py`): the data goes to
+  Turso, an online database (`news/turso.py`, `scripts/copy_to_turso.py`), the sign-in is a signed cookie, and the
+  holdings history is saved when the card is opened. No Telegram messages or natural voice there. `requirements.txt` is
+  now only what the app needs; on a PC install `requirements-pc.txt`.

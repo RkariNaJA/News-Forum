@@ -1,0 +1,5 @@
+# On a PC: the app (requirements.txt), Listen's natural voice and the tests. Vercel installs only requirements.txt.
+-r requirements.txt
+httpx2==2.18.1          # used by Starlette's test client; without it the tests warn that httpx is deprecated there
+piper-tts==1.9.1        # Listen's natural voice on this PC; the voice file goes in data/voices/ (see news/voice.py)
+pytest==9.2.0

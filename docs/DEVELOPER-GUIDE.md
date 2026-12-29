@@ -13,7 +13,7 @@ Requirements: Windows with the `py` launcher and Python 3.13, and internet acces
 
 ```bat
 cd "News Forum"
-py -3.13 -m pip install -r requirements.txt     :: exact pinned versions of fastapi, uvicorn, httpx, feedparser, trafilatura, piper-tts, pytest
+py -3.13 -m pip install -r requirements-pc.txt  :: exact pinned versions of fastapi, uvicorn, httpx, feedparser, trafilatura, piper-tts, pytest
 py -3.13 -m piper.download_voices --download-dir data/voices en_US-lessac-medium   :: Listen's voice, ~60 MB, once
 "Start News Forum.bat"                          :: = py -3.13 -m news
 ```
@@ -133,6 +133,32 @@ never in the repo:
 
 Give the Telegram pair to one running copy only, or every price message arrives twice. The holdings and these secrets are
 then stored on the host. The two copies don't share data: what you save on one doesn't show on the other.
+
+### Run it on Vercel (free, works with the PC off)
+
+Vercel starts [`app.py`](../app.py) when someone visits and stops it afterwards, and keeps no files or memory. So there
+([`news/hosted.py`](../news/hosted.py)):
+
+- **The data is in [Turso](https://turso.tech)**, an online database that speaks SQLite's SQL
+  ([`news/turso.py`](../news/turso.py)). `Store` is the same; only what it opens differs.
+- **The sign-in is a signed cookie** that lasts 7 days. Every visitor needs it. Changing the username, the password or the
+  Turso token ends every session; Log out clears the browser's cookie. Wrong tries and My holdings' passes are in Turso.
+- **My holdings' history** is saved when the card is opened (at most every 5 minutes) and on every change, not by a timer:
+  a day you don't open it has no point.
+- **Left out:** Telegram messages, and Listen's natural voice (Listen uses the browser's).
+
+Set-up:
+
+1. In Turso, create a database in **AWS AP NorthEast (Tokyo)**, next to `hnd1` in [`vercel.json`](../vercel.json). For
+   another region change both: each page needs many short trips between the two. Create a token that can read and write.
+2. Put `TURSO_DATABASE_URL=` and `TURSO_AUTH_TOKEN=` in `.env` and run `py -3.13 scripts/copy_to_turso.py` to copy this
+   PC's data. It only reads the PC's file, compares both sides, and stops if the online one already has your data
+   (`--replace` overwrites it). The PC itself keeps using its file, so the two copies go their own ways from then on.
+3. In Vercel, import the GitHub repo, add these environment variables, and set the production branch to `hosting`:
+   `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SITE_USERNAME`, `SITE_PASSWORD`, `HOLDINGS_PASSWORD`, and
+   `SOSOVALUE_API_KEY` if you have one. With your own domain, also `NEWS_PUBLIC_HOST` (the default is `*.vercel.app`).
+
+Vercel installs `requirements.txt`; `requirements-pc.txt` adds Listen's voice and the tests for a PC.
 
 ### Telegram price messages
 
@@ -700,7 +726,9 @@ News Forum/
 │   └── CHANGELOG.md         ← history of changes
 ├── Start News Forum.bat     ← launcher (py -3.13 -m news)
 ├── feeds.json               ← source list
-├── requirements.txt
+├── requirements.txt         ← what the app needs (all Vercel installs); requirements-pc.txt adds Listen's voice and the tests
+├── app.py, vercel.json, .python-version ← the copy on Vercel (§1, Run it on Vercel)
+├── scripts/copy_to_turso.py ← copies this PC's data to the online database
 ├── .gitignore               ← .env, data/*.db, *.log, *.txt, *.tmp, caches
 ├── news/
 │   ├── __main__.py          ← entry point: --no-browser, --send-prices, single instance, log file, uvicorn
@@ -718,6 +746,8 @@ News Forum/
 │   ├── highlights.py        ← key sentences for the pop-up highlights (TF-IDF, no AI)
 │   ├── reader.py            ← reader view: safe page download + story extraction
 │   ├── clusters.py          ← the same story at different outlets, matched by headline words
+│   ├── hosted.py            ← the copy on Vercel: its sign-in, holdings lock and set-up
+│   ├── turso.py             ← Turso, the online database, with the parts of sqlite3 that store.py uses
 │   ├── store.py             ← SQLite (articles, feed status, reader cache, followed topics, holdings and their daily history)
 │   ├── voice.py             ← Listen's natural voice (Piper on this PC): the story's summary as a WAV
 │   ├── topics.py            ← followed topics: cleaning and whole-word matching

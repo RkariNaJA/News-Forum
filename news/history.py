@@ -18,6 +18,7 @@ from .holdings import THAI_GOLD
 BANGKOK = timezone(timedelta(hours=7))
 EVERY = 30 * 60      # seconds between readings
 FIRST_AFTER = 60     # seconds after start, so the price caches can fill first
+VISIT_EVERY = 5 * 60   # seconds between readings taken by visits (follow_visits)
 
 
 def baht_rate(goldth: dict) -> float | None:
@@ -59,6 +60,8 @@ class HoldingsHistory:
         self._store, self._quotes, self._goldth, self._clock = store, quotes, goldth, clock
         self._stop = threading.Event()
         self._started = False
+        self._visits = False
+        self._last_visit: datetime | None = None
         self._recording = threading.Lock()   # one reading at a time, so one begun before an edit can't land after it
 
     def record(self) -> str:
@@ -80,6 +83,17 @@ class HoldingsHistory:
     def changed(self) -> None:
         """A holding was saved or removed: take today's reading again now. Only once start()ed, as the readings are."""
         if self._started:
+            self._try_record()
+
+    def follow_visits(self) -> None:
+        """Instead of start(), where nothing runs between visits (hosted.py): read when the card is opened."""
+        self._started = self._visits = True
+
+    def visited(self) -> None:
+        """The history is about to be shown: with follow_visits, take a reading first, at most every VISIT_EVERY."""
+        now = self._clock()
+        if self._visits and (self._last_visit is None or (now - self._last_visit).total_seconds() >= VISIT_EVERY):
+            self._last_visit = now
             self._try_record()
 
     def start(self) -> None:
